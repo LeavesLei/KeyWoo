@@ -10,6 +10,10 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import re
+import subprocess
+import tempfile
+import uuid
 import zipfile
 
 
@@ -62,7 +66,43 @@ def sound_catalogue(archive, files, prefix, archive_prefix=""):
     return hashes, preset_count, hi_fi_count
 
 
-def verify(folder, version):
+def verify_macos_notarization(folder, prefix, manifest):
+    required = ("developerIDSigned", "secureTimestamp", "hardenedRuntime", "notarized")
+    if manifest.get("signing") != "developer-id" or any(manifest.get(key) is not True for key in required):
+        raise ValueError("Mac public distribution requires Developer ID, Hardened Runtime, a secure timestamp and notarization")
+    fingerprint = manifest.get("certificateSHA1", "")
+    team = manifest.get("teamID", "")
+    if not re.fullmatch(r"[A-Fa-f0-9]{40}", fingerprint) or not re.fullmatch(r"[A-Z0-9]{10}", team):
+        raise ValueError("Mac distribution manifest must identify the certificate and Apple team")
+    evidence = manifest.get("notarization", {})
+    for name in ("application", "diskImage"):
+        report = evidence.get(name, {})
+        if report.get("status") != "Accepted" or any(report.get(key) is not True for key in (
+                "ticketStapled", "ticketValidated", "gatekeeperAccepted")):
+            raise ValueError("Missing accepted notarization and validated ticket for Mac " + name)
+        try:
+            uuid.UUID(report["submissionID"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("Missing Apple notarization submission ID for Mac " + name) from error
+
+    # Re-evaluate the downloaded artifacts on macOS using only their public
+    # signatures and tickets. No signing identity or private key is required.
+    from macos_distribution import Identity, run
+    identity = Identity(fingerprint.upper(), team)
+    image = folder / (prefix + "-mac-arm64.dmg")
+    identity.verify(image, application=False)
+    run(["xcrun", "stapler", "validate", image])
+    run(["/usr/sbin/spctl", "--assess", "--verbose=4", "--type", "open", "--context", "context:primary-signature", image])
+    with tempfile.TemporaryDirectory(prefix="keywoo-trusted-release-") as temporary:
+        extracted = Path(temporary)
+        subprocess.run(["/usr/bin/ditto", "-x", "-k", str(folder / (prefix + "-mac-arm64.zip")), str(extracted)], check=True)
+        app = extracted / "KeyWoo.app"
+        identity.verify(app)
+        run(["xcrun", "stapler", "validate", app])
+        run(["/usr/sbin/spctl", "--assess", "--verbose=4", "--type", "execute", app])
+
+
+def verify(folder, version, require_macos_notarization=False):
     prefix = "KeyWoo-" + version
     mac = json.loads((folder / (prefix + "-mac-arm64-manifest.json")).read_text())
     win = json.loads((folder / (prefix + "-win-x64-manifest.json")).read_text(encoding="utf-8-sig"))
@@ -92,12 +132,15 @@ def verify(folder, version):
     for name, sha in expected.items():
         if digest(folder / name) != sha:
             raise ValueError("Release artifact checksum mismatch: " + name)
+    if require_macos_notarization:
+        verify_macos_notarization(folder, prefix, mac)
     for suffix in ("-mac-arm64-manifest.json", "-win-x64-manifest.json"):
         name = prefix + suffix
         expected[name] = digest(folder / name)
     (folder / "SHA256SUMS.txt").write_text("".join(sha + "  " + name + "\n" for name, sha in sorted(expected.items())))
     print(json.dumps({"version": version, "build": mac["build"], "verifiedArtifacts": 4,
                       "verifiedSharedAudioFiles": len(mac_sounds), "hiFiRecordings": hi_fi_count,
+                      "macosTrustedDistributionVerified": require_macos_notarization,
                       "windowsHardwareKeyboardTested": win["hardwareKeyboardTested"],
                       "windowsDevicePlaybackTested": win["devicePlaybackTested"]}))
 
@@ -106,5 +149,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--version", default="1.0.0")
+    parser.add_argument("--require-macos-notarization", action="store_true",
+                        help="Recheck Developer ID signatures, notarization tickets and Gatekeeper on macOS.")
     args = parser.parse_args()
-    verify(args.directory, args.version)
+    verify(args.directory, args.version, args.require_macos_notarization)

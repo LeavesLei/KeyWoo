@@ -11,6 +11,7 @@ windows/artifacts/
 *.secret
 *.p12
 *.pfx
+*.p8
 *.key
 .env
 .env.*

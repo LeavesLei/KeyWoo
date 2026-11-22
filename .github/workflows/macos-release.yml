@@ -1,0 +1,72 @@
+name: macOS signed distribution
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: macos-signed-release
+  cancel-in-progress: false
+jobs:
+  sign-and-notarize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 90
+    environment: release-signing
+    env:
+      KEYWOO_SIGNING_MODE: developer-id
+      KEYWOO_DEVELOPER_ID_SHA1: ${{ vars.KEYWOO_DEVELOPER_ID_SHA1 }}
+      KEYWOO_APPLE_TEAM_ID: ${{ vars.KEYWOO_APPLE_TEAM_ID }}
+      KEYWOO_NOTARY_KEY_ID: ${{ vars.KEYWOO_NOTARY_KEY_ID }}
+      KEYWOO_NOTARY_ISSUER_ID: ${{ vars.KEYWOO_NOTARY_ISSUER_ID }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated signing credentials
+        env:
+          KEYWOO_DEVELOPER_ID_P12_BASE64: ${{ secrets.KEYWOO_DEVELOPER_ID_P12_BASE64 }}
+          KEYWOO_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.KEYWOO_DEVELOPER_ID_P12_PASSWORD }}
+          KEYWOO_NOTARY_KEY_BASE64: ${{ secrets.KEYWOO_NOTARY_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          keywoo_signing_dir="$(mktemp -d "$RUNNER_TEMP/keywoo-macos-signing.XXXXXX")"
+          export KEYWOO_SIGNING_TEMP_DIR="$keywoo_signing_dir"
+          printf 'KEYWOO_SIGNING_TEMP_DIR=%s\n' "$keywoo_signing_dir" >> "$GITHUB_ENV"
+          python3 scripts/prepare-macos-signing.py
+      - name: Verify Developer ID identity
+        run: python3 scripts/sign-app.py --check
+      - name: Validate signing regression tests
+        env:
+          KEYWOO_SIGNING_MODE: local
+        run: python3 -m unittest discover -s Tests/Signing -v
+      - name: Validate application regressions
+        run: ./scripts/test.sh -c release --jobs 3
+      - name: Build Developer ID signed application
+        run: ./scripts/build-app.sh release
+      - name: Notarize, staple and verify download packages
+        run: python3 scripts/package-macos.py --app dist/KeyWoo.app --output dist/signed-release --require-trusted-distribution
+      - name: Upload signed packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyWoo-mac-arm64-signed
+          path: |
+            dist/signed-release/*.dmg
+            dist/signed-release/*.zip
+            dist/signed-release/*-manifest.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload notarization evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macOS-notarization-reports
+          path: dist/signed-release/notarization/*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Remove temporary signing credentials
+        if: always()
+        run: |
+          if [[ -n "${KEYWOO_SIGNING_TEMP_DIR:-}" ]]; then
+            python3 scripts/prepare-macos-signing.py --cleanup
+          fi
