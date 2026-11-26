@@ -22,6 +22,7 @@ struct KeyboardSoundSpaceView: View {
     @FocusState private var previewFocused: Bool
 
     private static let presetOrder = Dictionary(uniqueKeysWithValues: [
+        "uhkSilentPink", "nuphyRaspberry", "hi75Reaper", "gateronRed", "cherryClear", "kailhWhite", "kailhBlue", "modelF",
         "rainy75", "whiteFox", "unicomp", "technicsYellow", "laneAlps", "macbookPro", "topre", "oreo", "panda", "purple", "red", "blue", "brown", "black",
         "streetBeat", "mahjongTiles", "hermes", "woodDesk", "mahjong"
     ].enumerated().map { ($0.element, $0.offset) })

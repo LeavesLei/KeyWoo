@@ -1,7 +1,7 @@
 # Recorded keyboard sounds used by KeyWoo / 键舞
 
-The catalogue uses seventeen keyboard recordings and three recorded foley presets
-from the sources below. Nine other effects use original KeyWoo synthesis.
+The catalogue uses twenty-five keyboard recordings and three recorded foley presets
+from the sources below. Ten other effects use original KeyWoo synthesis.
 
 ## Mechvibes — Hải Nguyễn
 
@@ -91,6 +91,63 @@ The source takes have no physical key labels. KeyWoo uses distinct recorded
 variants for ordinary keys, Space, Return and Backspace, grouped by sound.
 Rainy 75, Unicomp, Technics and LANE 700 play their selected excerpts on press
 with no additional sound on release.
+
+## Additional switches — Freesound
+
+The following five recordings were released by their recordists under
+[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+KeyWoo uses the public high-quality MP3 previews, rather than representing them
+as lossless original masters.
+
+- **GMMK TKL · Gateron Red** uses [Typing on a mechanical keyboard](https://freesound.org/people/IRF1010N/sounds/583085/)
+  by IRF1010N. The author identifies a GMMK TKL fitted with Gateron Red switches.
+- **Cherry MX Clear** uses [Mechanical keyboard clicking. Different keys (1)](https://freesound.org/people/humi74/sounds/412923/)
+  by humi74. The board and individual recorded key positions are not specified.
+- **Kailh Blue** uses [Slower mechanical keyboard typing](https://freesound.org/people/Exacom/sounds/328653/)
+  by Exacom, recorded with a Tascam DR-07. The recordist normalized and amplified
+  the source. The board is not identified.
+- **Anne Pro 2 · Kailh White** uses [mech keyboard typing](https://freesound.org/people/alextoes/sounds/690394/)
+  by alextoes, recorded with a Deity S Mic2. The author identifies the board and
+  Kailh White switches, without specifying a BOX subtype.
+- **IBM Model F XT** uses [IBM Model F keyboard typing](https://freesound.org/people/Fractal_/sounds/500430/)
+  by Fractal_, who identifies an early-1980s Model F XT keyboard.
+
+These recordings do not label individual physical keys. KeyWoo groups actual
+tap excerpts by timbre, assigning different recorded pools to ordinary keys,
+Space, Enter and Backspace. This grouping does not identify the source's physical
+spacebar or other individual keys. The complete selected excerpts trigger on
+key-down, with silence on key-up.
+
+## Button Sounds — Josh Comeau
+
+Repository: https://github.com/joshwcomeau/button-sounds
+
+Pinned commit: `e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc`
+
+License: MIT, Copyright (c) 2026-present Josh Comeau. The full notice is included
+in `button-sounds-LICENSE.md`. The upstream
+[raw audio documentation](https://github.com/joshwcomeau/button-sounds/blob/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/docs/raw-audio-files.md)
+explicitly makes the audio files available under MIT for use outside JavaScript.
+Only the WAV recordings are used; KeyWoo does not include the JavaScript package.
+
+The creator recorded these stereo 48 kHz sounds in an acoustically treated room
+using a Zoom H4, then reduced room noise. The keyboard and switch names come from
+the author's pinned
+[source descriptions](https://github.com/joshwcomeau/button-sounds/blob/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/site/src/data.tsx).
+
+- **UHK60 V2 · Silent Pink** uses `uhk-soft.wav`, `uhk-medium.wav` and `uhk-space.wav`.
+- **NuPhy Halo75 V2 · Raspberry 46gf** uses `halo-soft.wav`, `halo-hard.wav`,
+  `halo-space.wav` and `halo-shift.wav`.
+- **LEOBOG Hi75 · Reaper** uses `hi75-soft.wav`, `hi75-medium.wav`, `hi75-hard.wav`
+  and `hi75-space.wav`.
+
+Source files are in `package/audio/`. Their exact labelled press/release pairs
+come from `package/src/core/sprite-data.ts`: a 190 ms press window begins at
+each whole second and its paired 790 ms release window begins 200 ms later.
+KeyWoo trims quiet edges while keeping the original pair and variation identity.
+Space uses dedicated spacebar recordings, and Halo75 Shift uses its dedicated
+recording. Enter and Backspace use other recorded ordinary-key takes rather than
+being described as dedicated recordings of those physical keys.
 
 ## Processing and limitations
 

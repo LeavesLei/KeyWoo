@@ -14,6 +14,7 @@ public sealed partial class MainWindow {
     private sealed record CategoryOption(CatalogCategory Category, string Name);
     private sealed record SoundProfile(string Chinese, string English, string ChineseDetail, string EnglishDetail);
     private static readonly string[] SoundOrder = [
+        "uhkSilentPink", "nuphyRaspberry", "hi75Reaper", "gateronRed", "cherryClear", "kailhWhite", "kailhBlue", "modelF",
         "rainy75", "whiteFox", "unicomp", "technicsYellow", "laneAlps", "macbookPro", "topre",
         "oreo", "panda", "purple", "red", "blue", "brown", "black",
         "streetBeat", "mahjongTiles", "hermes", "woodDesk", "mahjong"
@@ -497,6 +498,14 @@ public sealed partial class MainWindow {
     };
 
     private static SoundProfile ProfileOf(SoundPreset preset) => preset.Id switch {
+        "uhkSilentPink" => new("静音轴 · 实录", "Silent switch · Recorded", "轻柔静音，独立空格与回弹实录", "Soft, quiet taps with dedicated spacebar and release recordings"),
+        "nuphyRaspberry" => new("线性 · 实录", "Linear · Recorded", "圆润线性，46gf 轴体与独立大键实录", "Rounded 46gf linears with dedicated large-key recordings"),
+        "hi75Reaper" => new("线性 · 实录", "Linear · Recorded", "柔厚触底，保留铝壳键盘的饱满回响", "Deep bottom-outs with an aluminum board's full resonance"),
+        "gateronRed" => new("线性 · 实录", "Linear · Recorded", "轻快线性，保留 GMMK 键盘的触底共鸣", "Light linears with the GMMK board's bottom-out resonance"),
+        "cherryClear" => new("段落 · 实录", "Tactile · Recorded", "饱满段落，逐键敲击实录", "Full tactile hits from a recording of individual keys"),
+        "kailhBlue" => new("点击 · 实录", "Clicky · Recorded", "明亮点击，机械触底与回弹自然相连", "Bright clicks with a natural bottom-out and rebound"),
+        "kailhWhite" => new("点击 · 实录", "Clicky · Recorded", "清亮点击，紧凑键盘的轻脆敲击", "Clear, light clicks from a compact keyboard"),
+        "modelF" => new("复古 · 实录", "Vintage · Recorded", "金属弹簧与厚实键帽的复古共鸣", "Vintage resonance from metal springs and substantial keycaps"),
         "rainy75" => new("柔和 · 实录", "Soft · Recorded", "柔厚触底，带短促铝壳共鸣", "Soft bottom-out with a short aluminum case resonance"),
         "whiteFox" => new("段落 · 实录", "Tactile · Recorded", "利落段落，清晰的触底颗粒", "Crisp Hako Violet tactility and a defined bottom-out"),
         "unicomp" => new("复古 · 实录", "Vintage · Recorded", "复古弹簧声，清脆有金属余韵", "Crisp buckling springs with a metallic ring"),
@@ -525,12 +534,19 @@ public sealed partial class MainWindow {
     };
 
     private string RecordingDescription(SoundPreset preset) => preset.Id switch {
-        "rainy75" or "unicomp" or "technicsYellow" or "laneAlps" =>
+        "rainy75" or "unicomp" or "technicsYellow" or "laneAlps" or
+        "gateronRed" or "cherryClear" or "kailhBlue" or "kailhWhite" or "modelF" =>
             T("从真实打字录音选出多组敲击，并按音色分组。每段敲击在按下时完整播放。",
                 "Keystrokes are taken from a live typing recording and grouped by timbre. Each sample plays in full on press."),
         "whiteFox" or "macbookPro" =>
             T("从录音中分离触底与回弹，再按音色分组。原录音未标注键位。",
                 "Press and release sounds are separated and grouped by timbre. The source recording has no key labels."),
+        "uhkSilentPink" or "hi75Reaper" =>
+            T("保留原作者标注的按下与松开配对，空格使用独立实录。回车和退格使用另一组普通键实录。",
+                "Preserves the creator's press/release pairs and dedicated spacebar recordings. Enter and Backspace use alternative ordinary-key takes."),
+        "nuphyRaspberry" =>
+            T("保留原作者标注的按下与松开配对，空格和 Shift 使用独立实录。回车和退格使用另一组普通键实录。",
+                "Preserves the creator's press/release pairs and dedicated spacebar/Shift recordings. Enter and Backspace use alternative ordinary-key takes."),
         "panda" => T("五种普通键录音，空格、回车和退格分别采录。",
             "Five recordings cover ordinary keys, with dedicated space, Enter and Backspace recordings."),
         "hermes" => T("Hermes Precisa 305 实录。空格保留原机空格声，回车播放原机行尾铃。",
@@ -553,6 +569,12 @@ public sealed partial class MainWindow {
         "whiteFox" => "grcekh / Freesound",
         "unicomp" => "SamsterBirdies / Freesound",
         "technicsYellow" or "laneAlps" => "zrrion / Freesound",
+        "gateronRed" => "IRF1010N / Freesound",
+        "cherryClear" => "humi74 / Freesound",
+        "kailhBlue" => "Exacom / Freesound",
+        "kailhWhite" => "alextoes / Freesound",
+        "modelF" => "Fractal_ / Freesound",
+        "uhkSilentPink" or "nuphyRaspberry" or "hi75Reaper" => "Josh Comeau / Button Sounds",
         _ when preset.Category == SoundCategory.Synthesized => T("键舞合成音效", "Synthesized by KeyWoo"),
         _ => "Hải Nguyễn / Mechvibes"
     };

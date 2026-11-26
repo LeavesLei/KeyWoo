@@ -25,6 +25,25 @@ public enum StatisticsInterval { Auto, FiveMinutes, FifteenMinutes, Hour, Day, W
 public sealed record StatisticsTrendBucket(DateTimeOffset Start, DateTimeOffset End, long Count);
 public sealed record StatisticsDailyActivity(DateOnly Day, int ActiveMinutes);
 public sealed record StatisticsComparison(DateTimeOffset From, DateTimeOffset To, long Total, int ActiveMinutes);
+public static class StatisticsChartFocus {
+    // Keep a continuous slice. Internal idle hours and repeated DST hours retain
+    // their original timestamps when the caller displays the selected buckets.
+    public static Range Range(IReadOnlyList<long> counts) {
+        int first = 0;
+        while (first < counts.Count && counts[first] <= 0) first++;
+        if (first == counts.Count) return 0..counts.Count;
+        int last = counts.Count - 1;
+        while (counts[last] <= 0) last--;
+        int lower = Math.Max(0, first - 1), upper = Math.Min(counts.Count, last + 2);
+        int minimum = Math.Min(4, counts.Count);
+        if (upper - lower < minimum) {
+            lower = Math.Max(0, lower - (minimum - (upper - lower)) / 2);
+            upper = Math.Min(counts.Count, lower + minimum);
+            lower = Math.Max(0, upper - minimum);
+        }
+        return lower..upper;
+    }
+}
 public sealed record StatisticsSnapshot(long Revision, DateTimeOffset From, DateTimeOffset To,
     IReadOnlyList<KeyCount> Counts, long Total, int ActiveMinutes, long PeakMinuteCount,
     DateTimeOffset? PeakMinute, StatisticsInterval Interval, IReadOnlyList<StatisticsTrendBucket> Trend) {

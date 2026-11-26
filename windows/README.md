@@ -52,7 +52,7 @@ dotnet test windows/KeyWoo.Tests/KeyWoo.Tests.csproj -c Release
 ./windows/build.ps1 -VerifyInstaller
 ```
 
-`build.ps1` 运行纯 CPU 测试，自包含发布到新的 staging 目录，启动最终 EXE 的 `--verify-assets` 路径验证 30 套音色及 20 套实录的 Hi-Fi 版本，并检查键阵爆破、底部泛光、统计和界面交互，以及原生悬浮窗。再逐文件核对 ZIP 并编译当前用户安装器。自检无需键盘钩子或声卡。输出 ZIP、安装 EXE、SHA-256 manifest 和自检结果到 `windows/artifacts/`。
+`build.ps1` 运行纯 CPU 测试，自包含发布到新的 staging 目录，启动最终 EXE 的 `--verify-assets` 路径验证 38 套音色及 28 套实录的 Hi-Fi 版本，并检查键阵爆破、底部泛光、统计和界面交互，以及原生悬浮窗。再逐文件核对 ZIP 并编译当前用户安装器。自检无需键盘钩子或声卡。输出 ZIP、安装 EXE、SHA-256 manifest 和自检结果到 `windows/artifacts/`。
 
 GitHub Actions 使用 `-VerifyInstaller`：在临时 Windows runner 上安装到独立路径，检查开始菜单与当前用户卸载注册，重复安装验证升级，运行安装后的资源自检，再卸载并检查设置和统计未被删除。验证脚本拒绝在已有 KeyWoo 配置/安装的环境运行，也拒绝直接在非 GitHub Actions 的个人电脑上执行。CI runner 不等于实体声卡或键盘验收。
 

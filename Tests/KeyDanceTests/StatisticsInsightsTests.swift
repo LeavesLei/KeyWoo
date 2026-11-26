@@ -12,6 +12,48 @@ struct StatisticsInsightsTests {
         return calendar
     }
 
+    @Test func focusedDailyWindowKeepsInternalQuietHoursAndLowCounts() {
+        var counts = Array(repeating: 0, count: 24)
+        counts[9] = 120
+        counts[12] = 1
+        let range = StatisticsChartFocus.range(counts: counts)
+        #expect(range == 8..<14)
+        #expect(Array(counts[range]) == [0, 120, 0, 0, 1, 0])
+        #expect(counts[range].reduce(0, +) == counts.reduce(0, +))
+        #expect(counts.count == 24)
+    }
+
+    @Test func focusedDailyWindowHandlesEarlyLateSingleAndEmptyDays() {
+        let cases: [([Int], Range<Int>)] = [
+            ([], 0..<0), (Array(repeating: 0, count: 24), 0..<24),
+            ([4], 0..<1), ([0, 1], 0..<2),
+            ([1] + Array(repeating: 0, count: 23), 0..<4),
+            (Array(repeating: 0, count: 23) + [1], 20..<24),
+            ([0, 1] + Array(repeating: 0, count: 21) + [1], 0..<24)
+        ]
+        for (counts, expected) in cases {
+            #expect(StatisticsChartFocus.range(counts: counts) == expected)
+        }
+    }
+
+    @Test func focusedDailyWindowPreservesRepeatedAndSkippedCalendarHours() {
+        let zone = calendar("America/New_York")
+        for (start, end, expectedCount) in [
+            ("2026-03-08T00:00:00-05:00", "2026-03-09T00:00:00-04:00", 23),
+            ("2026-11-01T00:00:00-04:00", "2026-11-02T00:00:00-05:00", 25)
+        ] {
+            var buckets = StatisticsTrendPlan.make(from: date(start), to: date(end), calendar: zone,
+                                                    preferred: .hours(1)).buckets
+            #expect(buckets.count == expectedCount)
+            buckets[1].count = 1
+            buckets[2].count = 3
+            let visible = Array(buckets[StatisticsChartFocus.range(counts: buckets.map(\.count))])
+            #expect(visible.map(\.start) == Array(buckets.prefix(4)).map(\.start))
+            #expect(visible.map(\.count).reduce(0, +) == 4)
+            #expect(visible[2].start.timeIntervalSince(visible[1].start) == 3600)
+        }
+    }
+
     @MainActor private func fixture(_ records: [(Date, [UInt16: Int])]) throws -> (StatisticsStore, URL) {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("KeyWooInsights-\(UUID().uuidString)/statistics.json")
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

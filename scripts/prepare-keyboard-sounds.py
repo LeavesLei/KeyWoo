@@ -115,26 +115,37 @@ def curated_key_mappings(pack, audio, add):
         pair = {'down': [], 'up': [], 'sourceKey': role}
         for take in takes:
             file = take['file']
-            samples, source_rate = audio[file]
+            samples, _ = audio[file]
             start, end = take['windowMs']
             window = samples[round(start*RATE/1000):round(end*RATE/1000)]
             if len(window) != round(end*RATE/1000)-round(start*RATE/1000):
                 raise ValueError(f'Incomplete window in {file}: {start}–{end} ms')
-            if pack.get('splitContacts'):
+            release = take.get('release')
+            if release:
+                release_start, release_end = release['windowMs']
+                release_samples, _ = audio[release['file']]
+                released = release_samples[round(release_start*RATE/1000):round(release_end*RATE/1000)]
+                if len(released) != round(release_end*RATE/1000)-round(release_start*RATE/1000):
+                    raise ValueError(f'Incomplete release window in {release["file"]}')
+                contacts, detail = [window, released], {'method': 'upstream-labelled-contact-pair'}
+            elif pack.get('splitContacts'):
                 contacts, detail = split_if_clear(window)
                 if len(contacts) != 2:
                     raise ValueError(f'Cannot confirm two contacts in {file}: {start}–{end} ms')
             else:
                 contacts, detail = [window], {'method': 'curated-physical-one-shot'}
             for edge, contact in zip(('down', 'up'), contacts):
-                description = {'sourceFile': file, 'sourceStartMS': start, 'sourceEndMS': end,
-                               'sourceSampleRate': source_rate, 'sourceKey': take['sourceKey'],
+                origin = release if edge == 'up' and release else take
+                origin_start, origin_end = origin['windowMs']
+                description = {'sourceFile': origin['file'], 'sourceStartMS': origin_start, 'sourceEndMS': origin_end,
+                               'sourceSampleRate': audio[origin['file']][1], 'sourceKey': take['sourceKey'],
                                'mappingRole': role, 'edge': edge, **detail}
                 pair[edge].append(add(contact, description, take.get('fadeOutMS', 1.5)))
         pairs[role] = pair
     generic = pairs['ordinary']
     special = {'Space': 'space', 'Enter': 'enter', 'NumpadEnter': 'enter',
-               'Backspace': 'backspace', 'Delete': 'backspace'}
+               'Backspace': 'backspace', 'Delete': 'backspace',
+               'ShiftLeft': 'shift', 'ShiftRight': 'shift'}
     keys = {key: pairs.get(special.get(key), generic) for key in MAC.values()}
     return keys, generic
 
@@ -156,7 +167,8 @@ def prepare(selected=None, merge=False):
             return clip_id
         curated = CURATED['packs'].get(style)
         if curated:
-            files = sorted({take['file'] for takes in curated['takes'].values() for take in takes})
+            files = sorted({origin['file'] for takes in curated['takes'].values() for take in takes
+                            for origin in ([take, take['release']] if take.get('release') else [take])})
             audio = {}
             for file in files:
                 source = CURATED['sources'][file]

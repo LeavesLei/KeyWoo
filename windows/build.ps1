@@ -65,7 +65,7 @@ try {
     if (-not $result.edgeGlow.Passed) { throw 'Packaged bottom glow, audio decoding and overlay self-check failed.' }
     if (-not $result.statistics.Passed) { throw 'Packaged statistics interaction and rendering self-check failed.' }
     if (-not $result.ui.Passed) { throw 'Packaged workspace interaction and rendering self-check failed.' }
-    foreach ($license in @('Licenses/NAudio-LICENSE.txt','Licenses/Microsoft.NETCore.App/THIRD-PARTY-NOTICES.TXT','Assets/KeyboardSounds/THIRD-PARTY-NOTICES.md','Assets/KeyboardSounds/Mechvibes-LICENSE','Assets/KeyboardSounds/kbsim-LICENSE.md')) {
+    foreach ($license in @('Licenses/NAudio-LICENSE.txt','Licenses/Microsoft.NETCore.App/THIRD-PARTY-NOTICES.TXT','Assets/KeyboardSounds/THIRD-PARTY-NOTICES.md','Assets/KeyboardSounds/Mechvibes-LICENSE','Assets/KeyboardSounds/kbsim-LICENSE.md','Assets/KeyboardSounds/button-sounds-LICENSE.md')) {
         if (-not (Test-Path (Join-Path $staging $license))) { throw "Missing distributed license: $license" }
     }
     foreach ($framework in @('Microsoft.NETCore.App','Microsoft.WindowsDesktop.App')) {

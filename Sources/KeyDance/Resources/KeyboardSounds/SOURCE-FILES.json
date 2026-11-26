@@ -346,5 +346,176 @@
     "bytes": 596322,
     "sha256": "7d201e7a9f0ae31d2a09151214e98837d9012201f7e64547e35f91eb3e559c61",
     "file": "laneAlps.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/583/583085_10081667-hq.mp3",
+    "page": "https://freesound.org/people/IRF1010N/sounds/583085/",
+    "author": "IRF1010N / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 1028315,
+    "sha256": "19fde93f3baf0d20acd6af80dd2ca5b55d34f578313ef35c89d956fd02c831f0",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "gateronRed.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/412/412923_6895079-hq.mp3",
+    "page": "https://freesound.org/people/humi74/sounds/412923/",
+    "author": "humi74 / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 1155265,
+    "sha256": "7a740939e2f97234b775f646976c4acaee37b1e110b3842579ed4d072ca28ad7",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "cherryClear.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/328/328653_4789698-hq.mp3",
+    "page": "https://freesound.org/people/Exacom/sounds/328653/",
+    "author": "Exacom / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 1946016,
+    "sha256": "75c6a4bab59614f75a536e6d6e366bf852ecebb304f11b21fb15eec244b716a1",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "kailhBlue.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/690/690394_13950847-hq.mp3",
+    "page": "https://freesound.org/people/alextoes/sounds/690394/",
+    "author": "alextoes / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 446496,
+    "sha256": "1471e50bf0de26f2b3ccec6d3054dac50c12dfa9ba8598198db8945c983ad2b4",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "kailhWhite.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/500/500430_5800121-hq.mp3",
+    "page": "https://freesound.org/people/Fractal_/sounds/500430/",
+    "author": "Fractal_ / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 421638,
+    "sha256": "4424c4d29607122048004204a442aec9dab6f40071ad2c8917ec8222dd73f7d3",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "modelF.mp3"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/uhk-medium.wav",
+    "bytes": 2961850,
+    "sha256": "b84696de7927ec9c80eb97746e83f58090fa7126e2da0ab1ae4ba951125f3733",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/uhk-medium.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/uhk-soft.wav",
+    "bytes": 2503550,
+    "sha256": "26a56aaa6808c40e673b89cb436ad6aaddc92d09412457017e9eec595d911f7d",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/uhk-soft.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/uhk-space.wav",
+    "bytes": 1733978,
+    "sha256": "a8d97d6614f99fd16432a9e8ff6f21415c0e4b508d197713446fbbca61ab2c02",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/uhk-space.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-hard.wav",
+    "bytes": 2559652,
+    "sha256": "abb2bc3f36531570dfc30a74f167dd802c0f40d79e1d82a8bc8233687d08335e",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/halo-hard.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-shift.wav",
+    "bytes": 2880044,
+    "sha256": "b82b02893bdb7d6a0896231183345d5de8fc1086026d82224a67acfc0384c4d6",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/halo-shift.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-soft.wav",
+    "bytes": 2688044,
+    "sha256": "9809370834ce399ffc6f1aa4003aadf80e6de9904cd051e95ce981b282067716",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/halo-soft.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-space.wav",
+    "bytes": 3129518,
+    "sha256": "9b6b29d1ef1d11029b85af0a5e046eba85ed3c5a61ea46081a3dbd3320fca9f5",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/halo-space.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-hard.wav",
+    "bytes": 2501774,
+    "sha256": "98393f196abd66cfb1d7e9406fe34944c346d5af928303984fcd03e1d2ce79f6",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/hi75-hard.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-medium.wav",
+    "bytes": 3264044,
+    "sha256": "9f5ca997af9f868cf93f50955574d68073d59310e1d1e048cef72b365f5270d2",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/hi75-medium.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-soft.wav",
+    "bytes": 2885270,
+    "sha256": "81799640da5eb37551c8c4f225b7f3c55a6416915bad1601f12f8d86cae17bad",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/hi75-soft.wav"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-space.wav",
+    "bytes": 2496044,
+    "sha256": "a63aeca8b3c2608b65488e35f979826377c46ce8ac4d864f4bd79847213087cb",
+    "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "author": "Josh Comeau / Button Sounds",
+    "license": "MIT",
+    "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+    "sourceMode": "Upstream lossless 48 kHz stereo WAV",
+    "file": "button-sounds/package/audio/hi75-space.wav"
   }
 ]

@@ -19,6 +19,7 @@ internal sealed class StatisticsPresentation {
     internal string Search = "";
     internal bool ShowUnused;
     internal int? SelectedKey;
+    internal bool ShowFullDayTrend, ShowFullDayActivity;
 }
 
 /// <summary>The statistics screen reads minute aggregates only and refreshes at most once per second.</summary>
@@ -52,6 +53,7 @@ internal sealed class StatisticsPanel : StackPanel {
     private readonly TextBox fromTime, toTime;
     private readonly TextBox search;
     private readonly CheckBox unused;
+    private readonly CheckBox trendFullDay, hourlyFullDay;
     private StatisticsSnapshot? snapshot;
     private DateTimeOffset refreshed = DateTimeOffset.MinValue;
     private int? hoveredKey;
@@ -140,7 +142,9 @@ internal sealed class StatisticsPanel : StackPanel {
         heat.Children.Add(legend);
 
         var activity = new StackPanel();
-        activity.Children.Add(Heading(T("打字趋势","Typing activity"),""));
+        trendFullDay = FullDayToggle(state.ShowFullDayTrend, "statistics-trend-full-day");
+        trendFullDay.Click += (_, _) => { state.ShowFullDayTrend = trendFullDay.IsChecked == true; RefreshTrend(); };
+        activity.Children.Add(Heading(T("打字趋势","Typing activity"), trendFullDay));
         trend = new StatisticsTrendView(chinese) { Height = 192 };
         trend.Hovered += bucket => {
             trendInspector.Text = bucket is null ? TrendDescription() :
@@ -179,7 +183,13 @@ internal sealed class StatisticsPanel : StackPanel {
         var hourly = new StackPanel();
         AutomationProperties.SetName(activityDay, T("选择日期", "Select date"));
         AutomationProperties.SetAutomationId(activityDay, "statistics-active-date");
-        hourly.Children.Add(Heading(T("每小时活跃分钟", "Hourly active minutes"), activityDay));
+        hourlyFullDay = FullDayToggle(state.ShowFullDayActivity, "statistics-hourly-full-day");
+        hourlyFullDay.Click += (_, _) => { state.ShowFullDayActivity = hourlyFullDay.IsChecked == true; RenderHourlyActivity(); };
+        var hourlyControls = new StackPanel { Orientation = Orientation.Horizontal };
+        hourlyFullDay.Margin = new(0, 0, 14, 0);
+        hourlyControls.Children.Add(hourlyFullDay);
+        hourlyControls.Children.Add(activityDay);
+        hourly.Children.Add(Heading(T("每小时活跃分钟", "Hourly active minutes"), hourlyControls));
         hourlyActivity = new(chinese) { Height = 192 };
         AutomationProperties.SetAutomationId(hourlyActivity, "statistics-hourly-active-minutes");
         hourly.Children.Add(hourlyActivity);
@@ -245,8 +255,28 @@ internal sealed class StatisticsPanel : StackPanel {
         int? daysBack = state.Period switch { "today" => 1, "week" => 7, "month" => 30, _ => null };
         RefreshMetrics(snapshot, store.ComparePrevious(from, to, daysBack));
         RefreshHeatmap(); RefreshRanking();
-        trend.SetData(snapshot.Trend);
-        trendInspector.Text=TrendDescription();
+        RefreshTrend();
+    }
+
+    private CheckBox FullDayToggle(bool selected, string identifier) {
+        var toggle = new CheckBox {
+            Content = T("全天", "Full day"), IsChecked = selected,
+            Foreground = Brush("MutedBrush"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center,
+            ToolTip = T("自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。",
+                "Focus on recorded activity with surrounding idle hours for context. Select Full day to see the whole day.")
+        };
+        AutomationProperties.SetAutomationId(toggle, identifier);
+        return toggle;
+    }
+
+    private void RefreshTrend() {
+        if (snapshot is null) return;
+        trendFullDay.Visibility = state.Period == "today" ? Visibility.Visible : Visibility.Collapsed;
+        var values = snapshot.Trend.ToArray();
+        if (state.Period == "today" && !state.ShowFullDayTrend)
+            values = values[StatisticsChartFocus.Range(values.Select(value => value.Count).ToArray())];
+        trend.SetData(values);
+        trendInspector.Text = TrendDescription();
     }
 
     private (DateTimeOffset From,DateTimeOffset To,StatisticsInterval Interval) Range(DateTimeOffset now) => state.Period switch {
@@ -293,6 +323,12 @@ internal sealed class StatisticsPanel : StackPanel {
         if (day == hourlyDate && hourlyValues.SequenceEqual(values)) return;
         hourlyDate = day;
         hourlyValues = values;
+        RenderHourlyActivity();
+    }
+    private void RenderHourlyActivity() {
+        var values = hourlyValues.ToArray();
+        if (!state.ShowFullDayActivity)
+            values = values[StatisticsChartFocus.Range(values.Select(value => value.Count).ToArray())];
         hourlyActivity.SetData(values, labelIntervalStart: true);
         hourlyInspector.Text = HourlyDescription();
     }

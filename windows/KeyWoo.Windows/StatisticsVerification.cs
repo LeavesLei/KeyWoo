@@ -12,7 +12,7 @@ namespace KeyWoo.Windows;
 internal static class StatisticsVerification {
     internal sealed record Result(bool Passed, bool HeatmapTooltipPassed, bool PinnedSelectionPassed,
         bool SearchPassed, bool EmptyStatePassed, bool TrendRenderingPassed, bool NativeCurveRenderingPassed, bool DarkModePassed,
-        bool MonthlyRangePassed, bool ActiveMinuteChartsPassed, bool HistoryComparisonPassed);
+        bool MonthlyRangePassed, bool ActiveMinuteChartsPassed, bool HistoryComparisonPassed, bool DailyFocusPassed);
     internal static Result Run(string report) {
         string directory=Path.Combine(Path.GetTempPath(),"KeyWoo-stats-"+Guid.NewGuid().ToString("N"));
         var store=new StatisticsStore(Path.Combine(directory,"statistics.json"));
@@ -61,7 +61,7 @@ internal static class StatisticsVerification {
             var darkFrame=RenderChart(Find<StatisticsTrendView>(dark,"statistics-activity"));
             Require(darkFrame.StrokeColumns>=12,$"The activity curve must remain visible with the dark theme accent. {darkFrame.Description}");
         } finally {for(int index=0;index<names.Length;index++)resources[names[index]]=original[index];}
-        return new(true,true,true,true,true,true,true,true,true,true,true);
+        return new(true,true,true,true,true,true,true,true,true,true,true,true);
     }
     private static void VerifyActiveMinutes(StatisticsPanel panel, StatisticsPresentation state, StatisticsStore store,
         DateTimeOffset oldTime, string report) {
@@ -78,13 +78,31 @@ internal static class StatisticsVerification {
         var dailyText = Find<TextBlock>(panel, "statistics-daily-active-detail");
         Require(dailyText.Text.Contains("3 min"), "Daily hover must report distinct recorded minutes.");
         var hourly = Find<StatisticsTrendView>(panel, "statistics-hourly-active-minutes");
-        var hours = store.HourlyActivity(selected, DateTimeOffset.Now);
+        var allHours = store.HourlyActivity(selected, DateTimeOffset.Now).ToArray();
+        var hours = allHours[StatisticsChartFocus.Range(allHours.Select(hour => hour.Count).ToArray())];
+        Require(hours.Length == 4 && hours[0].Start > allHours[0].Start,
+            "The selected day's hourly chart must focus on activity with nearby context.");
+        var fullDay = Find<CheckBox>(panel, "statistics-hourly-full-day");
+        Require(fullDay.IsChecked == false, "Daily charts must focus on active hours by default.");
         var active = hours.Single(hour => hour.Count > 0);
         var midpoint = active.Start + (active.End - active.Start) / 2;
         double fraction = (midpoint - hours[0].Start).TotalSeconds / (hours[^1].End - hours[0].Start).TotalSeconds;
         hourly.HoverAt(new Point(52 + (hourly.ActualWidth - 62) * fraction, 50));
         Require(Find<TextBlock>(panel, "statistics-hourly-active-detail").Text.Contains("3 min"),
             "Hourly hover must report the selected day's active minutes for the hovered hour.");
+        object? total = Find<Button>(panel, "statistics-key-30").ToolTip;
+        string comparison = Find<TextBlock>(panel, "statistics-comparison-period").Text;
+        fullDay.IsChecked = true;
+        fullDay.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Require(state.ShowFullDayActivity, "Full day must update the presentation setting.");
+        double fullFraction = (midpoint - allHours[0].Start).TotalSeconds / (allHours[^1].End - allHours[0].Start).TotalSeconds;
+        hourly.HoverAt(new Point(52 + (hourly.ActualWidth - 62) * fullFraction, 50));
+        Require(Find<TextBlock>(panel, "statistics-hourly-active-detail").Text.Contains("3 min") &&
+            Equals(Find<Button>(panel, "statistics-key-30").ToolTip, total) &&
+            Find<TextBlock>(panel, "statistics-comparison-period").Text == comparison,
+            "Full day must retain the same recorded hour and full-range statistics.");
+        fullDay.IsChecked = false;
+        fullDay.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         daily.HoverAt(new Point(-1, 0));
         hourly.HoverAt(new Point(-1, 0));
         Layout(panel);

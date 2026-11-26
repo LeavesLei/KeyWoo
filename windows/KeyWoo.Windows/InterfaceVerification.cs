@@ -125,7 +125,8 @@ internal static class InterfaceVerification {
         var recording=Find<ComboBox>(root,"recording-version");
         var category=Find<ComboBox>(root,"sound-category");
         Require(category.Items.Count==2&&category.SelectedIndex==0,"Recorded keyboards must be the first of the two sound-library categories.");
-        foreach(string id in new[]{"rainy75","whiteFox","unicomp","technicsYellow","laneAlps"}) {
+        foreach(string id in new[]{"rainy75","whiteFox","unicomp","technicsYellow","laneAlps",
+            "gateronRed","cherryClear","kailhBlue","kailhWhite","modelF","hi75Reaper","nuphyRaspberry","uhkSilentPink"}) {
             var preset=bank.Presets.Single(entry=>entry.Id==id);
             Require(preset.Category==SoundCategory.RecordedKeyboard&&bank.HiFiPacks.ContainsKey(id),$"The catalog must have both recordings for {id}.");
             var button=Find<Button>(root,"preset-"+id);

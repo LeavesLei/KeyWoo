@@ -13,6 +13,8 @@ The KeyWoo project itself has not been assigned an open-source license.
 | BigSoundBank / Joseph Sardin | MacBook Pro, Hermes typewriter, wooden-desk taps | CC0 1.0 |
 | Freesound / Detective_Lemons | Mahjong tiles falling on corkboard | CC0 1.0 |
 | Freesound / Techrul, grcekh, SamsterBirdies and zrrion | Rainy 75, WhiteFox, Unicomp, Technics and LANE 700 keyboard recordings | CC0 1.0 |
+| Freesound / IRF1010N, humi74, Exacom, alextoes and Fractal_ | GMMK TKL Gateron Red, Cherry MX Clear, Kailh Blue, Anne Pro 2 Kailh White and IBM Model F XT | CC0 1.0 |
+| Button Sounds / Josh Comeau | UHK60 V2 Silent Pink, NuPhy Halo75 V2 Raspberry and LEOBOG Hi75 Reaper | MIT |
 
 The [full sound notices](Sources/KeyDance/Resources/KeyboardSounds/THIRD-PARTY-NOTICES.md)
 identify each source, pinned repository commit, recording attribution and edits.
@@ -21,6 +23,10 @@ and [kbsim MIT notice](Sources/KeyDance/Resources/KeyboardSounds/kbsim-LICENSE.m
 must accompany redistribution of these assets. CC0 source references are
 [BigSoundBank's license](https://bigsoundbank.com/licenses.html) and
 [the Mahjong recording page](https://freesound.org/people/Detective_Lemons/sounds/785585/).
+
+The [Button Sounds MIT notice](Sources/KeyDance/Resources/KeyboardSounds/button-sounds-LICENSE.md)
+accompanies its recordings. Its fixed upstream commit and labelled press/release
+sprite ranges are documented in the full sound notices.
 
 `SOURCE-FILES.json` records the downloaded URLs, file sizes and hashes.
 `manifest.json` records the exported clips and their processing. Hi-Fi variants

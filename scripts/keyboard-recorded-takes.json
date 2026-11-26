@@ -55,8 +55,7 @@
       "license": "CC0-1.0",
       "bytes": 82407,
       "sha256": "2655e1c6d8d6680a88c00c0f4d9641704bbcd1ec3962664b9425e70745a143bb"
-    }
-,
+    },
     "rainy75.mp3": {
       "url": "https://cdn.freesound.org/previews/815/815614_15899953-hq.mp3",
       "page": "https://freesound.org/people/Techrul/sounds/815614/",
@@ -96,6 +95,161 @@
       "license": "CC0-1.0",
       "bytes": 596322,
       "sha256": "7d201e7a9f0ae31d2a09151214e98837d9012201f7e64547e35f91eb3e559c61"
+    },
+    "gateronRed.mp3": {
+      "url": "https://cdn.freesound.org/previews/583/583085_10081667-hq.mp3",
+      "page": "https://freesound.org/people/IRF1010N/sounds/583085/",
+      "author": "IRF1010N / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 1028315,
+      "sha256": "19fde93f3baf0d20acd6af80dd2ca5b55d34f578313ef35c89d956fd02c831f0",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "cherryClear.mp3": {
+      "url": "https://cdn.freesound.org/previews/412/412923_6895079-hq.mp3",
+      "page": "https://freesound.org/people/humi74/sounds/412923/",
+      "author": "humi74 / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 1155265,
+      "sha256": "7a740939e2f97234b775f646976c4acaee37b1e110b3842579ed4d072ca28ad7",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "kailhBlue.mp3": {
+      "url": "https://cdn.freesound.org/previews/328/328653_4789698-hq.mp3",
+      "page": "https://freesound.org/people/Exacom/sounds/328653/",
+      "author": "Exacom / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 1946016,
+      "sha256": "75c6a4bab59614f75a536e6d6e366bf852ecebb304f11b21fb15eec244b716a1",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "kailhWhite.mp3": {
+      "url": "https://cdn.freesound.org/previews/690/690394_13950847-hq.mp3",
+      "page": "https://freesound.org/people/alextoes/sounds/690394/",
+      "author": "alextoes / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 446496,
+      "sha256": "1471e50bf0de26f2b3ccec6d3054dac50c12dfa9ba8598198db8945c983ad2b4",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "modelF.mp3": {
+      "url": "https://cdn.freesound.org/previews/500/500430_5800121-hq.mp3",
+      "page": "https://freesound.org/people/Fractal_/sounds/500430/",
+      "author": "Fractal_ / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 421638,
+      "sha256": "4424c4d29607122048004204a442aec9dab6f40071ad2c8917ec8222dd73f7d3",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "button-sounds/package/audio/halo-hard.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-hard.wav",
+      "bytes": 2559652,
+      "sha256": "abb2bc3f36531570dfc30a74f167dd802c0f40d79e1d82a8bc8233687d08335e",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/halo-shift.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-shift.wav",
+      "bytes": 2880044,
+      "sha256": "b82b02893bdb7d6a0896231183345d5de8fc1086026d82224a67acfc0384c4d6",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/halo-soft.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-soft.wav",
+      "bytes": 2688044,
+      "sha256": "9809370834ce399ffc6f1aa4003aadf80e6de9904cd051e95ce981b282067716",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/halo-space.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/halo-space.wav",
+      "bytes": 3129518,
+      "sha256": "9b6b29d1ef1d11029b85af0a5e046eba85ed3c5a61ea46081a3dbd3320fca9f5",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/hi75-hard.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-hard.wav",
+      "bytes": 2501774,
+      "sha256": "98393f196abd66cfb1d7e9406fe34944c346d5af928303984fcd03e1d2ce79f6",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/hi75-medium.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-medium.wav",
+      "bytes": 3264044,
+      "sha256": "9f5ca997af9f868cf93f50955574d68073d59310e1d1e048cef72b365f5270d2",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/hi75-soft.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-soft.wav",
+      "bytes": 2885270,
+      "sha256": "81799640da5eb37551c8c4f225b7f3c55a6416915bad1601f12f8d86cae17bad",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/hi75-space.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/hi75-space.wav",
+      "bytes": 2496044,
+      "sha256": "a63aeca8b3c2608b65488e35f979826377c46ce8ac4d864f4bd79847213087cb",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/uhk-medium.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/uhk-medium.wav",
+      "bytes": 2961850,
+      "sha256": "b84696de7927ec9c80eb97746e83f58090fa7126e2da0ab1ae4ba951125f3733",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/uhk-soft.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/uhk-soft.wav",
+      "bytes": 2503550,
+      "sha256": "26a56aaa6808c40e673b89cb436ad6aaddc92d09412457017e9eec595d911f7d",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "button-sounds/package/audio/uhk-space.wav": {
+      "url": "https://raw.githubusercontent.com/joshwcomeau/button-sounds/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc/package/audio/uhk-space.wav",
+      "bytes": 1733978,
+      "sha256": "a8d97d6614f99fd16432a9e8ff6f21415c0e4b508d197713446fbbca61ab2c02",
+      "page": "https://github.com/joshwcomeau/button-sounds/tree/e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "author": "Josh Comeau / Button Sounds",
+      "license": "MIT",
+      "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
+      "sourceMode": "Upstream lossless 48 kHz stereo WAV"
     }
   },
   "packs": {
@@ -106,22 +260,92 @@
       "splitContacts": true,
       "takes": {
         "ordinary": [
-          {"file": "macbook-pro.ogg", "windowMs": [112, 320], "sourceKey": "Unlabeled key"},
-          {"file": "macbook-pro.ogg", "windowMs": [3312, 3490], "sourceKey": "Unlabeled key"},
-          {"file": "macbook-pro.ogg", "windowMs": [7580, 7760], "sourceKey": "Unlabeled key"},
-          {"file": "macbook-pro.ogg", "windowMs": [1200, 1383], "sourceKey": "Unlabeled key"}
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              112,
+              320
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              3312,
+              3490
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              7580,
+              7760
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              1200,
+              1383
+            ],
+            "sourceKey": "Unlabeled key"
+          }
         ],
         "space": [
-          {"file": "macbook-pro.ogg", "windowMs": [2760, 2950], "sourceKey": "Unlabeled key"},
-          {"file": "macbook-pro.ogg", "windowMs": [7300, 7500], "sourceKey": "Unlabeled key"}
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              2760,
+              2950
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              7300,
+              7500
+            ],
+            "sourceKey": "Unlabeled key"
+          }
         ],
         "enter": [
-          {"file": "macbook-pro.ogg", "windowMs": [4730, 4940], "sourceKey": "Unlabeled key"},
-          {"file": "macbook-pro.ogg", "windowMs": [8340, 8510], "sourceKey": "Unlabeled key"}
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              4730,
+              4940
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              8340,
+              8510
+            ],
+            "sourceKey": "Unlabeled key"
+          }
         ],
         "backspace": [
-          {"file": "macbook-pro.ogg", "windowMs": [6490, 6720], "sourceKey": "Unlabeled key"},
-          {"file": "macbook-pro.ogg", "windowMs": [7910, 8080], "sourceKey": "Unlabeled key"}
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              6490,
+              6720
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "macbook-pro.ogg",
+            "windowMs": [
+              7910,
+              8080
+            ],
+            "sourceKey": "Unlabeled key"
+          }
         ]
       }
     },
@@ -131,23 +355,102 @@
       "category": "recordedFoley",
       "takes": {
         "ordinary": [
-          {"file": "typewriter-key.ogg", "windowMs": [115, 270], "sourceKey": "Typewriter key"},
-          {"file": "typewriter-typing.ogg", "windowMs": [377, 468], "sourceKey": "Unlabeled typebar strike"},
-          {"file": "typewriter-typing.ogg", "windowMs": [907, 998], "sourceKey": "Unlabeled typebar strike"},
-          {"file": "typewriter-typing.ogg", "windowMs": [1424, 1515], "sourceKey": "Unlabeled typebar strike"},
-          {"file": "typewriter-typing.ogg", "windowMs": [2004, 2095], "sourceKey": "Unlabeled typebar strike"}
+          {
+            "file": "typewriter-key.ogg",
+            "windowMs": [
+              115,
+              270
+            ],
+            "sourceKey": "Typewriter key"
+          },
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              377,
+              468
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          },
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              907,
+              998
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          },
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              1424,
+              1515
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          },
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              2004,
+              2095
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          }
         ],
         "space": [
-          {"file": "typewriter-space.ogg", "windowMs": [65, 316], "sourceKey": "Space", "fadeOutMS": 5}
+          {
+            "file": "typewriter-space.ogg",
+            "windowMs": [
+              65,
+              316
+            ],
+            "sourceKey": "Space",
+            "fadeOutMS": 5
+          }
         ],
         "enter": [
-          {"file": "typewriter-bell.ogg", "windowMs": [105, 400], "sourceKey": "Margin bell", "fadeOutMS": 28}
+          {
+            "file": "typewriter-bell.ogg",
+            "windowMs": [
+              105,
+              400
+            ],
+            "sourceKey": "Margin bell",
+            "fadeOutMS": 28
+          }
         ],
         "backspace": [
-          {"file": "typewriter-typing.ogg", "windowMs": [2300, 2391], "sourceKey": "Unlabeled typebar strike"},
-          {"file": "typewriter-typing.ogg", "windowMs": [2486, 2577], "sourceKey": "Unlabeled typebar strike"},
-          {"file": "typewriter-typing.ogg", "windowMs": [3012, 3103], "sourceKey": "Unlabeled typebar strike"},
-          {"file": "typewriter-typing.ogg", "windowMs": [3700, 3791], "sourceKey": "Unlabeled typebar strike"}
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              2300,
+              2391
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          },
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              2486,
+              2577
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          },
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              3012,
+              3103
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          },
+          {
+            "file": "typewriter-typing.ogg",
+            "windowMs": [
+              3700,
+              3791
+            ],
+            "sourceKey": "Unlabeled typebar strike"
+          }
         ]
       }
     },
@@ -157,20 +460,84 @@
       "category": "recordedFoley",
       "takes": {
         "ordinary": [
-          {"file": "mahjong-tile.mp3", "windowMs": [49, 129], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8},
-          {"file": "mahjong-tile.mp3", "windowMs": [542, 622], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8},
-          {"file": "mahjong-tile.mp3", "windowMs": [1662, 1742], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8},
-          {"file": "mahjong-tile.mp3", "windowMs": [2112, 2192], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8},
-          {"file": "mahjong-tile.mp3", "windowMs": [2233, 2313], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8}
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              49,
+              129
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          },
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              542,
+              622
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          },
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              1662,
+              1742
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          },
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              2112,
+              2192
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          },
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              2233,
+              2313
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          }
         ],
         "space": [
-          {"file": "mahjong-tile.mp3", "windowMs": [695, 775], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8}
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              695,
+              775
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          }
         ],
         "enter": [
-          {"file": "mahjong-tile.mp3", "windowMs": [912, 992], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8}
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              912,
+              992
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          }
         ],
         "backspace": [
-          {"file": "mahjong-tile.mp3", "windowMs": [1960, 2040], "sourceKey": "Mahjong tiles on corkboard", "fadeOutMS": 8}
+          {
+            "file": "mahjong-tile.mp3",
+            "windowMs": [
+              1960,
+              2040
+            ],
+            "sourceKey": "Mahjong tiles on corkboard",
+            "fadeOutMS": 8
+          }
         ]
       }
     },
@@ -180,26 +547,138 @@
       "category": "recordedFoley",
       "takes": {
         "ordinary": [
-          {"file": "wood-table.ogg", "windowMs": [280, 376], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [785, 881], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [1308, 1404], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [1855, 1951], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [2376, 2472], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [2837, 2933], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [4815, 4911], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [6309, 6405], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5}
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              280,
+              376
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              785,
+              881
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              1308,
+              1404
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              1855,
+              1951
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              2376,
+              2472
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              2837,
+              2933
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              4815,
+              4911
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              6309,
+              6405
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          }
         ],
         "space": [
-          {"file": "wood-table.ogg", "windowMs": [3843, 3939], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [5189, 5285], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5}
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              3843,
+              3939
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              5189,
+              5285
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          }
         ],
         "enter": [
-          {"file": "wood-table.ogg", "windowMs": [6189, 6285], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [1736, 1832], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5}
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              6189,
+              6285
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              1736,
+              1832
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          }
         ],
         "backspace": [
-          {"file": "wood-table.ogg", "windowMs": [3238, 3334], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5},
-          {"file": "wood-table.ogg", "windowMs": [3718, 3814], "sourceKey": "Fingertip on wooden table", "fadeOutMS": 5}
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              3238,
+              3334
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "wood-table.ogg",
+            "windowMs": [
+              3718,
+              3814
+            ],
+            "sourceKey": "Fingertip on wooden table",
+            "fadeOutMS": 5
+          }
         ]
       }
     },
@@ -209,22 +688,102 @@
       "category": "keyboard",
       "takes": {
         "ordinary": [
-          {"file": "rainy75.mp3", "windowMs": [38612, 38709], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "rainy75.mp3", "windowMs": [39063, 39128], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "rainy75.mp3", "windowMs": [50091, 50178], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "rainy75.mp3", "windowMs": [55398, 55517], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              38612,
+              38709
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              39063,
+              39128
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              50091,
+              50178
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              55398,
+              55517
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "space": [
-          {"file": "rainy75.mp3", "windowMs": [6657, 6769], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "rainy75.mp3", "windowMs": [6934, 7056], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              6657,
+              6769
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              6934,
+              7056
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "enter": [
-          {"file": "rainy75.mp3", "windowMs": [39855, 39961], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "rainy75.mp3", "windowMs": [47627, 47714], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              39855,
+              39961
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              47627,
+              47714
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "backspace": [
-          {"file": "rainy75.mp3", "windowMs": [3759, 3876], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "rainy75.mp3", "windowMs": [16388, 16486], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              3759,
+              3876
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "rainy75.mp3",
+            "windowMs": [
+              16388,
+              16486
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ]
       }
     },
@@ -235,22 +794,102 @@
       "splitContacts": true,
       "takes": {
         "ordinary": [
-          {"file": "whiteFox.mp3", "windowMs": [162521, 162778], "sourceKey": "Unlabeled key", "fadeOutMS": 4},
-          {"file": "whiteFox.mp3", "windowMs": [163789, 163998], "sourceKey": "Unlabeled key", "fadeOutMS": 4},
-          {"file": "whiteFox.mp3", "windowMs": [167366, 167576], "sourceKey": "Unlabeled key", "fadeOutMS": 4},
-          {"file": "whiteFox.mp3", "windowMs": [168804, 168968], "sourceKey": "Unlabeled key", "fadeOutMS": 4}
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              162521,
+              162778
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          },
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              163789,
+              163998
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          },
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              167366,
+              167576
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          },
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              168804,
+              168968
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          }
         ],
         "space": [
-          {"file": "whiteFox.mp3", "windowMs": [161727, 162043], "sourceKey": "Unlabeled key", "fadeOutMS": 4},
-          {"file": "whiteFox.mp3", "windowMs": [165131, 165320], "sourceKey": "Unlabeled key", "fadeOutMS": 4}
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              161727,
+              162043
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          },
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              165131,
+              165320
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          }
         ],
         "enter": [
-          {"file": "whiteFox.mp3", "windowMs": [156486, 156838], "sourceKey": "Unlabeled key", "fadeOutMS": 4},
-          {"file": "whiteFox.mp3", "windowMs": [157048, 157321], "sourceKey": "Unlabeled key", "fadeOutMS": 4}
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              156486,
+              156838
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          },
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              157048,
+              157321
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          }
         ],
         "backspace": [
-          {"file": "whiteFox.mp3", "windowMs": [163230, 163515], "sourceKey": "Unlabeled key", "fadeOutMS": 4},
-          {"file": "whiteFox.mp3", "windowMs": [164587, 164868], "sourceKey": "Unlabeled key", "fadeOutMS": 4}
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              163230,
+              163515
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          },
+          {
+            "file": "whiteFox.mp3",
+            "windowMs": [
+              164587,
+              164868
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 4
+          }
         ]
       }
     },
@@ -260,22 +899,102 @@
       "category": "keyboard",
       "takes": {
         "ordinary": [
-          {"file": "unicomp.mp3", "windowMs": [2515, 2600], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "unicomp.mp3", "windowMs": [16151, 16241], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "unicomp.mp3", "windowMs": [21705, 21796], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "unicomp.mp3", "windowMs": [30277, 30378], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              2515,
+              2600
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              16151,
+              16241
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              21705,
+              21796
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              30277,
+              30378
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "space": [
-          {"file": "unicomp.mp3", "windowMs": [29349, 29451], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "unicomp.mp3", "windowMs": [39643, 39762], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              29349,
+              29451
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              39643,
+              39762
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "enter": [
-          {"file": "unicomp.mp3", "windowMs": [20182, 20276], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "unicomp.mp3", "windowMs": [32896, 33023], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              20182,
+              20276
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              32896,
+              33023
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "backspace": [
-          {"file": "unicomp.mp3", "windowMs": [16872, 16997], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "unicomp.mp3", "windowMs": [27864, 27953], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              16872,
+              16997
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "unicomp.mp3",
+            "windowMs": [
+              27864,
+              27953
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ]
       }
     },
@@ -285,22 +1004,102 @@
       "category": "keyboard",
       "takes": {
         "ordinary": [
-          {"file": "technicsYellow.mp3", "windowMs": [8034, 8139], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "technicsYellow.mp3", "windowMs": [14829, 14930], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "technicsYellow.mp3", "windowMs": [31721, 31813], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "technicsYellow.mp3", "windowMs": [34618, 34706], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              8034,
+              8139
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              14829,
+              14930
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              31721,
+              31813
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              34618,
+              34706
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "space": [
-          {"file": "technicsYellow.mp3", "windowMs": [8312, 8418], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "technicsYellow.mp3", "windowMs": [36797, 36887], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              8312,
+              8418
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              36797,
+              36887
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "enter": [
-          {"file": "technicsYellow.mp3", "windowMs": [9429, 9564], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "technicsYellow.mp3", "windowMs": [30679, 30790], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              9429,
+              9564
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              30679,
+              30790
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "backspace": [
-          {"file": "technicsYellow.mp3", "windowMs": [12539, 12677], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "technicsYellow.mp3", "windowMs": [27262, 27349], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              12539,
+              12677
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "technicsYellow.mp3",
+            "windowMs": [
+              27262,
+              27349
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ]
       }
     },
@@ -310,22 +1109,1164 @@
       "category": "keyboard",
       "takes": {
         "ordinary": [
-          {"file": "laneAlps.mp3", "windowMs": [1245, 1354], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "laneAlps.mp3", "windowMs": [5098, 5185], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "laneAlps.mp3", "windowMs": [7164, 7252], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "laneAlps.mp3", "windowMs": [19837, 19929], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              1245,
+              1354
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              5098,
+              5185
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              7164,
+              7252
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              19837,
+              19929
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "space": [
-          {"file": "laneAlps.mp3", "windowMs": [3521, 3638], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "laneAlps.mp3", "windowMs": [8771, 8865], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              3521,
+              3638
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              8771,
+              8865
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "enter": [
-          {"file": "laneAlps.mp3", "windowMs": [5533, 5621], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "laneAlps.mp3", "windowMs": [20382, 20472], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              5533,
+              5621
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              20382,
+              20472
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
         ],
         "backspace": [
-          {"file": "laneAlps.mp3", "windowMs": [1445, 1543], "sourceKey": "Unlabeled key", "fadeOutMS": 5},
-          {"file": "laneAlps.mp3", "windowMs": [7507, 7596], "sourceKey": "Unlabeled key", "fadeOutMS": 5}
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              1445,
+              1543
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          },
+          {
+            "file": "laneAlps.mp3",
+            "windowMs": [
+              7507,
+              7596
+            ],
+            "sourceKey": "Unlabeled key",
+            "fadeOutMS": 5
+          }
+        ]
+      }
+    },
+    "gateronRed": {
+      "title": "GMMK TKL · Gateron Red",
+      "titleZh": "GMMK · 佳达隆红轴",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              3003,
+              3143
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              5050,
+              5190
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              8224,
+              8364
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              21314,
+              21454
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "space": [
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              7923,
+              8063
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              9477,
+              9617
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "enter": [
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              8699,
+              8839
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              30272,
+              30412
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              7518,
+              7658
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "gateronRed.mp3",
+            "windowMs": [
+              20279,
+              20419
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ]
+      }
+    },
+    "cherryClear": {
+      "title": "Cherry MX Clear",
+      "titleZh": "Cherry MX 透明轴",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              3384,
+              3524
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              6696,
+              6836
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              14423,
+              14563
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              38519,
+              38659
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "space": [
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              31187,
+              31327
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              31562,
+              31702
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "enter": [
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              5852,
+              5992
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              6956,
+              7096
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              6070,
+              6210
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "cherryClear.mp3",
+            "windowMs": [
+              16429,
+              16569
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ]
+      }
+    },
+    "kailhBlue": {
+      "title": "Kailh Blue",
+      "titleZh": "凯华青轴",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              1358,
+              1498
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              5620,
+              5760
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              7430,
+              7570
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              20481,
+              20621
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "space": [
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              24752,
+              24892
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              25057,
+              25197
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "enter": [
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              5385,
+              5525
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              18659,
+              18799
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              8367,
+              8507
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhBlue.mp3",
+            "windowMs": [
+              9924,
+              10064
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ]
+      }
+    },
+    "kailhWhite": {
+      "title": "Anne Pro 2 · Kailh White",
+      "titleZh": "Anne Pro 2 · 凯华白轴",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              2026,
+              2166
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              6490,
+              6630
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              9061,
+              9201
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              11734,
+              11874
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "space": [
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              16732,
+              16872
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              20424,
+              20564
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "enter": [
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              7589,
+              7729
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              15754,
+              15894
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              13738,
+              13878
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "kailhWhite.mp3",
+            "windowMs": [
+              15640,
+              15780
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ]
+      }
+    },
+    "modelF": {
+      "title": "IBM Model F XT · Buckling Spring",
+      "titleZh": "IBM Model F · 屈曲弹簧",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              284,
+              424
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              896,
+              1036
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              1967,
+              2107
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              6244,
+              6384
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "space": [
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              4469,
+              4609
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              10382,
+              10522
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "enter": [
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              5954,
+              6094
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              6070,
+              6210
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              4103,
+              4243
+            ],
+            "sourceKey": "Unlabeled key"
+          },
+          {
+            "file": "modelF.mp3",
+            "windowMs": [
+              5013,
+              5153
+            ],
+            "sourceKey": "Unlabeled key"
+          }
+        ]
+      }
+    },
+    "hi75Reaper": {
+      "title": "LEOBOG Hi75 · Reaper",
+      "titleZh": "LEOBOG Hi75 · Reaper 轴",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "button-sounds/package/audio/hi75-soft.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-soft.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/hi75-soft.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-soft.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/hi75-soft.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-soft.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/hi75-soft.wav",
+            "windowMs": [
+              4000,
+              4190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-soft.wav",
+              "windowMs": [
+                4200,
+                4990
+              ]
+            }
+          }
+        ],
+        "space": [
+          {
+            "file": "button-sounds/package/audio/hi75-space.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-space.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/hi75-space.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-space.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/hi75-space.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-space.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          }
+        ],
+        "enter": [
+          {
+            "file": "button-sounds/package/audio/hi75-medium.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-medium.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/hi75-medium.wav",
+            "windowMs": [
+              4000,
+              4190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-medium.wav",
+              "windowMs": [
+                4200,
+                4990
+              ]
+            }
+          }
+        ],
+        "backspace": [
+          {
+            "file": "button-sounds/package/audio/hi75-hard.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-hard.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/hi75-hard.wav",
+            "windowMs": [
+              4000,
+              4190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/hi75-hard.wav",
+              "windowMs": [
+                4200,
+                4990
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "nuphyRaspberry": {
+      "title": "NuPhy Halo75 V2 · Raspberry 46gf",
+      "titleZh": "NuPhy Halo75 V2 · Raspberry 轴",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "button-sounds/package/audio/halo-soft.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-soft.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-soft.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-soft.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-soft.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-soft.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-soft.wav",
+            "windowMs": [
+              4000,
+              4190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-soft.wav",
+              "windowMs": [
+                4200,
+                4990
+              ]
+            }
+          }
+        ],
+        "space": [
+          {
+            "file": "button-sounds/package/audio/halo-space.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/halo-space.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-space.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/halo-space.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-space.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/halo-space.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          }
+        ],
+        "enter": [
+          {
+            "file": "button-sounds/package/audio/halo-hard.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-hard.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-hard.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-hard.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          }
+        ],
+        "backspace": [
+          {
+            "file": "button-sounds/package/audio/halo-hard.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-hard.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-hard.wav",
+            "windowMs": [
+              4000,
+              4190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/halo-hard.wav",
+              "windowMs": [
+                4200,
+                4990
+              ]
+            }
+          }
+        ],
+        "shift": [
+          {
+            "file": "button-sounds/package/audio/halo-shift.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Shift",
+            "release": {
+              "file": "button-sounds/package/audio/halo-shift.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-shift.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Shift",
+            "release": {
+              "file": "button-sounds/package/audio/halo-shift.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/halo-shift.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Shift",
+            "release": {
+              "file": "button-sounds/package/audio/halo-shift.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "uhkSilentPink": {
+      "title": "UHK60 V2 · Silent Pink",
+      "titleZh": "UHK60 V2 · Silent Pink 静音轴",
+      "category": "keyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "button-sounds/package/audio/uhk-soft.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-soft.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/uhk-soft.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-soft.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/uhk-soft.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-soft.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/uhk-soft.wav",
+            "windowMs": [
+              4000,
+              4190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-soft.wav",
+              "windowMs": [
+                4200,
+                4990
+              ]
+            }
+          }
+        ],
+        "space": [
+          {
+            "file": "button-sounds/package/audio/uhk-space.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-space.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/uhk-space.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-space.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/uhk-space.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Space",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-space.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          }
+        ],
+        "enter": [
+          {
+            "file": "button-sounds/package/audio/uhk-medium.wav",
+            "windowMs": [
+              1000,
+              1190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-medium.wav",
+              "windowMs": [
+                1200,
+                1990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/uhk-medium.wav",
+            "windowMs": [
+              3000,
+              3190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-medium.wav",
+              "windowMs": [
+                3200,
+                3990
+              ]
+            }
+          }
+        ],
+        "backspace": [
+          {
+            "file": "button-sounds/package/audio/uhk-medium.wav",
+            "windowMs": [
+              2000,
+              2190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-medium.wav",
+              "windowMs": [
+                2200,
+                2990
+              ]
+            }
+          },
+          {
+            "file": "button-sounds/package/audio/uhk-medium.wav",
+            "windowMs": [
+              4000,
+              4190
+            ],
+            "sourceKey": "Ordinary key",
+            "release": {
+              "file": "button-sounds/package/audio/uhk-medium.wav",
+              "windowMs": [
+                4200,
+                4990
+              ]
+            }
+          }
         ]
       }
     }

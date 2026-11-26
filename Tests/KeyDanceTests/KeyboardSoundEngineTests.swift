@@ -93,7 +93,9 @@ struct KeyboardSoundEngineTests {
             e.noteOn(keyCode: 0)
             let second = e.renderForVerification(frames: 8_192)
             if [.panda, .macbookPro, .hermes, .mahjongTiles, .woodDesk,
-                .rainy75, .whiteFox, .unicomp, .technicsYellow, .laneAlps].contains(style) || !style.isRecorded {
+                .rainy75, .whiteFox, .unicomp, .technicsYellow, .laneAlps,
+                .gateronRed, .cherryClear, .kailhBlue, .kailhWhite, .modelF,
+                .uhkSilentPink, .nuphyRaspberry, .hi75Reaper].contains(style) || !style.isRecorded {
                 #expect(first != second)
             } else {
                 #expect(first == second, "One real recording of this physical key must not be pitch-shifted into fake variants.")
@@ -214,7 +216,8 @@ struct KeyboardSoundEngineTests {
             let info = e.recordingInfo(for: style)
             #expect(info != nil)
             #expect((info?.mappedKeyCount ?? 0) >= 100)
-            let oneShot = [.hermes, .mahjongTiles, .woodDesk, .rainy75, .unicomp, .technicsYellow, .laneAlps].contains(style)
+            let oneShot = [.hermes, .mahjongTiles, .woodDesk, .rainy75, .unicomp, .technicsYellow, .laneAlps,
+                           .gateronRed, .cherryClear, .kailhBlue, .kailhWhite, .modelF].contains(style)
             #expect((info?.clipCount ?? 0) >= (oneShot ? 8 : 12))
             if oneShot {
                 #expect(info?.separateReleaseKeyCount == 0)
@@ -385,8 +388,14 @@ struct KeyboardSoundEngineTests {
                     let first = try #require(clips[down[index]]["provenance"] as? [String: Any])
                     let second = try #require(clips[up[index]]["provenance"] as? [String: Any])
                     #expect(first["sourceKey"] as? String == second["sourceKey"] as? String)
-                    #expect(first["method"] as? String == "two-contacts-with-quiet-gap")
-                    #expect(second["method"] as? String == "two-contacts-with-quiet-gap")
+                    let pairedSource = ["uhkSilentPink", "nuphyRaspberry", "hi75Reaper"].contains(style)
+                    let method = pairedSource ? "upstream-labelled-contact-pair" : "two-contacts-with-quiet-gap"
+                    #expect(first["method"] as? String == method)
+                    #expect(second["method"] as? String == method)
+                    if pairedSource {
+                        #expect(first["sourceFile"] as? String == second["sourceFile"] as? String)
+                        #expect((second["sourceStartMS"] as? Int ?? 0) - (first["sourceStartMS"] as? Int ?? 0) == 200)
+                    }
                 }
             }
         }

@@ -3,6 +3,8 @@ import Foundation
 enum StatisticsTranslations {
     static let english: [String: String] = [
         "近 30 天": "Last 30 days",
+        "全天": "Full day",
+        "自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。": "Focus on recorded activity with surrounding idle hours for context. Select Full day to see the whole day.",
         "概览": "Overview",
         "对比 %@": "Compared with %@",
         "暂无可对比的历史": "Not enough history to compare",

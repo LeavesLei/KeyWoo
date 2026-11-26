@@ -5,6 +5,43 @@ namespace KeyWoo.Tests;
 public sealed class StatisticsInsightsTests {
     private static readonly PhysicalKey A = new(0x41,0x1e), Space = new(0x20,0x39);
     private static StatisticsStore Store()=>new(Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json"));
+    [Fact] public void FocusedDailyWindowPreservesQuietGapsAndLowCounts() {
+        var counts = new long[24]; counts[9] = 120; counts[12] = 1;
+        var range = StatisticsChartFocus.Range(counts);
+        Assert.Equal(8..14, range);
+        Assert.Equal(new long[] { 0, 120, 0, 0, 1, 0 }, counts[range]);
+        Assert.Equal(counts.Sum(), counts[range].Sum());
+        Assert.Equal(24, counts.Length);
+    }
+    [Fact] public void FocusedDailyWindowRetainsEarlyLateAndEmptyDays() {
+        Assert.Equal(0..0, StatisticsChartFocus.Range([]));
+        Assert.Equal(0..24, StatisticsChartFocus.Range(new long[24]));
+        Assert.Equal(0..1, StatisticsChartFocus.Range([4]));
+        Assert.Equal(0..2, StatisticsChartFocus.Range([0, 1]));
+        var counts = new long[24]; counts[0] = 1;
+        Assert.Equal(0..4, StatisticsChartFocus.Range(counts));
+        counts[0] = 0; counts[23] = 1;
+        Assert.Equal(20..24, StatisticsChartFocus.Range(counts));
+        counts[1] = 1;
+        Assert.Equal(0..24, StatisticsChartFocus.Range(counts));
+    }
+    [Theory]
+    [InlineData("2026-03-08T00:00:00-05:00", "2026-03-09T00:00:00-04:00", 23)]
+    [InlineData("2026-11-01T00:00:00-04:00", "2026-11-02T00:00:00-05:00", 25)]
+    public void FocusedDailyWindowKeepsCalendarOffsets(string from, string to, int expectedHours) {
+        var store = Store();
+        var start = DateTimeOffset.Parse(from);
+        var end = DateTimeOffset.Parse(to);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        store.Record(A, start.AddHours(1).AddMinutes(1));
+        store.Record(A, start.AddHours(2).AddMinutes(1));
+        var hours = store.Snapshot(start, end, zone, StatisticsInterval.Hour).Trend.ToArray();
+        Assert.Equal(expectedHours, hours.Length);
+        var visible = hours[StatisticsChartFocus.Range(hours.Select(hour => hour.Count).ToArray())];
+        Assert.Equal(hours.Take(4), visible);
+        Assert.Equal(2, visible.Sum(hour => hour.Count));
+        Assert.Equal(TimeSpan.FromHours(1), visible[2].Start - visible[1].Start);
+    }
     [Fact] public void HeatmapHasContiguousDistinctRangesAndOutlierHeadroom() {
         var scale=new HeatmapScale(10000);
         Assert.Equal(0,scale.Level(0));Assert.Equal(5,scale.Level(10000));Assert.Equal(5,scale.Bands.Count);

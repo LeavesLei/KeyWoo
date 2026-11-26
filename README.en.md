@@ -29,7 +29,7 @@ KeyWoo plays keyboard sounds as you type on a Mac or Windows PC. Give your lapto
 
 ## Features
 
-- **30 sound sets**, including 17 keyboard recordings, 3 recorded effects, and 10 synthesized effects. Space, Enter, and Backspace have distinct sounds.
+- **38 sound sets**, including 25 keyboard recordings, 3 recorded effects, and 10 synthesized effects. Space, Enter, and Backspace have distinct sounds.
 - **English and Simplified Chinese**, with light and dark appearance options.
 - **Remapping and statistics** let you set media shortcuts, see key counts, and export CSV. KeyWoo works without an account, keeps statistics on your device, and does not save typed text.
 

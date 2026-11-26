@@ -43,6 +43,8 @@ enum RenderStatisticsPreview {
         var invalidRange = false
         var oneMinute = false
         var showAllKeys = false
+        var showFullDay = false
+        var activityHours: [Int]?
     }
 
     static func main() throws {
@@ -77,7 +79,15 @@ enum RenderStatisticsPreview {
             Scenario(name: "search-modifiers-en-light-706", width: 706, language: .english, appearance: .light, search: "Shift", showAllKeys: true),
             Scenario(name: "invalid-range-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, invalidRange: true),
             Scenario(name: "one-minute-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, pinnedKey: 49, oneMinute: true),
-            Scenario(name: "zero-keys-en-dark-706", width: 706, language: .english, appearance: .dark, empty: true, pinnedKey: 49, showAllKeys: true)
+            Scenario(name: "zero-keys-en-dark-706", width: 706, language: .english, appearance: .dark, empty: true, pinnedKey: 49, showAllKeys: true),
+            Scenario(name: "focused-day-zh-light-706", width: 706, language: .simplifiedChinese,
+                      appearance: .light, activityHours: [10, 11, 14, 15, 16]),
+            Scenario(name: "full-day-en-light-706", width: 706, language: .english,
+                      appearance: .light, showFullDay: true, activityHours: [10, 11, 14, 15, 16]),
+            Scenario(name: "early-bird-zh-dark-706", width: 706, language: .simplifiedChinese,
+                      appearance: .dark, activityHours: [5, 6]),
+            Scenario(name: "late-night-en-dark-706", width: 706, language: .english,
+                      appearance: .dark, daysAgo: 1, activityHours: [23])
         ]
         var rendered: [[String: Any]] = []
         for scenario in scenarios {
@@ -108,6 +118,8 @@ enum RenderStatisticsPreview {
             presentation.selectedKey = scenario.pinnedKey
             presentation.search = scenario.search
             presentation.showAllKeys = scenario.showAllKeys
+            presentation.showFullDayTrend = scenario.showFullDay
+            presentation.showFullDayActivity = scenario.showFullDay
             if scenario.invalidRange || scenario.oneMinute {
                 presentation.range = .custom
                 presentation.from = now.addingTimeInterval(scenario.oneMinute ? -60 : 60)
@@ -135,6 +147,7 @@ enum RenderStatisticsPreview {
                              "range": presentation.range.rawValue, "activityDays": presentation.activityRange.rawValue,
                              "daysAgo": scenario.daysAgo ?? 0,
                              "showAllKeys": scenario.showAllKeys, "invalidRange": scenario.invalidRange,
+                             "showFullDay": scenario.showFullDay,
                              "oneMinute": scenario.oneMinute])
         }
         let manifest: [String: Any] = ["fixtureDate": now.timeIntervalSince1970,
@@ -187,7 +200,10 @@ enum RenderStatisticsPreview {
                 let date = calendar.date(byAdding: .day, value: -day, to: now)!
                 let start = calendar.startOfDay(for: date)
                 let cadence = 3 + (day * 7 % 13)
-                for minuteOfDay in stride(from: 8 * 60, through: 17 * 60 + 42, by: cadence) {
+                let firstMinute = (scenario.activityHours?.min() ?? 8) * 60
+                let lastMinute = scenario.activityHours.map { ($0.max() ?? 17) * 60 + 42 } ?? 17 * 60 + 42
+                for minuteOfDay in stride(from: firstMinute, through: lastMinute, by: cadence) {
+                    if let hours = scenario.activityHours, !hours.contains(minuteOfDay / 60) { continue }
                     guard !(minuteOfDay > 11 * 60 + 20 && minuteOfDay < 13 * 60 + 10) else { continue }
                     let instant = start.addingTimeInterval(Double(minuteOfDay * 60))
                     guard instant <= now else { continue }

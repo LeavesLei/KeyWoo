@@ -33,6 +33,8 @@ final class StatisticsPresentationState: ObservableObject {
     @Published var search = ""
     @Published var expanded = false
     @Published var selectedKey: UInt16?
+    @Published var showFullDayTrend = false
+    @Published var showFullDayActivity = false
 }
 
 enum StatisticsColors {
@@ -133,7 +135,8 @@ struct StatisticsView: View {
 
     private var activeMinutes: ActiveMinutesCard {
         ActiveMinutesCard(days: dailyActivity, hours: hourlyActivity,
-                          range: $presentation.activityRange, selectedDay: $presentation.activityDay)
+                          range: $presentation.activityRange, selectedDay: $presentation.activityDay,
+                          showFullDay: $presentation.showFullDayActivity)
     }
 
     private var rangeControls: some View {
@@ -216,6 +219,7 @@ private struct StatisticsDashboard: View {
         }
         .onChange(of: presentation.search) { _, _ in presentation.expanded = false }
         .onChange(of: presentation.showAllKeys) { _, _ in presentation.expanded = false }
+        .onChange(of: presentation.showFullDayTrend) { _, _ in hoveredDate = nil }
     }
 
     private var overview: some View {
@@ -392,6 +396,13 @@ private struct StatisticsDashboard: View {
                 title("打字趋势")
                 InfoHelpButton(title: "打字趋势", message: "每个点代表对应时段的敲击次数，曲线连接各时段的变化。首尾时段可能不足完整间隔，悬停可查看具体时间和次数。", identifier: "statistics-trend-help")
                 Spacer()
+                if presentation.range == .today {
+                    Toggle(L("全天"), isOn: $presentation.showFullDayTrend)
+                        .toggleStyle(.checkbox)
+                        .font(.system(size: 11))
+                        .help(L("自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。"))
+                        .accessibilityIdentifier("statistics-trend-full-day")
+                }
                 Text(intervalLabel).font(.system(size: 11)).foregroundStyle(Palette.muted)
             }
             trendInspector
@@ -433,7 +444,13 @@ private struct StatisticsDashboard: View {
 
     private var hoveredBucket: StatisticsTrendBucket? {
         guard let hoveredDate else { return nil }
-        return snapshot.trend.first { hoveredDate >= $0.start && hoveredDate < $0.end }
+        return displayedTrend.first { hoveredDate >= $0.start && hoveredDate < $0.end }
+    }
+
+    private var displayedTrend: [StatisticsTrendBucket] {
+        guard presentation.range == .today, !presentation.showFullDayTrend else { return snapshot.trend }
+        let range = StatisticsChartFocus.range(counts: snapshot.trend.map(\.count))
+        return Array(snapshot.trend[range])
     }
 
     private var trendChart: some View {
@@ -441,7 +458,7 @@ private struct StatisticsDashboard: View {
         let selected = hoveredBucket
         let peak = snapshot.trend.first { $0.count == maximum && maximum > 0 }
         return Chart {
-            ForEach(snapshot.trend) { bucket in
+            ForEach(displayedTrend) { bucket in
                 AreaMark(x: .value(L("时间"), midpoint(bucket)),
                          yStart: .value(L("次数"), 0), yEnd: .value(L("次数"), bucket.count))
                     .interpolationMethod(.monotone)
@@ -488,15 +505,15 @@ private struct StatisticsDashboard: View {
         let domain = trendDomain
         let duration = domain.upperBound.timeIntervalSince(domain.lowerBound)
         if duration <= 90 { return [domain.lowerBound, domain.upperBound] }
-        let count = snapshot.trend.count
+        let count = displayedTrend.count
         guard count > 1 else { return [domain.lowerBound, domain.upperBound] }
         let step = max(1, Int(ceil(Double(count) / 6)))
-        return stride(from: 0, to: count, by: step).map { snapshot.trend[$0].start }
+        return stride(from: 0, to: count, by: step).map { displayedTrend[$0].start }
     }
 
     private var trendDomain: ClosedRange<Date> {
-        let start = snapshot.trend.first?.start ?? Date()
-        let end = snapshot.trend.last?.end ?? start.addingTimeInterval(60)
+        let start = displayedTrend.first?.start ?? Date()
+        let end = displayedTrend.last?.end ?? start.addingTimeInterval(60)
         return start...max(start.addingTimeInterval(60), end)
     }
 
@@ -681,10 +698,15 @@ private struct ActiveMinutesCard: View {
     let hours: [StatisticsActiveMinutePoint]
     @Binding var range: StatisticsDayRange
     @Binding var selectedDay: Date?
+    @Binding var showFullDay: Bool
     @State private var hoveredDay: Date?
     @State private var hoveredHour: Date?
 
     private var focusedDay: Date? { selectedDay ?? days.last?.date }
+    private var displayedHours: [StatisticsActiveMinutePoint] {
+        guard !showFullDay else { return hours }
+        return Array(hours[StatisticsChartFocus.range(counts: hours.map(\.activeMinutes))])
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -712,6 +734,11 @@ private struct ActiveMinutesCard: View {
                 title("分时活跃分钟")
                 InfoHelpButton(title: "分时活跃分钟", message: "每个点表示这一小时中有敲击记录的分钟数。查看今天时，曲线更新至当前小时。", identifier: "statistics-hourly-activity-help")
                 Spacer()
+                Toggle(L("全天"), isOn: $showFullDay)
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 11))
+                    .help(L("自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。"))
+                    .accessibilityIdentifier("statistics-hourly-full-day")
                 Picker(L("查看哪一天"), selection: $selectedDay) {
                     Text(L("今天")).tag(nil as Date?)
                     ForEach(days.dropLast().reversed()) { day in
@@ -724,7 +751,7 @@ private struct ActiveMinutesCard: View {
                 .accessibilityIdentifier("statistics-hourly-activity-day")
             }
             hourDetails
-            ActiveMinutesPlot(points: hours, interval: .hour, hoveredDate: $hoveredHour)
+            ActiveMinutesPlot(points: displayedHours, interval: .hour, hoveredDate: $hoveredHour)
                 .frame(height: 156)
                 .accessibilityIdentifier("statistics-hourly-activity-chart")
         }
@@ -732,6 +759,7 @@ private struct ActiveMinutesCard: View {
         .cardStyle()
         .onChange(of: range) { _, _ in hoveredDay = nil }
         .onChange(of: hours.first?.date) { _, _ in hoveredHour = nil }
+        .onChange(of: showFullDay) { _, _ in hoveredHour = nil }
     }
 
     private func selectDay(_ date: Date) {
@@ -760,7 +788,7 @@ private struct ActiveMinutesCard: View {
     }
 
     private var hourDetails: some View {
-        let hovered = hours.first { $0.date == hoveredHour }
+        let hovered = displayedHours.first { $0.date == hoveredHour }
         let peak = hours.max { $0.activeMinutes < $1.activeMinutes }
         return HStack(spacing: 8) {
             if let point = hovered ?? peak, hovered != nil || point.activeMinutes > 0 {

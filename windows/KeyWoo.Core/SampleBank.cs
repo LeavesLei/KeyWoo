@@ -28,7 +28,7 @@ public sealed class SampleBank {
     public const int SampleRate=48000;
     public const string DefaultPreset="topre";
     public const string StreetBeatPreset="streetBeat";
-    private static readonly string[] PreferredOrder=[DefaultPreset,"rainy75","whiteFox","unicomp","technicsYellow","laneAlps","oreo","panda","purple","red","blue","bluePBT","brown","brownABS","black","blackABS",
+    private static readonly string[] PreferredOrder=[DefaultPreset,"uhkSilentPink","nuphyRaspberry","hi75Reaper","gateronRed","cherryClear","kailhWhite","kailhBlue","modelF","rainy75","whiteFox","unicomp","technicsYellow","laneAlps","oreo","panda","purple","red","blue","bluePBT","brown","brownABS","black","blackABS",
         StreetBeatPreset,"mahjong","typewriter","bubble","woodblock","paper","raindrop","brick","arcade","laser"];
     public IReadOnlyList<SoundPreset> Presets { get; }
     public IReadOnlyDictionary<string,SamplePack> Packs { get; }

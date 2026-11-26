@@ -81,6 +81,24 @@ struct StatisticsPeakMinute: Equatable {
     let count: Int
 }
 
+/// Display a continuous time window around activity. Only unused outer hours
+/// are trimmed, so quiet periods between typing sessions keep their true width.
+enum StatisticsChartFocus {
+    static func range(counts: [Int]) -> Range<Int> {
+        guard let first = counts.firstIndex(where: { $0 > 0 }),
+              let last = counts.lastIndex(where: { $0 > 0 }) else { return counts.indices }
+        var lower = max(0, first - 1)
+        var upper = min(counts.count, last + 2)
+        let minimum = min(4, counts.count)
+        if upper - lower < minimum {
+            lower = max(0, lower - (minimum - (upper - lower)) / 2)
+            upper = min(counts.count, lower + minimum)
+            lower = max(0, upper - minimum)
+        }
+        return lower..<upper
+    }
+}
+
 struct StatisticsInsights {
     let counts: [UInt16: Int]
     let total: Int

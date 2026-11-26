@@ -58,7 +58,7 @@ def verify_app(app, expected_version):
     assert architectures == "arm64", "This release filename is restricted to Apple Silicon"
     resources = app / "Contents/Resources"
     assert not (resources / "Music").exists() and not (resources / "AI").exists(), "Internal music assets in release"
-    for notice in ("THIRD-PARTY-NOTICES.md", "Mechvibes-LICENSE", "kbsim-LICENSE.md"):
+    for notice in ("THIRD-PARTY-NOTICES.md", "Mechvibes-LICENSE", "kbsim-LICENSE.md", "button-sounds-LICENSE.md"):
         assert (resources / "KeyboardSounds" / notice).is_file(), "Missing sound license: " + notice
     assert (resources / "Documentation/docs/INSTALL.md").is_file(), "Installation guide missing"
     return info
