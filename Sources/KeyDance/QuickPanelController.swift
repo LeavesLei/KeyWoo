@@ -69,7 +69,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         let controller = NSHostingController(rootView: content(model: model, pinned: false))
         let next = NSPopover()
         next.delegate = self
-        next.behavior = .transient
+        next.behavior = .applicationDefined
         next.contentViewController = controller
         next.contentSize = fittingSize(of: controller.view)
         next.appearance = nativeAppearance(model.appearance)
@@ -102,7 +102,9 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
             onPinToggle: { [weak self] in self?.togglePin(returnToStatusItem: true) },
             onOpenStudio: { [weak self] in self?.open(.studio) },
             onOpenStatistics: { [weak self] in self?.open(.statistics) },
-            onClose: { [weak self] in self?.closeActivePanel() }
+            onClose: { [weak self] in self?.closeActivePanel() },
+            onMediaAction: SystemMediaControls.send,
+            onOpenMediaPermission: { [weak model] in model?.remapping.openAccessibilitySettings() }
         )
     }
 
@@ -145,7 +147,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         panel.isMovableByWindowBackground = true
         panel.isExcludedFromWindowsMenu = true
         panel.isReleasedWhenClosed = false
-        panel.level = .normal
+        panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
         panel.appearance = nativeAppearance(model.appearance)
         panel.contentView = host
