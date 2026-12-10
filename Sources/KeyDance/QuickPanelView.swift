@@ -119,70 +119,75 @@ struct QuickPanelView: View {
         .background(Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    @ViewBuilder private var soundSelector: some View {
+    private var soundSelector: some View {
         let favorites = KeyboardSoundStyle.allCases.filter { model.favoriteKeyboardSounds.contains($0) }
-        if favorites.isEmpty {
-            Button(action: onOpenStudio) {
-                soundSelectorLabel(symbol: "chevron.right")
-            }
-            .buttonStyle(QuickPanelButtonStyle())
-            .accessibilityLabel(L("浏览音色"))
-            .accessibilityValue(model.keyboardSoundStyle.title)
-            .accessibilityIdentifier("quick-panel-sound-library")
-            .help(L("先到音色库收藏喜欢的音色"))
-        } else {
-            Menu {
-                ForEach(favorites) { style in
-                    Button {
-                        if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
-                    } label: {
-                        if style == model.keyboardSoundStyle {
-                            Label(style.title, systemImage: "checkmark")
-                        } else {
-                            Text(style.title)
-                        }
-                    }
-                    .accessibilityIdentifier("quick-panel-sound-\(style.rawValue)")
-                }
-                Divider()
-                Button(L("浏览音色"), action: onOpenStudio)
-            } label: {
-                soundSelectorLabel(symbol: "chevron.up.chevron.down")
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .accessibilityLabel(L("收藏音色"))
-            .accessibilityValue(model.keyboardSoundStyle.title)
-            .accessibilityIdentifier("quick-panel-favorites")
-            .help(Lf("切换收藏音色 · %@", model.keyboardSoundStyle.title))
-        }
-    }
-
-    private func soundSelectorLabel(symbol: String) -> some View {
-        HStack(spacing: 8) {
+        return HStack(spacing: 8) {
             Image(systemName: "keyboard")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Palette.accent)
                 .frame(width: 24)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(L("键盘音效"))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Palette.muted)
-                Text(model.keyboardSoundStyle.title)
+            if favorites.isEmpty {
+                Button(action: onOpenStudio) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        soundCaption
+                        HStack(spacing: 5) {
+                            Text(model.keyboardSoundStyle.title)
+                                .font(.system(size: 12, weight: .semibold))
+                                .lineLimit(1)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundStyle(Palette.muted)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(QuickPanelButtonStyle())
+                .accessibilityLabel(L("浏览音色"))
+                .accessibilityValue(model.keyboardSoundStyle.title)
+                .accessibilityIdentifier("quick-panel-sound-library")
+                .help(L("先到音色库收藏喜欢的音色"))
+            } else {
+                VStack(alignment: .leading, spacing: 1) {
+                    soundCaption
+                    Menu {
+                        ForEach(favorites) { style in
+                            Button {
+                                if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
+                            } label: {
+                                if style == model.keyboardSoundStyle {
+                                    Label(style.title, systemImage: "checkmark")
+                                } else {
+                                    Text(style.title)
+                                }
+                            }
+                            .accessibilityIdentifier("quick-panel-sound-\(style.rawValue)")
+                        }
+                        Divider()
+                        Button(L("浏览音色"), action: onOpenStudio)
+                    } label: {
+                        Text(model.keyboardSoundStyle.title)
+                            .lineLimit(1)
+                    }
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.visible)
+                    .accessibilityLabel(L("收藏音色"))
+                    .accessibilityValue(model.keyboardSoundStyle.title)
+                    .accessibilityIdentifier("quick-panel-favorites")
+                    .help(Lf("切换收藏音色 · %@", model.keyboardSoundStyle.title))
+                }
             }
-            Spacer(minLength: 0)
-            Image(systemName: symbol)
-                .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(Palette.muted)
-                .accessibilityHidden(true)
         }
         .padding(.horizontal, 6)
         .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
-        .contentShape(Rectangle())
+    }
+
+    private var soundCaption: some View {
+        Text(L("键盘音效"))
+            .font(.system(size: 10, weight: .medium))
+            .foregroundStyle(Palette.muted)
     }
 
     private var muteButton: some View {
@@ -269,7 +274,7 @@ struct QuickPanelView: View {
         let minutes = today.activeMinutes.formatted(.number.locale(AppLocalization.locale))
         return Button(action: onOpenStatistics) {
             HStack(spacing: 9) {
-                Text(L("今日统计"))
+                Text(L("今日"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: true, vertical: false)
@@ -368,7 +373,7 @@ enum QuickPanelTranslations {
         "检查权限": "Check access",
         "打开辅助功能设置": "Open Accessibility Settings",
         "未能发送媒体命令。请检查键舞的辅助功能权限。": "Couldn’t send the media command. Check KeyWoo’s Accessibility permission.",
-        "今日统计": "Today's activity",
+        "今日": "Today",
         "打开今日统计": "Open today's statistics",
         "今日敲击 %@ 次，活跃 %@ 分钟": "%@ presses today, %@ active minutes"
     ]

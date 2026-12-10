@@ -48,8 +48,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
 
     func tearDown() {
         saveAndCloseDesktopPanel()
-        popover?.close()
-        popover = nil
+        closeMenuPanel()
         if let statusItem { NSStatusBar.system.removeStatusItem(statusItem) }
         statusItem = nil
         openPage = nil
@@ -84,13 +83,21 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         popover = nil
     }
 
+    private func closeMenuPanel() {
+        guard let popover else { return }
+        // Explicit dismissal completes before another presentation can open.
+        popover.animates = false
+        popover.close()
+        self.popover = nil
+    }
+
     @objc private func statusItemPressed() {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp ||
             (event?.type == .leftMouseUp && event?.modifierFlags.contains(.control) == true) {
             showStatusMenu()
         } else if popover?.isShown == true {
-            popover?.close()
+            closeMenuPanel()
         } else {
             showPanel()
         }
@@ -113,8 +120,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
             closeActivePanel()
             if returnToStatusItem { showPanel() }
         } else {
-            popover?.animates = false
-            popover?.close()
+            closeMenuPanel()
             showDesktopPanel()
             if desktopPanel != nil { UserDefaults.standard.set(true, forKey: Self.pinnedKey) }
         }
@@ -125,7 +131,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
             saveAndCloseDesktopPanel()
             UserDefaults.standard.set(false, forKey: Self.pinnedKey)
         } else {
-            popover?.close()
+            closeMenuPanel()
         }
     }
 
@@ -224,7 +230,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
 
     private func showStatusMenu() {
         guard let button = statusItem?.button, let model else { return }
-        popover?.close()
+        closeMenuPanel()
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.addItem(menuItem(Lf("打开 %@", AppLocalization.appName), action: #selector(openStudio)))
@@ -248,7 +254,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
     }
 
     private func open(_ page: AppPage) {
-        popover?.close()
+        closeMenuPanel()
         openPage?(page)
     }
 
