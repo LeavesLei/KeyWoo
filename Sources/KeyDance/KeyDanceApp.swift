@@ -159,13 +159,14 @@ struct MenuBarView: View {
             }
         } }
         if model.isKeyboardSoundMode {
-            Menu(L("键盘音效")) {
-                ForEach(KeyboardSoundStyle.allCases) { style in
-                    Button { model.keyboardSoundStyle = style } label: {
-                        if model.keyboardSoundStyle == style { Label(style.title, systemImage: "checkmark") }
-                        else { Text(style.title) }
-                    }
+            let favorites = KeyboardSoundStyle.allCases.filter { model.favoriteKeyboardSounds.contains($0) }
+            if !favorites.isEmpty {
+                Menu(L("收藏音色")) {
+                    ForEach(favorites) { style in selectSoundButton(style) }
                 }
+            }
+            Menu(L("键盘音效")) {
+                ForEach(KeyboardSoundStyle.allCases) { style in selectSoundButton(style) }
             }
             if model.canChooseKeyboardSoundQuality {
                 Picker(L("录音版本"), selection: $model.keyboardSoundQuality) {
@@ -203,6 +204,13 @@ struct MenuBarView: View {
             model.shutdown()
             NSApplication.shared.terminate(nil)
         }.keyboardShortcut("q")
+    }
+
+    private func selectSoundButton(_ style: KeyboardSoundStyle) -> some View {
+        Button { model.keyboardSoundStyle = style } label: {
+            if model.keyboardSoundStyle == style { Label(style.title, systemImage: "checkmark") }
+            else { Text(style.title) }
+        }
     }
 }
 

@@ -72,6 +72,9 @@ final class AppModel: ObservableObject {
             if isKeyboardSoundMode && canChooseKeyboardSoundQuality { previewSound() }
         }
     }
+    @Published private(set) var favoriteKeyboardSounds: Set<KeyboardSoundStyle> {
+        didSet { defaults.set(favoriteKeyboardSounds.map(\.rawValue).sorted(), forKey: "favoriteKeyboardSounds") }
+    }
     var canChooseKeyboardSoundQuality: Bool { keyboardAudio.supportsHiFi(for: keyboardSoundStyle) }
     @Published var keyboardVolume: Double {
         didSet {
@@ -218,6 +221,8 @@ final class AppModel: ObservableObject {
         experienceMode = musicModeAvailable ? (AppExperienceMode(rawValue: defaults.string(forKey: "experienceMode") ?? "music") ?? .music) : .keyboardSounds
         keyboardSoundStyle = KeyboardSoundStyle(rawValue: defaults.string(forKey: "keyboardSoundStyle") ?? "red") ?? .red
         keyboardSoundQuality = KeyboardSoundQuality(rawValue: defaults.string(forKey: "keyboardSoundQuality") ?? "") ?? .original
+        favoriteKeyboardSounds = Set((defaults.stringArray(forKey: "favoriteKeyboardSounds") ?? [])
+            .compactMap(KeyboardSoundStyle.init(rawValue:)))
         keyboardVolume = Self.validVolume(defaults.object(forKey: "keyboardVolume") == nil ? 0.5 : defaults.double(forKey: "keyboardVolume"), fallback: 0.5, maximum: KeyboardSoundEngine.maximumVolume)
         let arguments = ProcessInfo.processInfo.arguments
         if let statistics {
@@ -409,6 +414,11 @@ final class AppModel: ObservableObject {
         guard isEnabled, !monitor.secureInputActive else { return }
         if isKeyboardSoundMode { keyboardAudio.previewSequence() }
         else { audio.preview() }
+    }
+
+    func toggleFavoriteKeyboardSound(_ style: KeyboardSoundStyle) {
+        if favoriteKeyboardSounds.contains(style) { favoriteKeyboardSounds.remove(style) }
+        else { favoriteKeyboardSounds.insert(style) }
     }
 
     /// A deliberate style-card choice starts that visual effect and gives an

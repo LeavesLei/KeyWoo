@@ -158,11 +158,14 @@ public sealed partial class MainWindow {
             UpdateKeyBurst();
             SaveSoon();
         };
-        DockPanel.SetDock(follow, Dock.Right);
-        audio.Children.Add(follow);
-        audio.Children.Add(EffectControlLabel(title,
+        var followHelp = Help(
             T("低音推动柔光，中高音带动波形。分析在电脑上即时进行，不使用麦克风，不保存录音。",
-              "Bass shapes the glow, and mids and treble shape the wave. Analysis runs on this PC, without a microphone or saved recordings.")));
+              "Bass shapes the glow, and mids and treble shape the wave. Analysis runs on this PC, without a microphone or saved recordings."));
+        AutomationProperties.SetName(followHelp, T("跟随电脑声音说明", "About following computer audio"));
+        followHelp.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(followHelp, Dock.Right);
+        audio.Children.Add(followHelp);
+        audio.Children.Add(follow);
         panel.Children.Add(audio);
 
         var state = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };

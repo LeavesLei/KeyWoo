@@ -15,6 +15,7 @@ The KeyWoo project itself has not been assigned an open-source license.
 | Freesound / Techrul, grcekh, SamsterBirdies and zrrion | Rainy 75, WhiteFox, Unicomp, Technics and LANE 700 keyboard recordings | CC0 1.0 |
 | Freesound / IRF1010N, humi74, Exacom, alextoes and Fractal_ | GMMK TKL Gateron Red, Cherry MX Clear, Kailh Blue, Anne Pro 2 Kailh White and IBM Model F XT | CC0 1.0 |
 | Button Sounds / Josh Comeau | UHK60 V2 Silent Pink, NuPhy Halo75 V2 Raspberry and LEOBOG Hi75 Reaper | MIT |
+| Freesound / Sadiquecat, grcekh, ujonathan and robni7 | Keychron K10, HHKB Professional Hybrid, Leopold FC980M PD and Apple M0118 | CC0 1.0 |
 
 The [full sound notices](Sources/KeyDance/Resources/KeyboardSounds/THIRD-PARTY-NOTICES.md)
 identify each source, pinned repository commit, recording attribution and edits.

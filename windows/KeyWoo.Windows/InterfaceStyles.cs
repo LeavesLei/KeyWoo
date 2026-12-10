@@ -27,12 +27,17 @@ internal static class InterfaceStyles {
   </Style>
   <Style x:Key="WorkspaceSwitchStyle" TargetType="CheckBox">
     <Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0"/>
-    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
-      <Border Background="Transparent" Width="40" Height="28" Padding="1,4">
-        <Border x:Name="track" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="11" Padding="2">
-          <Ellipse x:Name="thumb" Width="14" Height="14" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-        </Border>
+      <Border Background="Transparent" MinHeight="32" Padding="0,4">
+        <DockPanel>
+          <Border x:Name="track" DockPanel.Dock="Right" Width="38" Height="20" Margin="8,0,0,0"
+                  Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="2">
+            <Ellipse x:Name="thumb" Width="14" Height="14" Fill="{DynamicResource MutedBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+          </Border>
+          <ContentPresenter ContentSource="Content" TextElement.Foreground="{TemplateBinding Foreground}"
+                            VerticalAlignment="Center"/>
+        </DockPanel>
       </Border>
       <ControlTemplate.Triggers>
         <Trigger Property="IsChecked" Value="True">

@@ -244,11 +244,10 @@ struct RemappingView: View {
                     }
                 }
             } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 28, height: 28).contentShape(Rectangle())
+                Text(L("管理方案"))
             }
-                .menuIndicator(.hidden).fixedSize()
-                .help(L("管理方案")).accessibilityLabel(L("管理方案"))
+            .fixedSize()
+            .accessibilityIdentifier("remap-manage-profiles")
         }
     }
     private var rulesSection: some View {
@@ -499,15 +498,17 @@ private struct RemapRuleRow: View {
             Toggle(L("启用规则"), isOn: Binding(get: { rule.isEnabled }, set: setEnabled))
                 .labelsHidden().toggleStyle(.switch).controlSize(.small)
                 .accessibilityLabel(Lf("启用规则：%@", RemapKeyName.trigger(rule.trigger)))
-            Menu {
-                Button(L("移除规则"), role: .destructive, action: remove)
-            } label: {
-                Image(systemName: "ellipsis")
+            Button(role: .destructive, action: remove) {
+                Image(systemName: "trash")
+                    .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
                     .frame(width: 28, height: 28).contentShape(Rectangle())
             }
-            .menuIndicator(.hidden).fixedSize()
-            .accessibilityLabel(L("规则操作"))
+            .buttonStyle(SettingsActionRowStyle())
+            .help(L("移除规则"))
+            .accessibilityLabel(L("移除规则"))
+            .accessibilityValue(RemapKeyName.trigger(rule.trigger))
+            .accessibilityIdentifier("remap-remove-rule-\(rule.id)")
         }
         .padding(.trailing, 4)
         .background(isHovered ? Palette.raisedSurface : .clear, in: RoundedRectangle(cornerRadius: 8))

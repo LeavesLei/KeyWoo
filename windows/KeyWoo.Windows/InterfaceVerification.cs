@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -108,7 +109,7 @@ internal static class InterfaceVerification {
             Find<Slider>(root,"key-burst-opacity").BringIntoView();Pump();root.UpdateLayout();
             SaveActual(root,Path.ChangeExtension(screenshotBase,".interface-dark-narrow-animation.png"));screenshots++;
             Click(root,"navigation-0");Pump();root.UpdateLayout();
-            foreach(string id in new[]{"sound-preview","recording-version","sound-category","sound-catalog-search"})RequireReachable(root,Find<FrameworkElement>(root,id));
+            foreach(string id in new[]{"sound-preview","sound-favorite-current","recording-version","sound-category","sound-catalog-search"})RequireReachable(root,Find<FrameworkElement>(root,id));
             SaveActual(root,Path.ChangeExtension(screenshotBase,".interface-dark-narrow-sounds.png"));screenshots++;
             return new(Passed:true, NavigationPassed:true, RuleEditingPassed:true, DraftPreservationPassed:true,
                 ThemeAndLanguagePassed:true, PreviewAvailabilityPassed:true, FullRowDisclosurePassed:true,
@@ -124,9 +125,10 @@ internal static class InterfaceVerification {
         var selectedTitle=Find<TextBlock>(root,"current-sound-title");
         var recording=Find<ComboBox>(root,"recording-version");
         var category=Find<ComboBox>(root,"sound-category");
-        Require(category.Items.Count==2&&category.SelectedIndex==0,"Recorded keyboards must be the first of the two sound-library categories.");
+        Require(category.Items.Count==3&&category.SelectedIndex==0,"Recorded keyboards must remain the default beside fun sounds and favorites.");
         foreach(string id in new[]{"rainy75","whiteFox","unicomp","technicsYellow","laneAlps",
-            "gateronRed","cherryClear","kailhBlue","kailhWhite","modelF","hi75Reaper","nuphyRaspberry","uhkSilentPink"}) {
+            "gateronRed","cherryClear","kailhBlue","kailhWhite","modelF","hi75Reaper","nuphyRaspberry","uhkSilentPink",
+            "keychronK10","hhkbHybrid","leopoldFC980M","appleAlpsOrange"}) {
             var preset=bank.Presets.Single(entry=>entry.Id==id);
             Require(preset.Category==SoundCategory.RecordedKeyboard&&bank.HiFiPacks.ContainsKey(id),$"The catalog must have both recordings for {id}.");
             var button=Find<Button>(root,"preset-"+id);
@@ -171,8 +173,51 @@ internal static class InterfaceVerification {
             "The fun catalog must group recorded effects and synthesized sounds.");
         Click(root,"sound-category-current");Layout(root);
         Require(category.SelectedIndex==0&&PresetControls(root).Contains("preset-whiteFox"),"Jumping to the current sound must restore its category.");
+        VerifyFavoriteSounds(root,settings,category,search);
         Click(root,"preset-red");
         ScrollAncestor(search)?.ScrollToTop();Pump();Layout(root);
+    }
+
+    private static void VerifyFavoriteSounds(FrameworkElement root, Settings settings, ComboBox category, TextBox search) {
+        const string favoriteId = "sound-favorite-current";
+        category.SelectedIndex = 2;
+        Layout(root);
+        Require(!PresetControls(root).Any() && Find<Border>(root, "sound-catalog-empty").IsVisible,
+            "The Favorites category must show an empty state for new users.");
+        Click(root, favoriteId); Layout(root);
+        var favorite = Find<Button>(root, favoriteId);
+        Require(settings.Preset == "whiteFox" && settings.FavoriteSoundIds.SequenceEqual(new[] { "whiteFox" }) &&
+            PresetControls(root).SequenceEqual(new[] { "preset-whiteFox" }) &&
+            AutomationProperties.GetItemStatus(favorite) == "已收藏",
+            "Favoriting the current sound must update the open list without changing the playing sound.");
+
+        category.SelectedIndex = 1;
+        Layout(root);
+        Click(root, "sound-favorite-mahjongTiles");
+        Require(settings.Preset == "whiteFox", "Starring an inactive tile must not select it.");
+        category.SelectedIndex = 2;
+        Layout(root);
+        Require(PresetControls(root).ToHashSet().SetEquals(new[] { "preset-whiteFox", "preset-mahjongTiles" }),
+            "Favorites must accept both keyboard recordings and fun sounds.");
+        var roundTrip = JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(settings));
+        Require(roundTrip?.FavoriteSoundIds.SequenceEqual(settings.FavoriteSoundIds) == true &&
+            JsonSerializer.Deserialize<Settings>("{}")?.FavoriteSoundIds.Length == 0,
+            "Favorites must round-trip with settings and default to empty for older settings.");
+
+        search.Text = "mahjong";
+        Layout(root);
+        Require(PresetControls(root).SequenceEqual(new[] { "preset-mahjongTiles" }),
+            "Search must narrow the Favorites category.");
+        Click(root, "sound-category-current"); Layout(root);
+        Require(category.SelectedIndex == 2 && search.Text.Length == 0 &&
+            PresetControls(root).Contains("preset-whiteFox"),
+            "Locating a favorited sound must reveal it inside Favorites.");
+        Click(root, "sound-favorite-mahjongTiles"); Layout(root);
+        Require(settings.Preset == "whiteFox" && settings.FavoriteSoundIds.SequenceEqual(new[] { "whiteFox" }) &&
+            PresetControls(root).SequenceEqual(new[] { "preset-whiteFox" }),
+            "Removing a favorite must immediately update the list without changing the playing sound.");
+        category.SelectedIndex = 0;
+        Layout(root);
     }
     private static IEnumerable<string> PresetControls(DependencyObject root) => FindAll<Button>(root)
         .Where(button=>button.IsVisible)

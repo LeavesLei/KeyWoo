@@ -137,13 +137,15 @@ struct DesktopEffectsView: View {
     @ViewBuilder private var systemAudioControls: some View {
         if #available(macOS 14.2, *) {
             VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 4) {
-                    Text(L("跟随电脑声音")).font(.system(size: 13))
+                HStack(spacing: 8) {
+                    Toggle(isOn: $model.rhythmFollowsAudio) {
+                        Text(L("跟随电脑声音"))
+                            .font(.system(size: 13))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .toggleStyle(.switch)
+                    .accessibilityIdentifier("rhythm-follow-audio")
                     InfoHelpButton(title: "跟随电脑声音", message: "低音推动柔光，中音带动流动，高音点亮细节；打字效果会自然叠加。首次开启需允许系统音频录制，声音只在本机即时分析，不保存录音。", identifier: "rhythm-follow-audio-help")
-                    Spacer(minLength: 0)
-                    Toggle(L("跟随电脑声音"), isOn: $model.rhythmFollowsAudio)
-                        .toggleStyle(.switch).labelsHidden()
-                        .accessibilityIdentifier("rhythm-follow-audio")
                 }
                 if model.rhythmFollowsAudio && model.rhythmEnabled { audioStatus }
             }
@@ -177,7 +179,9 @@ struct DesktopEffectsView: View {
             .help(L(canPreview ? "仅演示画面，不播放声音、不计入统计。" : model.isEnabled ? "安全输入期间不可演示" : "继续后可演示"))
             .accessibilityIdentifier("rhythm-preview")
             Toggle(L("启用特效"), isOn: $model.rhythmEnabled)
-                .toggleStyle(.switch).labelsHidden()
+                .toggleStyle(.switch)
+                .font(.system(size: 12))
+                .fixedSize()
                 .accessibilityIdentifier("rhythm-enabled")
         }
     }

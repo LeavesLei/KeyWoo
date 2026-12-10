@@ -517,5 +517,65 @@
     "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
     "sourceMode": "Upstream lossless 48 kHz stereo WAV",
     "file": "button-sounds/package/audio/hi75-space.wav"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/789/789629_5287430-hq.mp3",
+    "page": "https://freesound.org/people/Sadiquecat/sounds/789629/",
+    "author": "Sadiquecat / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 16512,
+    "sha256": "d6c152c6f3b698d9874776ef88fb03a16471b1912588d157d5f398023ef7726a",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "k10Enter.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/789/789628_5287430-hq.mp3",
+    "page": "https://freesound.org/people/Sadiquecat/sounds/789628/",
+    "author": "Sadiquecat / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 453120,
+    "sha256": "246d8a38ea8eff4c37a2410d41cdd44cf6befd8c469f0bc43a58af4868200d6c",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "k10Keys.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/789/789630_5287430-hq.mp3",
+    "page": "https://freesound.org/people/Sadiquecat/sounds/789630/",
+    "author": "Sadiquecat / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 11232,
+    "sha256": "97e355c1035c52edb5ccd2d108da3099c17d12c352bd7532ad6f711709eb833c",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "k10Space.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/546/546164_12206738-hq.mp3",
+    "page": "https://freesound.org/people/grcekh/sounds/546164/",
+    "author": "grcekh / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 1197082,
+    "sha256": "30c980b0258169a1bb6c710279fad7f0582a82e145dde5faa8decab383b003d6",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "hhkb.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/628/628325_13894315-hq.mp3",
+    "page": "https://freesound.org/people/ujonathan/sounds/628325/",
+    "author": "ujonathan / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 672423,
+    "sha256": "c82c500418228e7515ff0ecb8e850f7d1f57270097c4fe15357a5e5c296dcedf",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "leopold.mp3"
+  },
+  {
+    "url": "https://cdn.freesound.org/previews/680/680714_3242494-hq.mp3",
+    "page": "https://freesound.org/people/robni7/sounds/680714/",
+    "author": "robni7 / Freesound",
+    "license": "CC0-1.0",
+    "bytes": 377232,
+    "sha256": "0cceb08306e373f4dc0a32c793b392f6141358d204620ceb20db1fbdca41342c",
+    "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+    "file": "appleAlps.mp3"
   }
 ]

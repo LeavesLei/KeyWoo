@@ -1,16 +1,36 @@
 import SwiftUI
 
+enum KeyboardSoundLibraryTab: String, CaseIterable, Identifiable {
+    case recorded, fun, favorites
+
+    init(_ category: KeyboardSoundCategory) {
+        switch category {
+        case .recorded: self = .recorded
+        case .fun: self = .fun
+        }
+    }
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .recorded: return KeyboardSoundCategory.recorded.title
+        case .fun: return KeyboardSoundCategory.fun.title
+        case .favorites: return L("收藏")
+        }
+    }
+}
+
 /// Browsing and disclosure state survive navigation and language changes.
 @MainActor
 final class KeyboardSoundPresentationState: ObservableObject {
-    @Published var category: KeyboardSoundCategory
+    @Published var category: KeyboardSoundLibraryTab
     @Published var query = ""
     @Published var keyboardExpanded = false
     @Published var extraKeysExpanded = false
     @Published var sourceExpanded = false
 
     init(category: KeyboardSoundCategory = .recorded) {
-        self.category = category
+        self.category = KeyboardSoundLibraryTab(category)
     }
 }
 
@@ -24,10 +44,19 @@ struct KeyboardSoundSpaceView: View {
     @FocusState private var previewFocused: Bool
 
     private static let presetOrder = Dictionary(uniqueKeysWithValues: [
+        "hhkbHybrid", "keychronK10", "leopoldFC980M", "appleAlpsOrange",
         "uhkSilentPink", "nuphyRaspberry", "hi75Reaper", "gateronRed", "cherryClear", "kailhWhite", "kailhBlue", "modelF",
         "rainy75", "whiteFox", "unicomp", "technicsYellow", "laneAlps", "macbookPro", "topre", "oreo", "panda", "purple", "red", "blue", "brown", "black",
         "streetBeat", "mahjongTiles", "hermes", "woodDesk", "mahjong"
     ].enumerated().map { ($0.element, $0.offset) })
+    private static let searchableLabels = Dictionary(uniqueKeysWithValues: KeyboardSoundStyle.allCases.map { style in
+        let labels = [style.title, style.subtitle] + style.characterTags
+        let bilingual = labels.flatMap { label in
+            [AppLocalization.localized(label, language: .simplifiedChinese),
+             AppLocalization.localized(label, language: .english)]
+        }
+        return (style, (labels + bilingual + [style.rawValue]).joined(separator: " "))
+    })
 
     init(model: AppModel, presentation: KeyboardSoundPresentationState, scroll: ScrollViewProxy) {
         self.model = model
@@ -46,9 +75,11 @@ struct KeyboardSoundSpaceView: View {
         presentation.query.split(whereSeparator: \.isWhitespace).map(String.init)
     }
 
-    private func styles(in category: KeyboardSoundCategory, matching terms: [String]) -> [KeyboardSoundStyle] {
+    private func styles(in category: KeyboardSoundLibraryTab, matching terms: [String]) -> [KeyboardSoundStyle] {
         KeyboardSoundStyle.allCases.filter { style in
-            style.category == category && matchesSearch(style, terms: terms)
+            let inCategory = category == .favorites ? model.favoriteKeyboardSounds.contains(style) :
+                KeyboardSoundLibraryTab(style.category) == category
+            return inCategory && matchesSearch(style, terms: terms)
         }.sorted {
             let first = Self.presetOrder[$0.rawValue, default: Int.max]
             let second = Self.presetOrder[$1.rawValue, default: Int.max]
@@ -59,11 +90,7 @@ struct KeyboardSoundSpaceView: View {
 
     private func matchesSearch(_ style: KeyboardSoundStyle, terms: [String]) -> Bool {
         guard !terms.isEmpty else { return true }
-        let labels = [style.title, style.subtitle] + style.characterTags
-        let searchable = (labels + labels.flatMap { label in
-            [AppLocalization.localized(label, language: .simplifiedChinese),
-             AppLocalization.localized(label, language: .english)]
-        } + [style.rawValue]).joined(separator: " ")
+        let searchable = Self.searchableLabels[style] ?? style.rawValue
         return terms.allSatisfy { searchable.localizedStandardContains($0) }
     }
 
@@ -78,7 +105,7 @@ struct KeyboardSoundSpaceView: View {
         let style = model.keyboardSoundStyle
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 14) {
-                Image(systemName: style.symbol)
+                Image(systemName: style.category == .recorded ? "keyboard" : "speaker.wave.2")
                     .font(.system(size: 22, weight: .medium))
                     .frame(width: 54, height: 54)
                     .foregroundStyle(Palette.accent)
@@ -100,7 +127,13 @@ struct KeyboardSoundSpaceView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                previewButton
+                HStack(spacing: 8) {
+                    KeyboardSoundFavoriteButton(style: style, isFavorite: model.favoriteKeyboardSounds.contains(style),
+                                                showsTitle: true, identifier: "sound-favorite-current") {
+                        model.toggleFavoriteKeyboardSound(style)
+                    }
+                    previewButton
+                }
             }
             if let reason = previewUnavailableReason {
                 Label(reason, systemImage: "pause.circle")
@@ -195,10 +228,10 @@ struct KeyboardSoundSpaceView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 4) {
                 HStack(spacing: 3) {
-                    Text(L("音色"))
+                    Text(L("音色库"))
                         .font(.system(size: 17, weight: .semibold))
                         .accessibilityAddTraits(.isHeader)
-                    InfoHelpButton(title: "选择音色", message: "点击音色选用并试听。可按名称、轴体或材质搜索。", identifier: "sound-catalog-help")
+                    InfoHelpButton(title: "选择音色", message: "点击卡片选用并试听。点击星标收藏，可在菜单栏快速切换。", identifier: "sound-catalog-help")
                 }
                 Spacer()
                 Button {
@@ -207,11 +240,13 @@ struct KeyboardSoundSpaceView: View {
                         scroll.scrollTo(selected.id, anchor: .center)
                     } else {
                         soundToLocate = selected
-                        presentation.category = selected.category
-                        presentation.query = ""
+                        if presentation.category != .favorites || !model.favoriteKeyboardSounds.contains(selected) {
+                            presentation.category = KeyboardSoundLibraryTab(selected.category)
+                        }
+                        if !matchesSearch(selected, terms: terms) { presentation.query = "" }
                     }
                 } label: {
-                    Label(L("定位当前音色"), systemImage: "scope")
+                    Text(L("定位当前音色"))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
@@ -219,45 +254,29 @@ struct KeyboardSoundSpaceView: View {
             }
             HStack(spacing: 12) {
                 Picker(L("音色分类"), selection: $presentation.category) {
-                    ForEach(KeyboardSoundCategory.allCases) { item in
+                    ForEach(KeyboardSoundLibraryTab.allCases) { item in
                         Text(item.title).tag(item)
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 225)
+                .frame(minWidth: 276)
+                .fixedSize()
                 .labelsHidden()
                 .accessibilityIdentifier("sound-category")
                 Spacer(minLength: 0)
                 soundSearch.frame(maxWidth: 260)
             }
             if visibleStyles.isEmpty {
-                let otherCategory: KeyboardSoundCategory = presentation.category == .recorded ? .fun : .recorded
-                let hasMatchesInOtherCategory = KeyboardSoundStyle.allCases.contains {
-                    $0.category == otherCategory && matchesSearch($0, terms: terms)
-                }
-                ContentUnavailableView {
-                    Label(L("没有匹配的音色"), systemImage: "magnifyingglass")
-                } actions: {
-                    if hasMatchesInOtherCategory {
-                        Button(Lf("在“%@”中搜索", otherCategory.title)) {
-                            presentation.category = otherCategory
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("sound-search-other-category")
-                    }
-                    Button(L("清除搜索"), action: clearSearch)
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("sound-catalog-empty-clear")
-                }
-                .frame(maxWidth: .infinity, minHeight: 160)
-                .cardStyle()
-                .accessibilityIdentifier("sound-catalog-empty")
+                emptyCatalog(matching: terms)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 196), spacing: 8)], spacing: 8) {
                     ForEach(visibleStyles) { style in
-                        KeyboardSoundPresetCard(style: style, selected: model.keyboardSoundStyle == style, canPreview: canPreview) {
+                        KeyboardSoundPresetCard(style: style, selected: model.keyboardSoundStyle == style,
+                                                canPreview: canPreview, isFavorite: model.favoriteKeyboardSounds.contains(style)) {
                             if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
                             if canPreview { model.previewSound() }
+                        } toggleFavorite: {
+                            model.toggleFavoriteKeyboardSound(style)
                         }
                         .id(style.id)
                     }
@@ -270,6 +289,40 @@ struct KeyboardSoundSpaceView: View {
             soundToLocate = nil
             scroll.scrollTo(style.id, anchor: .center)
         }
+    }
+
+    private func emptyCatalog(matching terms: [String]) -> some View {
+        let favorites = presentation.category == .favorites
+        let needsFavorites = favorites && terms.isEmpty
+        let alternative = [KeyboardSoundLibraryTab.recorded, .fun].first { tab in
+            tab != presentation.category && !styles(in: tab, matching: terms).isEmpty
+        }
+        return VStack(spacing: 9) {
+            Label(L(needsFavorites ? "还没有收藏音色" : "没有匹配的音色"), systemImage: needsFavorites ? "star" : "magnifyingglass")
+                .font(.system(size: 14, weight: .semibold))
+            if needsFavorites {
+                Text(L("点击音色卡片上的星标，把常用音色放在这里。"))
+                    .font(.system(size: 12)).foregroundStyle(Palette.muted)
+                Button(L("浏览音色")) { presentation.category = .recorded }
+                    .accessibilityIdentifier("sound-browse-all")
+            } else {
+                HStack(spacing: 8) {
+                    if let alternative, !terms.isEmpty {
+                        Button(Lf("在“%@”中搜索", alternative.title)) { presentation.category = alternative }
+                            .accessibilityIdentifier("sound-search-other-category")
+                    }
+                    Button(L("清除搜索"), action: clearSearch)
+                        .accessibilityIdentifier("sound-catalog-empty-clear")
+                }
+            }
+        }
+        .buttonStyle(.bordered)
+        .frame(maxWidth: .infinity, minHeight: 146)
+        .padding(.horizontal, 16)
+        .multilineTextAlignment(.center)
+        .cardStyle()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("sound-catalog-empty")
     }
 
     private func clearSearch() {
@@ -334,9 +387,10 @@ struct KeyboardSoundSpaceView: View {
             Button {
                 model.keyboardVolume = 1
             } label: {
-                Image(systemName: "arrow.counterclockwise")
+                Text(L("重置"))
                     .font(.system(size: 11, weight: .medium))
-                    .frame(width: 30, height: 30)
+                    .padding(.horizontal, 9)
+                    .frame(height: 30)
                     .background(Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 6))
                     .contentShape(Rectangle())
             }
@@ -415,7 +469,6 @@ struct KeyboardSoundSpaceView: View {
                 .help(L("点击试听 · 不计入统计"))
             DisclosureGroup(L("更多按键"), isExpanded: $presentation.extraKeysExpanded) { extraKeys.padding(.top, 8) }
                 .disclosureGroupStyle(FullRowDisclosureStyle())
-                .disclosureGroupStyle(FullRowDisclosureStyle())
         }
     }
 
@@ -467,58 +520,61 @@ private struct KeyboardSoundPresetCard: View {
     let style: KeyboardSoundStyle
     let selected: Bool
     let canPreview: Bool
+    let isFavorite: Bool
     let select: () -> Void
+    let toggleFavorite: () -> Void
     @State private var hovered = false
     @FocusState private var focused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Button(action: select) {
-            HStack(spacing: 10) {
-                Image(systemName: style.symbol)
-                    .font(.system(size: 13, weight: .medium))
-                    .frame(width: 30, height: 30)
-                    .foregroundStyle(selected ? Palette.accent : Palette.muted)
-                    .background(selected ? Palette.accent.opacity(0.09) : Palette.raisedSurface,
-                                in: RoundedRectangle(cornerRadius: 7))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(style.title)
-                        .font(.system(size: 13, weight: selected ? .semibold : .medium))
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text((style.category == .recorded ? Array(style.characterTags.prefix(1)) : style.characterTags).joined(separator: " · "))
-                        .font(.system(size: 11))
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(1)
+        HStack(spacing: 0) {
+            Button(action: select) {
+                HStack(spacing: 6) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(style.title)
+                            .font(.system(size: 13, weight: selected ? .semibold : .medium))
+                            .foregroundStyle(selected ? Palette.accent : Palette.ink)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text((style.category == .recorded ? Array(style.characterTags.prefix(1)) : style.characterTags).joined(separator: " · "))
+                            .font(.system(size: 11))
+                            .foregroundStyle(Palette.muted)
+                            .lineLimit(1)
+                    }
+                    if selected {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Palette.accent)
+                            .accessibilityHidden(true)
+                    }
                 }
-                Image(systemName: selected ? "checkmark.circle.fill" : "play.fill")
-                    .font(.system(size: selected ? 14 : 10, weight: .semibold))
-                    .foregroundStyle(selected || hovered ? Palette.accent : Palette.muted)
-                    .opacity(indicatorOpacity)
-                    .frame(width: 16)
-                    .accessibilityHidden(true)
+                .padding(.leading, 12)
+                .padding(.trailing, 4)
+                .frame(maxWidth: .infinity, minHeight: 65, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 65, alignment: .leading)
-            .background(selected ? Palette.accent.opacity(0.07) : hovered ? Palette.raisedSurface : Palette.surface,
-                        in: RoundedRectangle(cornerRadius: 10))
-            .overlay {
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(borderColor, lineWidth: focused ? 1.4 : 0.8)
-                    .allowsHitTesting(false)
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 10))
+            .buttonStyle(KeyboardSoundPresetButtonStyle())
+            .focused($focused)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .accessibilityLabel(Lf("%@ 音效", style.title))
+            .accessibilityValue(selected ? L("已选择") : L("未选择"))
+            .accessibilityHint(Text("\(style.sourceLabel). \(style.subtitle)"))
+            .accessibilityIdentifier("keyboard-preset-\(style.rawValue)")
+            .help(L(canPreview ? "试听并选用" : "选用音色，暂不试听"))
+
+            KeyboardSoundFavoriteButton(style: style, isFavorite: isFavorite,
+                                        identifier: "sound-favorite-\(style.rawValue)", action: toggleFavorite)
+                .padding(.trailing, 5)
         }
-        .buttonStyle(KeyboardSoundPresetButtonStyle())
-        .focused($focused)
+        .background(selected ? Palette.accent.opacity(0.07) : hovered ? Palette.raisedSurface : Palette.surface,
+                    in: RoundedRectangle(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(borderColor, lineWidth: focused ? 1.4 : 0.8)
+                .allowsHitTesting(false)
+        }
         .onHover { hovered = $0 }
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityLabel(Lf("%@ 音效", style.title))
-        .accessibilityValue(selected ? L("已选择") : L("未选择"))
-        .accessibilityHint(Text("\(style.sourceLabel). \(style.subtitle)"))
-        .accessibilityIdentifier("keyboard-preset-\(style.rawValue)")
-        .help(L(canPreview ? "试听并选用" : "选用音色，暂不试听"))
         .animation(reduceMotion ? nil : .easeOut(duration: 0.13), value: selected)
     }
 
@@ -527,11 +583,41 @@ private struct KeyboardSoundPresetCard: View {
         if selected { return Palette.accent.opacity(0.55) }
         return Palette.line
     }
+}
 
-    private var indicatorOpacity: Double {
-        if selected { return 1 }
-        guard canPreview else { return 0 }
-        return hovered ? 1 : 0.64
+private struct KeyboardSoundFavoriteButton: View {
+    let style: KeyboardSoundStyle
+    let isFavorite: Bool
+    var showsTitle = false
+    let identifier: String
+    let action: () -> Void
+    @FocusState private var focused: Bool
+    @State private var hovered = false
+
+    var body: some View {
+        let label = Lf(isFavorite ? "取消收藏 %@" : "收藏 %@", style.title)
+        let shape = RoundedRectangle(cornerRadius: 8)
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: isFavorite ? "star.fill" : "star")
+                    .accessibilityHidden(true)
+                if showsTitle { Text(L(isFavorite ? "已收藏" : "加收藏")) }
+            }
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(isFavorite ? Palette.accent : Palette.muted)
+            .padding(.horizontal, showsTitle ? 10 : 0)
+            .frame(minWidth: 32, minHeight: 34)
+            .background(showsTitle || hovered ? Palette.raisedSurface : .clear, in: shape)
+            .overlay { shape.strokeBorder(focused ? Palette.accent : .clear, lineWidth: 1.4).allowsHitTesting(false) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(KeyboardSoundPresetButtonStyle())
+        .focused($focused)
+        .onHover { hovered = $0 }
+        .accessibilityLabel(label)
+        .accessibilityValue(L(isFavorite ? "已收藏" : "未收藏"))
+        .accessibilityIdentifier(identifier)
+        .help(label)
     }
 }
 

@@ -311,7 +311,13 @@ public sealed partial class MainWindow : Window {
         trayIcon??=Environment.ProcessPath is string exe?System.Drawing.Icon.ExtractAssociatedIcon(exe):null;
         tray.Icon=trayIcon??System.Drawing.SystemIcons.Application;tray.Visible=true;
         tray.DoubleClick-=TrayOpen;tray.DoubleClick+=TrayOpen;
-        tray.ContextMenuStrip?.Dispose();var menu=new Forms.ContextMenuStrip();menu.Items.Add(T("打开键舞","Open KeyWoo"),null,(_,_)=>Dispatcher.InvokeAsync(()=>{Show();WindowState=WindowState.Normal;Activate();}));menu.Items.Add(T("暂停 / 继续","Pause / resume"),null,(_,_)=>Dispatcher.InvokeAsync(ToggleEnabled));menu.Items.Add(T("退出","Quit"),null,(_,_)=>Dispatcher.InvokeAsync(ExitNow));tray.ContextMenuStrip=menu;
+        tray.ContextMenuStrip?.Dispose();
+        var menu=new Forms.ContextMenuStrip();
+        menu.Items.Add(T("打开键舞","Open KeyWoo"),null,(_,_)=>Dispatcher.InvokeAsync(()=>{Show();WindowState=WindowState.Normal;Activate();}));
+        menu.Items.Add(T("暂停 / 继续","Pause / resume"),null,(_,_)=>Dispatcher.InvokeAsync(ToggleEnabled));
+        AddFavoriteSoundsTrayMenu(menu);
+        menu.Items.Add(T("退出","Quit"),null,(_,_)=>Dispatcher.InvokeAsync(ExitNow));
+        tray.ContextMenuStrip=menu;
     }
     private void TrayOpen(object? sender,EventArgs e){Show();WindowState=WindowState.Normal;Activate();}
     private void SessionChanged(object sender,SessionSwitchEventArgs e)=>Dispatcher.InvokeAsync(()=>{

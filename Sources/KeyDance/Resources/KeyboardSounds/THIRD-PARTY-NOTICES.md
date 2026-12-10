@@ -1,6 +1,6 @@
 # Recorded keyboard sounds used by KeyWoo / 键舞
 
-The catalogue uses twenty-five keyboard recordings and three recorded foley presets
+The catalogue uses twenty-nine keyboard recordings and three recorded foley presets
 from the sources below. Ten other effects use original KeyWoo synthesis.
 
 ## Mechvibes — Hải Nguyễn
@@ -91,6 +91,30 @@ The source takes have no physical key labels. KeyWoo uses distinct recorded
 variants for ordinary keys, Space, Return and Backspace, grouped by sound.
 Rainy 75, Unicomp, Technics and LANE 700 play their selected excerpts on press
 with no additional sound on release.
+
+## Keychron K10, HHKB, Leopold and Apple M0118 — Freesound
+
+The six recording files below are published by their recordists under
+[CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
+KeyWoo uses short excerpts of the public high-quality MP3 previews.
+
+- **Keychron K10 · Linear** uses [individual keys](https://freesound.org/people/Sadiquecat/sounds/789628/),
+  [Enter](https://freesound.org/people/Sadiquecat/sounds/789629/), and
+  [Space](https://freesound.org/people/Sadiquecat/sounds/789630/) by Sadiquecat,
+  recorded on a Zoom H2n with the same linear-switch keyboard. Ordinary keys
+  use isolated press/release pairs from the individual-key recording. The
+  labelled Enter and Space excerpts retain their complete strikes. Backspace
+  uses a different pool from the individual-key recording.
+- **HHKB Professional Hybrid · Topre 45g** uses [Keyboard Typing 7](https://freesound.org/people/grcekh/sounds/546164/)
+  by grcekh, an unmodified HHKB recorded with a Yeti Nano.
+- **Leopold FC980M PD · Cherry MX Black** uses the [FC980M PD recording](https://freesound.org/people/ujonathan/sounds/628325/)
+  by ujonathan.
+- **Apple M0118 · Alps Orange** uses [Typing on Apple Standard Keyboard](https://freesound.org/people/robni7/sounds/680714/)
+  by robni7, recorded with a Behringer C2.
+
+For HHKB, Leopold and Apple M0118, the source provides unlabelled strokes.
+Different pools of selected clips give ordinary keys and larger keys distinct
+tones. Those excerpts play in full on press.
 
 ## Additional switches — Freesound
 

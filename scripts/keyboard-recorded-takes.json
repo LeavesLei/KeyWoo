@@ -250,6 +250,60 @@
       "license": "MIT",
       "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
       "sourceMode": "Upstream lossless 48 kHz stereo WAV"
+    },
+    "k10Keys.mp3": {
+      "url": "https://cdn.freesound.org/previews/789/789628_5287430-hq.mp3",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/789628/",
+      "author": "Sadiquecat / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 453120,
+      "sha256": "246d8a38ea8eff4c37a2410d41cdd44cf6befd8c469f0bc43a58af4868200d6c",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "k10Enter.mp3": {
+      "url": "https://cdn.freesound.org/previews/789/789629_5287430-hq.mp3",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/789629/",
+      "author": "Sadiquecat / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 16512,
+      "sha256": "d6c152c6f3b698d9874776ef88fb03a16471b1912588d157d5f398023ef7726a",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "k10Space.mp3": {
+      "url": "https://cdn.freesound.org/previews/789/789630_5287430-hq.mp3",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/789630/",
+      "author": "Sadiquecat / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 11232,
+      "sha256": "97e355c1035c52edb5ccd2d108da3099c17d12c352bd7532ad6f711709eb833c",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "hhkb.mp3": {
+      "url": "https://cdn.freesound.org/previews/546/546164_12206738-hq.mp3",
+      "page": "https://freesound.org/people/grcekh/sounds/546164/",
+      "author": "grcekh / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 1197082,
+      "sha256": "30c980b0258169a1bb6c710279fad7f0582a82e145dde5faa8decab383b003d6",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "leopold.mp3": {
+      "url": "https://cdn.freesound.org/previews/628/628325_13894315-hq.mp3",
+      "page": "https://freesound.org/people/ujonathan/sounds/628325/",
+      "author": "ujonathan / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 672423,
+      "sha256": "c82c500418228e7515ff0ecb8e850f7d1f57270097c4fe15357a5e5c296dcedf",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
+    },
+    "appleAlps.mp3": {
+      "url": "https://cdn.freesound.org/previews/680/680714_3242494-hq.mp3",
+      "page": "https://freesound.org/people/robni7/sounds/680714/",
+      "author": "robni7 / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 377232,
+      "sha256": "0cceb08306e373f4dc0a32c793b392f6141358d204620ceb20db1fbdca41342c",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master"
     }
   },
   "packs": {
@@ -2266,6 +2320,422 @@
                 4990
               ]
             }
+          }
+        ]
+      }
+    },
+    "keychronK10": {
+      "title": "Keychron K10 · Linear",
+      "titleZh": "Keychron K10 · 线性轴",
+      "category": "recordedKeyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "k10Keys.mp3",
+            "windowMs": [
+              2064,
+              2165
+            ],
+            "sourceKey": "individual-keystroke",
+            "splitContacts": true
+          },
+          {
+            "file": "k10Keys.mp3",
+            "windowMs": [
+              249,
+              348
+            ],
+            "sourceKey": "individual-keystroke",
+            "splitContacts": true
+          },
+          {
+            "file": "k10Keys.mp3",
+            "windowMs": [
+              10610,
+              10738
+            ],
+            "sourceKey": "individual-keystroke",
+            "splitContacts": true
+          },
+          {
+            "file": "k10Keys.mp3",
+            "windowMs": [
+              11927,
+              12058
+            ],
+            "sourceKey": "individual-keystroke",
+            "splitContacts": true
+          }
+        ],
+        "space": [
+          {
+            "file": "k10Space.mp3",
+            "windowMs": [
+              0,
+              200
+            ],
+            "sourceKey": "Space"
+          }
+        ],
+        "enter": [
+          {
+            "file": "k10Enter.mp3",
+            "windowMs": [
+              0,
+              230
+            ],
+            "sourceKey": "Enter"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "k10Keys.mp3",
+            "windowMs": [
+              4950,
+              5060
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "k10Keys.mp3",
+            "windowMs": [
+              6856,
+              7014
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          }
+        ]
+      }
+    },
+    "hhkbHybrid": {
+      "title": "HHKB Professional Hybrid · Topre 45g",
+      "titleZh": "HHKB Professional Hybrid · Topre 45g",
+      "category": "recordedKeyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              10959,
+              11045
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              26384,
+              26460
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              31668,
+              31769
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              2548,
+              2638
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              1740,
+              1844
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              38233,
+              38316
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          }
+        ],
+        "space": [
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              10248,
+              10349
+            ],
+            "sourceKey": "unlabelled-lower-pitched-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              50448,
+              50552
+            ],
+            "sourceKey": "unlabelled-lower-pitched-keystroke"
+          }
+        ],
+        "enter": [
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              9747,
+              9851
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              45867,
+              45968
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              30944,
+              31048
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "hhkb.mp3",
+            "windowMs": [
+              42619,
+              42723
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          }
+        ]
+      }
+    },
+    "leopoldFC980M": {
+      "title": "Leopold FC980M PD · Cherry MX Black",
+      "titleZh": "Leopold FC980M PD · Cherry 黑轴",
+      "category": "recordedKeyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              23034,
+              23117
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              14989,
+              15093
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              17123,
+              17213
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              24799,
+              24903
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              7980,
+              8066
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              13687,
+              13791
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          }
+        ],
+        "space": [
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              29741,
+              29845
+            ],
+            "sourceKey": "unlabelled-lower-pitched-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              33164,
+              33268
+            ],
+            "sourceKey": "unlabelled-lower-pitched-keystroke"
+          }
+        ],
+        "enter": [
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              21835,
+              21916
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              22120,
+              22224
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              2635,
+              2727
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "leopold.mp3",
+            "windowMs": [
+              31622,
+              31719
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          }
+        ]
+      }
+    },
+    "appleAlpsOrange": {
+      "title": "Apple M0118 · Alps Orange",
+      "titleZh": "Apple M0118 · Alps 橙轴",
+      "category": "recordedKeyboard",
+      "takes": {
+        "ordinary": [
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              5463,
+              5554
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              2669,
+              2773
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              703,
+              781
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              887,
+              969
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              6170,
+              6250
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              3695,
+              3771
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          }
+        ],
+        "space": [
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              10319,
+              10394
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              9566,
+              9639
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          }
+        ],
+        "enter": [
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              2823,
+              2900
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              7646,
+              7750
+            ],
+            "sourceKey": "unlabelled-fuller-keystroke"
+          }
+        ],
+        "backspace": [
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              1053,
+              1131
+            ],
+            "sourceKey": "unlabelled-keystroke"
+          },
+          {
+            "file": "appleAlps.mp3",
+            "windowMs": [
+              6883,
+              6950
+            ],
+            "sourceKey": "unlabelled-keystroke"
           }
         ]
       }

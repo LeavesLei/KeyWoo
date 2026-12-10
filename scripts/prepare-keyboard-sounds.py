@@ -128,7 +128,7 @@ def curated_key_mappings(pack, audio, add):
                 if len(released) != round(release_end*RATE/1000)-round(release_start*RATE/1000):
                     raise ValueError(f'Incomplete release window in {release["file"]}')
                 contacts, detail = [window, released], {'method': 'upstream-labelled-contact-pair'}
-            elif pack.get('splitContacts'):
+            elif take.get('splitContacts', pack.get('splitContacts', False)):
                 contacts, detail = split_if_clear(window)
                 if len(contacts) != 2:
                     raise ValueError(f'Cannot confirm two contacts in {file}: {start}–{end} ms')

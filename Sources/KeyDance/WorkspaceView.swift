@@ -120,6 +120,7 @@ struct WorkspaceView: View {
                     .font(.system(size: 14, weight: selected ? .semibold : .medium))
                     .foregroundStyle(selected ? Palette.accent : Palette.muted)
                     .frame(width: 18, alignment: .center)
+                    .accessibilityHidden(true)
                 Text(pageTitle(page))
                     .font(.system(size: 13, weight: selected ? .semibold : .medium))
                     .lineLimit(1).minimumScaleFactor(0.9)

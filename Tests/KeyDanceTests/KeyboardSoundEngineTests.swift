@@ -95,7 +95,8 @@ struct KeyboardSoundEngineTests {
             if [.panda, .macbookPro, .hermes, .mahjongTiles, .woodDesk,
                 .rainy75, .whiteFox, .unicomp, .technicsYellow, .laneAlps,
                 .gateronRed, .cherryClear, .kailhBlue, .kailhWhite, .modelF,
-                .uhkSilentPink, .nuphyRaspberry, .hi75Reaper].contains(style) || !style.isRecorded {
+                .uhkSilentPink, .nuphyRaspberry, .hi75Reaper, .keychronK10, .hhkbHybrid,
+                .leopoldFC980M, .appleAlpsOrange].contains(style) || !style.isRecorded {
                 #expect(first != second)
             } else {
                 #expect(first == second, "One real recording of this physical key must not be pitch-shifted into fake variants.")
@@ -217,7 +218,8 @@ struct KeyboardSoundEngineTests {
             #expect(info != nil)
             #expect((info?.mappedKeyCount ?? 0) >= 100)
             let oneShot = [.hermes, .mahjongTiles, .woodDesk, .rainy75, .unicomp, .technicsYellow, .laneAlps,
-                           .gateronRed, .cherryClear, .kailhBlue, .kailhWhite, .modelF].contains(style)
+                           .gateronRed, .cherryClear, .kailhBlue, .kailhWhite, .modelF,
+                           .hhkbHybrid, .leopoldFC980M, .appleAlpsOrange].contains(style)
             #expect((info?.clipCount ?? 0) >= (oneShot ? 8 : 12))
             if oneShot {
                 #expect(info?.separateReleaseKeyCount == 0)

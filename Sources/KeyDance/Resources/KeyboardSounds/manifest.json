@@ -76935,6 +76935,6209 @@
       "mappedKeys": 102,
       "titleZh": "LEOBOG Hi75 · Reaper 轴",
       "category": "keyboard"
+    },
+    "keychronK10": {
+      "title": "Keychron K10 · Linear",
+      "sampleRate": 48000,
+      "channels": 2,
+      "file": "keychronK10/samples.wav",
+      "sha256": "d211391d4295de97c500d9dcaf3a7a1c776158da10e5691be4241d73cc5a888d",
+      "frames": 49504,
+      "gain": 0.3222178671446362,
+      "sourceMedianPeak": 0.5334436893463135,
+      "sourceMaximumPeak": 0.9620819687843323,
+      "outputMaximumPeak": 0.31,
+      "clips": [
+        {
+          "startFrame": 0,
+          "frames": 2200,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 2064,
+            "sourceEndMS": 2165,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 4848,
+            "earlyPeak": 0.20759976312490636,
+            "latePeak": 0.1090005705278964,
+            "splitFrame": 2313,
+            "quietGapFrames": 348,
+            "firstEnergyFraction": 0.7162409434277299,
+            "secondEnergyFraction": 0.2837590565722701,
+            "trimStartFrames": 113,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 17,
+            "onsetThreshold": 0.07177652632258452,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 2200,
+          "frames": 1366,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 2064,
+            "sourceEndMS": 2165,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "up",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 4848,
+            "earlyPeak": 0.20759976312490636,
+            "latePeak": 0.1090005705278964,
+            "splitFrame": 2313,
+            "quietGapFrames": 348,
+            "firstEnergyFraction": 0.7162409434277299,
+            "secondEnergyFraction": 0.2837590565722701,
+            "trimStartFrames": 1169,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 5,
+            "onsetThreshold": 0.04506923008172185,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 3566,
+          "frames": 3423,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 249,
+            "sourceEndMS": 348,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 4752,
+            "earlyPeak": 0.13680015303094692,
+            "latePeak": 0.05942265729517558,
+            "splitFrame": 3543,
+            "quietGapFrames": 333,
+            "firstEnergyFraction": 0.8514432680170599,
+            "secondEnergyFraction": 0.14855673198294006,
+            "trimStartFrames": 120,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 20,
+            "onsetThreshold": 0.04494697579487099,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 6989,
+          "frames": 917,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 249,
+            "sourceEndMS": 348,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "up",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 4752,
+            "earlyPeak": 0.13680015303094692,
+            "latePeak": 0.05942265729517558,
+            "splitFrame": 3543,
+            "quietGapFrames": 333,
+            "firstEnergyFraction": 0.8514432680170599,
+            "secondEnergyFraction": 0.14855673198294006,
+            "trimStartFrames": 292,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 20,
+            "onsetThreshold": 0.024836136904224117,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 7906,
+          "frames": 3590,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 10610,
+            "sourceEndMS": 10738,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 6144,
+            "earlyPeak": 0.16966289950887797,
+            "latePeak": 0.056742421624749934,
+            "splitFrame": 3717,
+            "quietGapFrames": 447,
+            "firstEnergyFraction": 0.9104593350003958,
+            "secondEnergyFraction": 0.08954066499960421,
+            "trimStartFrames": 127,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 19,
+            "onsetThreshold": 0.04522584519252456,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 11496,
+          "frames": 1527,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 10610,
+            "sourceEndMS": 10738,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "up",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 6144,
+            "earlyPeak": 0.16966289950887797,
+            "latePeak": 0.056742421624749934,
+            "splitFrame": 3717,
+            "quietGapFrames": 447,
+            "firstEnergyFraction": 0.9104593350003958,
+            "secondEnergyFraction": 0.08954066499960421,
+            "trimStartFrames": 900,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 7,
+            "onsetThreshold": 0.023633623444941233,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 13023,
+          "frames": 3448,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 11927,
+            "sourceEndMS": 12058,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 6288,
+            "earlyPeak": 0.16854358092779115,
+            "latePeak": 0.07905227155110876,
+            "splitFrame": 3684,
+            "quietGapFrames": 910,
+            "firstEnergyFraction": 0.797979690268061,
+            "secondEnergyFraction": 0.20202030973193896,
+            "trimStartFrames": 236,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 20,
+            "onsetThreshold": 0.034160569588203106,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 16471,
+          "frames": 2027,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 11927,
+            "sourceEndMS": 12058,
+            "sourceSampleRate": 48000,
+            "sourceKey": "individual-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "up",
+            "method": "two-contacts-with-quiet-gap",
+            "sourceFrames": 6288,
+            "earlyPeak": 0.16854358092779115,
+            "latePeak": 0.07905227155110876,
+            "splitFrame": 3684,
+            "quietGapFrames": 910,
+            "firstEnergyFraction": 0.797979690268061,
+            "secondEnergyFraction": 0.20202030973193896,
+            "trimStartFrames": 577,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 22,
+            "onsetThreshold": 0.01867823686318244,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 18498,
+          "frames": 8231,
+          "provenance": {
+            "sourceFile": "k10Space.mp3",
+            "sourceStartMS": 0,
+            "sourceEndMS": 200,
+            "sourceSampleRate": 48000,
+            "sourceKey": "Space",
+            "mappingRole": "space",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 823,
+            "trimEndFrames": 546,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.04213861895242186,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 26729,
+          "frames": 10214,
+          "provenance": {
+            "sourceFile": "k10Enter.mp3",
+            "sourceStartMS": 0,
+            "sourceEndMS": 230,
+            "sourceSampleRate": 48000,
+            "sourceKey": "Enter",
+            "mappingRole": "enter",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 732,
+            "trimEndFrames": 94,
+            "contactOnsetFrames": 25,
+            "onsetThreshold": 0.06391807828160985,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 36943,
+          "frames": 5104,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 4950,
+            "sourceEndMS": 5060,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 176,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 23,
+            "onsetThreshold": 0.038894590600212456,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 42047,
+          "frames": 7457,
+          "provenance": {
+            "sourceFile": "k10Keys.mp3",
+            "sourceStartMS": 6856,
+            "sourceEndMS": 7014,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 127,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 23,
+            "onsetThreshold": 0.038653222047796025,
+            "alignmentPasses": 1
+          }
+        }
+      ],
+      "keys": {
+        "0": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "1": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "2": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "3": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "4": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "5": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "6": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "7": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "8": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "9": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "11": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "12": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "13": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "14": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "15": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "16": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "17": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "18": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "19": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "20": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "21": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "22": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "23": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "24": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "25": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "26": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "27": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "28": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "29": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "30": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "31": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "32": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "33": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "34": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "35": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "36": {
+          "down": [
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "37": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "38": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "39": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "40": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "41": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "42": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "43": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "44": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "45": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "46": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "47": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "48": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "49": {
+          "down": [
+            8
+          ],
+          "up": [],
+          "sourceKey": "space"
+        },
+        "50": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "51": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "53": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "54": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "55": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "56": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "57": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "58": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "59": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "60": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "61": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "62": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "63": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "65": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "67": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "69": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "71": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "75": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "76": {
+          "down": [
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "78": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "81": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "82": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "83": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "84": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "85": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "86": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "87": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "88": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "89": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "91": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "92": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "96": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "97": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "98": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "99": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "100": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "101": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "103": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "109": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "111": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "114": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "115": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "116": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "117": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "118": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "119": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "120": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "121": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "122": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "123": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "124": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "125": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        },
+        "126": {
+          "down": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "up": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "sourceKey": "ordinary"
+        }
+      },
+      "fallback": {
+        "down": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "up": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "sourceKey": "ordinary"
+      },
+      "separateReleaseKeys": 97,
+      "mappedKeys": 102,
+      "titleZh": "Keychron K10 · 线性轴",
+      "category": "recordedKeyboard"
+    },
+    "hhkbHybrid": {
+      "title": "HHKB Professional Hybrid · Topre 45g",
+      "sampleRate": 48000,
+      "channels": 2,
+      "file": "hhkbHybrid/samples.wav",
+      "sha256": "f2c0a69403b3e9203822d0d612174fb7c88d7ae7e33b9d8b1f584349523e85c6",
+      "frames": 52183,
+      "gain": 0.427794681851161,
+      "sourceMedianPeak": 0.41896986802466063,
+      "sourceMaximumPeak": 0.7246466895253637,
+      "outputMaximumPeak": 0.31,
+      "clips": [
+        {
+          "startFrame": 0,
+          "frames": 3990,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 10959,
+            "sourceEndMS": 11045,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 138,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.03495219783974132,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 3990,
+          "frames": 3358,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 26384,
+            "sourceEndMS": 26460,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 290,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.025834048342038996,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 7348,
+          "frames": 4547,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 31668,
+            "sourceEndMS": 31769,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 301,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 26,
+            "onsetThreshold": 0.032116409480631825,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 11895,
+          "frames": 3966,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 2548,
+            "sourceEndMS": 2638,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 354,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 23,
+            "onsetThreshold": 0.021403677892827145,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 15861,
+          "frames": 4690,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 1740,
+            "sourceEndMS": 1844,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 302,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.019945512909723736,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 20551,
+          "frames": 3647,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 38233,
+            "sourceEndMS": 38316,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 337,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.02427709041899942,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 24198,
+          "frames": 4530,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 10248,
+            "sourceEndMS": 10349,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-lower-pitched-keystroke",
+            "mappingRole": "space",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 318,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 25,
+            "onsetThreshold": 0.04386178057121905,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 28728,
+          "frames": 4682,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 50448,
+            "sourceEndMS": 50552,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-lower-pitched-keystroke",
+            "mappingRole": "space",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 310,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 25,
+            "onsetThreshold": 0.05089985011881881,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 33410,
+          "frames": 4643,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 9747,
+            "sourceEndMS": 9851,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "enter",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 349,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.029988834779317554,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 38053,
+          "frames": 4645,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 45867,
+            "sourceEndMS": 45968,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "enter",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 203,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.030981649134082325,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 42698,
+          "frames": 4655,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 30944,
+            "sourceEndMS": 31048,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 337,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 23,
+            "onsetThreshold": 0.027118629681452466,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 47353,
+          "frames": 4830,
+          "provenance": {
+            "sourceFile": "hhkb.mp3",
+            "sourceStartMS": 42619,
+            "sourceEndMS": 42723,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 162,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 0,
+            "onsetThreshold": 0.03408450649924427,
+            "alignmentPasses": 1
+          }
+        }
+      ],
+      "keys": {
+        "0": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "1": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "2": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "3": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "4": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "5": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "6": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "7": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "8": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "9": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "11": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "12": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "13": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "14": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "15": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "16": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "17": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "18": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "19": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "20": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "21": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "22": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "23": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "24": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "25": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "26": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "27": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "28": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "29": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "30": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "31": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "32": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "33": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "34": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "35": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "36": {
+          "down": [
+            8,
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "37": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "38": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "39": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "40": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "41": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "42": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "43": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "44": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "45": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "46": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "47": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "48": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "49": {
+          "down": [
+            6,
+            7
+          ],
+          "up": [],
+          "sourceKey": "space"
+        },
+        "50": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "51": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "53": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "54": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "55": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "56": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "57": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "58": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "59": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "60": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "61": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "62": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "63": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "65": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "67": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "69": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "71": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "75": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "76": {
+          "down": [
+            8,
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "78": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "81": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "82": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "83": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "84": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "85": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "86": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "87": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "88": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "89": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "91": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "92": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "96": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "97": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "98": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "99": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "100": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "101": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "103": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "109": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "111": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "114": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "115": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "116": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "117": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "118": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "119": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "120": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "121": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "122": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "123": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "124": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "125": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "126": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        }
+      },
+      "fallback": {
+        "down": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "up": [],
+        "sourceKey": "ordinary"
+      },
+      "separateReleaseKeys": 0,
+      "mappedKeys": 102,
+      "titleZh": "HHKB Professional Hybrid · Topre 45g",
+      "category": "recordedKeyboard"
+    },
+    "leopoldFC980M": {
+      "title": "Leopold FC980M PD · Cherry MX Black",
+      "sampleRate": 48000,
+      "channels": 2,
+      "file": "leopoldFC980M/samples.wav",
+      "sha256": "1ba395f420482d2d3b4ab7485d37491655031d4531fe3a895295d1f6ec8ab313",
+      "frames": 51941,
+      "gain": 0.49894226074780373,
+      "sourceMedianPeak": 0.38080558603160247,
+      "sourceMaximumPeak": 0.5909075041702054,
+      "outputMaximumPeak": 0.29482872602352456,
+      "clips": [
+        {
+          "startFrame": 0,
+          "frames": 3648,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 23034,
+            "sourceEndMS": 23117,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 336,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 22,
+            "onsetThreshold": 0.02367255547635252,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 3648,
+          "frames": 4628,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 14989,
+            "sourceEndMS": 15093,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 364,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 19,
+            "onsetThreshold": 0.028027275305385017,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 8276,
+          "frames": 3950,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 17123,
+            "sourceEndMS": 17213,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 370,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.0286431892576882,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 12226,
+          "frames": 4693,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 24799,
+            "sourceEndMS": 24903,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 299,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 15,
+            "onsetThreshold": 0.028870786141467427,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 16919,
+          "frames": 3793,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 7980,
+            "sourceEndMS": 8066,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 335,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 14,
+            "onsetThreshold": 0.05132291614174263,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 20712,
+          "frames": 4729,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 13687,
+            "sourceEndMS": 13791,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 263,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 0,
+            "onsetThreshold": 0.029155746759929196,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 25441,
+          "frames": 4776,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 29741,
+            "sourceEndMS": 29845,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-lower-pitched-keystroke",
+            "mappingRole": "space",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 216,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.026649330798569078,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 30217,
+          "frames": 4738,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 33164,
+            "sourceEndMS": 33268,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-lower-pitched-keystroke",
+            "mappingRole": "space",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 254,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 19,
+            "onsetThreshold": 0.025776103629267647,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 34955,
+          "frames": 3534,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 21835,
+            "sourceEndMS": 21916,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "enter",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 354,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.024625695896356863,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 38489,
+          "frames": 4619,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 22120,
+            "sourceEndMS": 22224,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "enter",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 373,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.031205890889590346,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 43108,
+          "frames": 4416,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 2635,
+            "sourceEndMS": 2727,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 0,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 0,
+            "onsetThreshold": 0.029799708101187063,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 47524,
+          "frames": 4417,
+          "provenance": {
+            "sourceFile": "leopold.mp3",
+            "sourceStartMS": 31622,
+            "sourceEndMS": 31719,
+            "sourceSampleRate": 44100,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 239,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 23,
+            "onsetThreshold": 0.02666040536179273,
+            "alignmentPasses": 1
+          }
+        }
+      ],
+      "keys": {
+        "0": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "1": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "2": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "3": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "4": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "5": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "6": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "7": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "8": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "9": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "11": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "12": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "13": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "14": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "15": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "16": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "17": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "18": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "19": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "20": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "21": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "22": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "23": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "24": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "25": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "26": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "27": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "28": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "29": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "30": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "31": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "32": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "33": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "34": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "35": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "36": {
+          "down": [
+            8,
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "37": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "38": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "39": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "40": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "41": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "42": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "43": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "44": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "45": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "46": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "47": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "48": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "49": {
+          "down": [
+            6,
+            7
+          ],
+          "up": [],
+          "sourceKey": "space"
+        },
+        "50": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "51": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "53": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "54": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "55": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "56": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "57": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "58": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "59": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "60": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "61": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "62": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "63": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "65": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "67": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "69": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "71": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "75": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "76": {
+          "down": [
+            8,
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "78": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "81": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "82": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "83": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "84": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "85": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "86": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "87": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "88": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "89": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "91": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "92": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "96": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "97": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "98": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "99": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "100": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "101": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "103": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "109": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "111": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "114": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "115": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "116": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "117": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "118": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "119": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "120": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "121": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "122": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "123": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "124": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "125": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "126": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        }
+      },
+      "fallback": {
+        "down": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "up": [],
+        "sourceKey": "ordinary"
+      },
+      "separateReleaseKeys": 0,
+      "mappedKeys": 102,
+      "titleZh": "Leopold FC980M PD · Cherry 黑轴",
+      "category": "recordedKeyboard"
+    },
+    "appleAlpsOrange": {
+      "title": "Apple M0118 · Alps Orange",
+      "sampleRate": 48000,
+      "channels": 2,
+      "file": "appleAlpsOrange/samples.wav",
+      "sha256": "105cc32a361f12d7510dacd3bf8991b0853054b31328e56aac114a429ab0fa54",
+      "frames": 43284,
+      "gain": 0.38371212373844166,
+      "sourceMedianPeak": 0.4320266842842102,
+      "sourceMaximumPeak": 0.8078973293304443,
+      "outputMaximumPeak": 0.31,
+      "clips": [
+        {
+          "startFrame": 0,
+          "frames": 4010,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 5463,
+            "sourceEndMS": 5554,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 358,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.02435988537594561,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 4010,
+          "frames": 4643,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 2669,
+            "sourceEndMS": 2773,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 349,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.02602653663659749,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 8653,
+          "frames": 3393,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 703,
+            "sourceEndMS": 781,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 351,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.030575897839823844,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 12046,
+          "frames": 3595,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 887,
+            "sourceEndMS": 969,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 341,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.039550082114287594,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 15641,
+          "frames": 3492,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 6170,
+            "sourceEndMS": 6250,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 348,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.030876057986314213,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 19133,
+          "frames": 3295,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 3695,
+            "sourceEndMS": 3771,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "ordinary",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 353,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.02966834767400425,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 22428,
+          "frames": 3234,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 10319,
+            "sourceEndMS": 10394,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "space",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 366,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.03694913492762663,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 25662,
+          "frames": 3398,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 9566,
+            "sourceEndMS": 9639,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "space",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 0,
+            "trimEndFrames": 106,
+            "contactOnsetFrames": 21,
+            "onsetThreshold": 0.03827000677669459,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 29060,
+          "frames": 3344,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 2823,
+            "sourceEndMS": 2900,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "enter",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 352,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.04832371752480311,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 32404,
+          "frames": 4605,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 7646,
+            "sourceEndMS": 7750,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-fuller-keystroke",
+            "mappingRole": "enter",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 387,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.027971507438343476,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 37009,
+          "frames": 3387,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 1053,
+            "sourceEndMS": 1131,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 357,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.013623865268946019,
+            "alignmentPasses": 1
+          }
+        },
+        {
+          "startFrame": 40396,
+          "frames": 2888,
+          "provenance": {
+            "sourceFile": "appleAlps.mp3",
+            "sourceStartMS": 6883,
+            "sourceEndMS": 6950,
+            "sourceSampleRate": 48000,
+            "sourceKey": "unlabelled-keystroke",
+            "mappingRole": "backspace",
+            "edge": "down",
+            "method": "curated-physical-one-shot",
+            "trimStartFrames": 328,
+            "trimEndFrames": 0,
+            "contactOnsetFrames": 24,
+            "onsetThreshold": 0.025162203261508833,
+            "alignmentPasses": 1
+          }
+        }
+      ],
+      "keys": {
+        "0": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "1": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "2": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "3": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "4": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "5": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "6": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "7": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "8": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "9": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "11": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "12": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "13": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "14": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "15": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "16": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "17": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "18": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "19": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "20": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "21": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "22": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "23": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "24": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "25": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "26": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "27": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "28": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "29": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "30": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "31": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "32": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "33": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "34": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "35": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "36": {
+          "down": [
+            8,
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "37": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "38": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "39": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "40": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "41": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "42": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "43": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "44": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "45": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "46": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "47": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "48": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "49": {
+          "down": [
+            6,
+            7
+          ],
+          "up": [],
+          "sourceKey": "space"
+        },
+        "50": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "51": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "53": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "54": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "55": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "56": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "57": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "58": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "59": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "60": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "61": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "62": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "63": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "65": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "67": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "69": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "71": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "75": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "76": {
+          "down": [
+            8,
+            9
+          ],
+          "up": [],
+          "sourceKey": "enter"
+        },
+        "78": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "81": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "82": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "83": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "84": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "85": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "86": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "87": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "88": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "89": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "91": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "92": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "96": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "97": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "98": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "99": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "100": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "101": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "103": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "109": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "111": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "114": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "115": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "116": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "117": {
+          "down": [
+            10,
+            11
+          ],
+          "up": [],
+          "sourceKey": "backspace"
+        },
+        "118": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "119": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "120": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "121": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "122": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "123": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "124": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "125": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        },
+        "126": {
+          "down": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "up": [],
+          "sourceKey": "ordinary"
+        }
+      },
+      "fallback": {
+        "down": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "up": [],
+        "sourceKey": "ordinary"
+      },
+      "separateReleaseKeys": 0,
+      "mappedKeys": 102,
+      "titleZh": "Apple M0118 · Alps 橙轴",
+      "category": "recordedKeyboard"
     }
   },
   "processing": [
@@ -77464,6 +83667,66 @@
       "commit": "e0fd81a459cb7ecacd0aa677e477ba8730d6bcdc",
       "sourceMode": "Upstream lossless 48 kHz stereo WAV",
       "file": "button-sounds/package/audio/hi75-space.wav"
+    },
+    {
+      "url": "https://cdn.freesound.org/previews/789/789629_5287430-hq.mp3",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/789629/",
+      "author": "Sadiquecat / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 16512,
+      "sha256": "d6c152c6f3b698d9874776ef88fb03a16471b1912588d157d5f398023ef7726a",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+      "file": "k10Enter.mp3"
+    },
+    {
+      "url": "https://cdn.freesound.org/previews/789/789628_5287430-hq.mp3",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/789628/",
+      "author": "Sadiquecat / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 453120,
+      "sha256": "246d8a38ea8eff4c37a2410d41cdd44cf6befd8c469f0bc43a58af4868200d6c",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+      "file": "k10Keys.mp3"
+    },
+    {
+      "url": "https://cdn.freesound.org/previews/789/789630_5287430-hq.mp3",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/789630/",
+      "author": "Sadiquecat / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 11232,
+      "sha256": "97e355c1035c52edb5ccd2d108da3099c17d12c352bd7532ad6f711709eb833c",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+      "file": "k10Space.mp3"
+    },
+    {
+      "url": "https://cdn.freesound.org/previews/546/546164_12206738-hq.mp3",
+      "page": "https://freesound.org/people/grcekh/sounds/546164/",
+      "author": "grcekh / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 1197082,
+      "sha256": "30c980b0258169a1bb6c710279fad7f0582a82e145dde5faa8decab383b003d6",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+      "file": "hhkb.mp3"
+    },
+    {
+      "url": "https://cdn.freesound.org/previews/628/628325_13894315-hq.mp3",
+      "page": "https://freesound.org/people/ujonathan/sounds/628325/",
+      "author": "ujonathan / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 672423,
+      "sha256": "c82c500418228e7515ff0ecb8e850f7d1f57270097c4fe15357a5e5c296dcedf",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+      "file": "leopold.mp3"
+    },
+    {
+      "url": "https://cdn.freesound.org/previews/680/680714_3242494-hq.mp3",
+      "page": "https://freesound.org/people/robni7/sounds/680714/",
+      "author": "robni7 / Freesound",
+      "license": "CC0-1.0",
+      "bytes": 377232,
+      "sha256": "0cceb08306e373f4dc0a32c793b392f6141358d204620ceb20db1fbdca41342c",
+      "sourceMode": "Freesound public HQ MP3 preview; not original downloadable master",
+      "file": "appleAlps.mp3"
     }
   ]
 }

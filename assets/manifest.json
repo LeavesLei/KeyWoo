@@ -1,8 +1,8 @@
 {
   "archive": {
-    "bytes": 77486807,
+    "bytes": 77957155,
     "format": "zip",
-    "sha256": "1780ce5afa8136152526fd310e3b44efda3af38a0b351b83fa8bc0b98ba51b15"
+    "sha256": "967e00bf4b74d5a55a3c62c2a176a30263986b8d112acc26ceb8c42e91693eba"
   },
   "files": [
     {
@@ -14,6 +14,11 @@
       "bytes": 1609364,
       "path": "Resources/KeyWooIconSource.png",
       "sha256": "329cdeb4b6480b649f4800825cdf16f68830fe4a9770e02868ce7e989bbfd95c"
+    },
+    {
+      "bytes": 173180,
+      "path": "Sources/KeyDance/Resources/KeyboardSounds/appleAlpsOrange/samples.wav",
+      "sha256": "105cc32a361f12d7510dacd3bf8991b0853054b31328e56aac114a429ab0fa54"
     },
     {
       "bytes": 780592,
@@ -76,6 +81,11 @@
       "sha256": "6341f27cf540ffafecd98839ca60afb9b9e738db341d49177972652ce8b78349"
     },
     {
+      "bytes": 208776,
+      "path": "Sources/KeyDance/Resources/KeyboardSounds/hhkbHybrid/samples.wav",
+      "sha256": "f2c0a69403b3e9203822d0d612174fb7c88d7ae7e33b9d8b1f584349523e85c6"
+    },
+    {
       "bytes": 150936,
       "path": "Sources/KeyDance/Resources/KeyboardSounds/hi75Reaper/samples.wav",
       "sha256": "d827c5545e76d82d58f1361288e19fc36f7d63578867afada3090cbaac4b8d56"
@@ -91,6 +101,11 @@
       "sha256": "6d3ed26305966bd6885c1053c6b2de9247863462652bdd544661ce25ea978a57"
     },
     {
+      "bytes": 198060,
+      "path": "Sources/KeyDance/Resources/KeyboardSounds/keychronK10/samples.wav",
+      "sha256": "d211391d4295de97c500d9dcaf3a7a1c776158da10e5691be4241d73cc5a888d"
+    },
+    {
       "bytes": 165072,
       "path": "Sources/KeyDance/Resources/KeyboardSounds/laneAlps/samples.wav",
       "sha256": "c287b2025cd0c577a0f26bf181227440ed552658a145ee6bccb5a71e13b778e7"
@@ -99,6 +114,11 @@
       "bytes": 1043344,
       "path": "Sources/KeyDance/Resources/KeyboardSounds/laser/samples.wav",
       "sha256": "a8c6af895d8544c053058c5298ac1665b811bf9acf70662387184247c84e55f9"
+    },
+    {
+      "bytes": 207808,
+      "path": "Sources/KeyDance/Resources/KeyboardSounds/leopoldFC980M/samples.wav",
+      "sha256": "1ba395f420482d2d3b4ab7485d37491655031d4531fe3a895295d1f6ec8ab313"
     },
     {
       "bytes": 215856,
@@ -236,97 +256,97 @@
     {
       "bytes": 4194304,
       "file": "keywoo-assets-001.part",
-      "sha256": "7f70c6c2d1c94a7250d6d28330b23e919a47f14f53f800c06b7bf214750b98a8"
+      "sha256": "0ad17ab7c39d38d8feb047f0b4676654920dc3d7acfb4659b9bcb81279d56991"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-002.part",
-      "sha256": "9935b4f71c5157c1c296585e6bf3ee94c3e6378361652a23df07a9b2115cdbd4"
+      "sha256": "94c68c9243a701f04e2f28c4b52da731c33364ab7a4ad8282e285a83e490bc64"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-003.part",
-      "sha256": "21bf7cbd9b28efa811415fa6c58f203a19dde021aef232361fc84e101bd3353b"
+      "sha256": "09e633cc343ba46d1f3783612ae11357031083aee8f9ca219a60ec313151d7e1"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-004.part",
-      "sha256": "455a2c5c2ad8c2a0ce67e434b4fa5ed798d3e01e88820ade7ee6e5222caf19f3"
+      "sha256": "2e36b491be241f3fa4c01f1774749c841941b78be39431569e67a87ce77a759d"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-005.part",
-      "sha256": "2307acfed7e7ac129fcedbab1c5b41c2015042d7da5318bd9cd69633a6652df4"
+      "sha256": "a81fe17c62aa623ece80bb66c54daa04f1e8725a318615e3e6d5abcecf13b3d0"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-006.part",
-      "sha256": "f328848a4b3981931e3441521cf6e160506a523838309ea9186d2bf0482833ac"
+      "sha256": "13de9adfa2b83c112a0e72eba866782cf1353096b489a141e7068b610207b767"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-007.part",
-      "sha256": "1d1bc7ba589362b4deef8610da60b03050c3361a3fccaa6366e6627ab7d3a8e5"
+      "sha256": "5eb3a8032e8d7ba4c89f11019c4af838546d867b09e93dcf1935744e18bb4822"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-008.part",
-      "sha256": "b7329b8dcb1a80a5b1942b5545f4d09ce31855e7de552f3480113d8e156f9994"
+      "sha256": "d3afad5697350670e105a47bcc3ee6017efecdcc0721716f129f3e8b83bf8ea1"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-009.part",
-      "sha256": "7c927a65cbdc4182afa0fa0f5578e4f49d7cde683ff307d5883bc2eb82147d35"
+      "sha256": "da6bb59c51cb6d1ae22159aea4a629b2aea9cf7ef94537ecfebf692e10c794a6"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-010.part",
-      "sha256": "303fbf5ad19ec718363f96cd8e4893d46badf3bcadfc108393184f06060eab59"
+      "sha256": "f116e1860cd986132cf6815d137d4d93ed86b2fbbdae92df267d12145af03c6d"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-011.part",
-      "sha256": "dc6499ffc1ada1ec0403e5214ea4a278d2fd9fbcdc336d4c8a2957556e744dae"
+      "sha256": "2b24301c3e9f3369efc1aaadfc4e9f95f783b830a8d30bb2f25364feb4f770c8"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-012.part",
-      "sha256": "453e98091c6826f5963d6d4e4655713a2138efc67bcc8a34bb7234276fb2db47"
+      "sha256": "e8ce16448ad024783d8d28b5018094402ce42707cbf43b244da5ebfb7ed6f7e5"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-013.part",
-      "sha256": "1bd202db52707375b0c9705792ab1cee7bd051119d5f09e49b43bd135a8a8a7e"
+      "sha256": "06739fb6f2ff5c0392eb5b9577fbaa5f4ad92df000ff89a218a9a2c26c716123"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-014.part",
-      "sha256": "e8bf240257a8dee467c39a8b429f582dc89b8f7e0bd4463ca9a157db51e7a07f"
+      "sha256": "320f2bbba00cda5a5c70962cfe8365836e37c2cdc0c0ea7b52c027f63751737f"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-015.part",
-      "sha256": "8bbdda6b1c9d023d92eeb90843abfac754602407e5a32c6abc8037570fee9ef2"
+      "sha256": "4a21c5eddfcc296eb570d6048d65c71b01bac6971d926de17294cf912f20e104"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-016.part",
-      "sha256": "6752021a478049cba18dc5992d01615aececf89ccc4d6cd5d154ee2e3cce0388"
+      "sha256": "23dc66bc466b1fa4b0f372ed0c8f4559f68db21467fe5875eb1420e0a7372811"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-017.part",
-      "sha256": "b6278c1c30c910510119d86c2aff55babfe35d6f127c438fa6bcf2f1ba4c1296"
+      "sha256": "09d1e8b46d86ec7e2cfac1a1c7caf71c40c50fc34e4cee1c49e8292dbccd5541"
     },
     {
       "bytes": 4194304,
       "file": "keywoo-assets-018.part",
-      "sha256": "27fb8e159693f3f066f66d472566c59f5397059f25e044bdc0ee79f47357f3dd"
+      "sha256": "343c846247d9326829292a259d8a2ac86d4aecd823b42ddf46c23c13330e82c1"
     },
     {
-      "bytes": 1989335,
+      "bytes": 2459683,
       "file": "keywoo-assets-019.part",
-      "sha256": "87e68d13a51dc6cf1db4ffd960df3606914036da44e746fafaa008d05caf1503"
+      "sha256": "a4cc57f40bc545596dfd5da96e2e2ef6711ccd8bb29dd21a9a717c9c1798a214"
     }
   ],
   "schema": 1

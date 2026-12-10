@@ -8,6 +8,7 @@ internal sealed class Settings {
     public string Language {get;set;}="system";
     public string Appearance {get;set;}="system";
     public string Preset {get;set;}=SampleBank.DefaultPreset;
+    public string[] FavoriteSoundIds {get;set;}=[];
     public bool HiFiEnabled {get;set;}
     public double Volume {get;set;}=.5;
     public string DesktopStyle {get;set;}="edgeGlow";
@@ -32,6 +33,7 @@ internal sealed class Settings {
             s.KeyBurstBrightness=double.IsFinite(s.KeyBurstBrightness)?Math.Clamp(s.KeyBurstBrightness,.25,1):1;
             if(s.DesktopStyle is not ("burst" or "edgeGlow"))s.DesktopStyle="edgeGlow";
             if(string.IsNullOrWhiteSpace(s.Preset))s.Preset=SampleBank.DefaultPreset;
+            s.FavoriteSoundIds=(s.FavoriteSoundIds??[]).Where(id=>!string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToArray();
             if(s.Language is not ("system" or "zh" or "en"))s.Language="system";
             if(s.Appearance is not ("system" or "light" or "dark"))s.Appearance="system";
             s.Rules=(s.Rules??[]).Where(r=>r is not null).ToList();return s;

@@ -13,6 +13,7 @@ private final class MemoryMusicDefaults: UserDefaults {
     }
     override func object(forKey defaultName: String) -> Any? { values[defaultName] }
     override func string(forKey defaultName: String) -> String? { values[defaultName] as? String }
+    override func stringArray(forKey defaultName: String) -> [String]? { values[defaultName] as? [String] }
     override func double(forKey defaultName: String) -> Double { (values[defaultName] as? NSNumber)?.doubleValue ?? 0 }
     override func bool(forKey defaultName: String) -> Bool { (values[defaultName] as? NSNumber)?.boolValue ?? false }
     override func set(_ value: Any?, forKey defaultName: String) { values[defaultName] = value }
@@ -58,6 +59,28 @@ struct MusicAppModelTests {
         return (AppModel(defaults: defaults, statistics: statistics, music: music,
                          audioEngine: audioEngine, startsKeyboardMonitor: false, musicModeAvailable: true,
                          remapController: RemapController(store: RemapStore(url: root.appendingPathComponent("remap.json")))), root)
+    }
+
+    @Test @MainActor func keyboardFavoritesPersistWithoutSelectingOrPlayingAPreset() throws {
+        let defaults = MemoryMusicDefaults([
+            "keyboardSoundStyle": "blue",
+            "favoriteKeyboardSounds": ["red", "mahjong", "red", "unknown"]
+        ])
+        let (model, root) = try fixture(defaults)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        #expect(model.favoriteKeyboardSounds == [.red, .mahjong])
+        model.toggleFavoriteKeyboardSound(.red)
+        model.toggleFavoriteKeyboardSound(.black)
+        #expect(model.keyboardSoundStyle == .blue)
+        #expect(model.keyboardAudio.style == .blue)
+        #expect(model.keyboardAudio.diagnostics.attacks == 0)
+        #expect(model.sessionTotal == 0)
+        #expect(defaults.stringArray(forKey: "favoriteKeyboardSounds") == ["black", "mahjong"])
+
+        let (reopened, secondRoot) = try fixture(defaults)
+        defer { reopened.shutdown(); try? FileManager.default.removeItem(at: secondRoot) }
+        #expect(reopened.favoriteKeyboardSounds == [.black, .mahjong])
+        #expect(reopened.keyboardSoundStyle == .blue)
     }
 
     @Test @MainActor func independentVolumesMigrateLegacyPreferenceWithoutReplacingIt() throws {

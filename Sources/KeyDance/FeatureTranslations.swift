@@ -2,6 +2,15 @@ import Foundation
 
 enum FeatureTranslations {
     static let english: [String: String] = [
+        "Keychron K10 · 线性轴": "Keychron K10 · Linear",
+        "Leopold FC980M PD · Cherry 黑轴": "Leopold FC980M PD · Cherry MX Black",
+        "Apple M0118 · Alps 橙轴": "Apple M0118 · Alps Orange",
+        "清晰线性，空格与回车单独录制": "Clean linear switches with separately recorded Space and Enter",
+        "低沉圆润，轻柔的静电容触底": "Soft, rounded bottom-outs from 45g Topre switches",
+        "重线性黑轴，扎实触底": "Heavy linear MX Blacks with a solid bottom-out",
+        "复古橙轴，短促的段落敲击": "Short, tactile strikes from vintage Orange Alps",
+        "普通键分离触底与回弹。空格和回车使用单独标注的录音，退格使用另一组普通键实录。": "Ordinary keys have separate press and release samples. Space and Enter use labeled recordings, and Backspace uses alternative ordinary-key samples.",
+        "从打字实录选取单次敲击，按音色给大键分组。原录音未标注单键位置。": "Single strokes come from real typing. Larger keys use different groups of takes based on tone. The source does not identify individual keys.",
         "UHK60 V2 · Silent Pink 静音轴": "UHK60 V2 · Silent Pink",
         "NuPhy Halo75 V2 · Raspberry 轴": "NuPhy Halo75 V2 · Raspberry 46gf",
         "LEOBOG Hi75 · Reaper 轴": "LEOBOG Hi75 · Reaper",

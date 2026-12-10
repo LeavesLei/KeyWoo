@@ -200,9 +200,11 @@ public sealed partial class MainWindow {
         string geometry = index switch {
             1 => "M 2,14 H 14 M 3,12 V 8 M 7,12 V 5 M 11,12 V 2",
             2 => "M 2,5 H 14 M 11,2 L 14,5 L 11,8 M 14,11 H 2 M 5,8 L 2,11 L 5,14",
-            3 => "M 2,4 H 14 M 2,8 H 14 M 2,12 H 14 M 6,2 V 6 M 10,6 V 10 M 6,10 V 14",
-            4 => "M 1,12 H 15 M 2,9 C 5,9 5,5 8,5 C 11,5 11,9 14,9",
-            _ => "M 1,4 H 15 V 12 H 1 Z M 4,7 H 5 M 7.5,7 H 8.5 M 11,7 H 12 M 5,9.5 H 11"
+            3 => "M 6.2,1.3 H 9.8 L 10.2,3.1 L 11.5,3.9 L 13.3,3.3 L 15,6.3 L 13.7,7.5 V 8.5 L 15,9.7 L 13.3,12.7 L 11.5,12.1 " +
+                 "L 10.2,12.9 L 9.8,14.7 H 6.2 L 5.8,12.9 L 4.5,12.1 L 2.7,12.7 L 1,9.7 L 2.3,8.5 V 7.5 L 1,6.3 L 2.7,3.3 L 4.5,3.9 L 5.8,3.1 Z " +
+                 "M 10,8 A 2,2 0 1 1 6,8 A 2,2 0 1 1 10,8",
+            4 => "M 1,2 H 15 V 11 H 1 Z M 8,11 V 14 M 5,14 H 11",
+            _ => "M 1,6 H 4 L 8,3 V 13 L 4,10 H 1 Z M 10.5,5.5 Q 13,8 10.5,10.5 M 12.5,3 Q 17,8 12.5,13"
         };
         var icon = WorkspaceIcon(geometry, Brush("MutedBrush"));
         icon.SetBinding(System.Windows.Shapes.Path.StrokeProperty, new Binding(nameof(Foreground)) { Source = item });

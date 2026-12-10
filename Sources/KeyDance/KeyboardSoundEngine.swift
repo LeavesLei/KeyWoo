@@ -27,6 +27,7 @@ enum KeyboardSoundStyle: String, CaseIterable, Identifiable, Sendable {
     case rainy75, whiteFox, unicomp, technicsYellow, laneAlps
     case gateronRed, cherryClear, kailhBlue, kailhWhite, modelF
     case uhkSilentPink, nuphyRaspberry, hi75Reaper
+    case keychronK10, hhkbHybrid, leopoldFC980M, appleAlpsOrange
     var id: String { rawValue }
     var category: KeyboardSoundCategory {
         switch self {
@@ -75,6 +76,10 @@ enum KeyboardSoundStyle: String, CaseIterable, Identifiable, Sendable {
         case .uhkSilentPink: return L("UHK60 V2 · Silent Pink 静音轴")
         case .nuphyRaspberry: return L("NuPhy Halo75 V2 · Raspberry 轴")
         case .hi75Reaper: return L("LEOBOG Hi75 · Reaper 轴")
+        case .keychronK10: return L("Keychron K10 · 线性轴")
+        case .hhkbHybrid: return "HHKB Professional Hybrid · Topre 45g"
+        case .leopoldFC980M: return L("Leopold FC980M PD · Cherry 黑轴")
+        case .appleAlpsOrange: return L("Apple M0118 · Alps 橙轴")
         }
     }
     var subtitle: String {
@@ -117,16 +122,21 @@ enum KeyboardSoundStyle: String, CaseIterable, Identifiable, Sendable {
         case .uhkSilentPink: return L("轻柔静音，独立空格与回弹实录")
         case .nuphyRaspberry: return L("圆润线性，46gf 轴体与独立大键实录")
         case .hi75Reaper: return L("柔厚触底，保留铝壳键盘的饱满回响")
+        case .keychronK10: return L("清晰线性，空格与回车单独录制")
+        case .hhkbHybrid: return L("低沉圆润，轻柔的静电容触底")
+        case .leopoldFC980M: return L("重线性黑轴，扎实触底")
+        case .appleAlpsOrange: return L("复古橙轴，短促的段落敲击")
         }
     }
     var characterTags: [String] {
         switch self {
-        case .red, .black, .blackABS, .technicsYellow, .gateronRed, .nuphyRaspberry, .hi75Reaper: return [L("线性"), L("实录")]
+        case .red, .black, .blackABS, .technicsYellow, .gateronRed, .nuphyRaspberry, .hi75Reaper,
+             .keychronK10, .leopoldFC980M: return [L("线性"), L("实录")]
         case .blue, .bluePBT, .kailhBlue, .kailhWhite: return [L("点击"), L("实录")]
         case .brown, .brownABS, .oreo, .purple, .panda, .whiteFox, .cherryClear: return [L("段落"), L("实录")]
-        case .topre, .macbookPro, .woodDesk, .rainy75: return [L("柔和"), L("实录")]
+        case .topre, .macbookPro, .woodDesk, .rainy75, .hhkbHybrid: return [L("柔和"), L("实录")]
         case .uhkSilentPink: return [L("静音轴"), L("实录")]
-        case .hermes, .unicomp, .laneAlps, .modelF: return [L("复古"), L("实录")]
+        case .hermes, .unicomp, .laneAlps, .modelF, .appleAlpsOrange: return [L("复古"), L("实录")]
         case .mahjongTiles: return [L("硬质"), L("实录")]
         case .mahjong, .brick: return [L("硬质"), L("合成")]
         case .typewriter: return [L("复古"), L("合成")]
@@ -134,36 +144,6 @@ enum KeyboardSoundStyle: String, CaseIterable, Identifiable, Sendable {
         case .woodblock, .paper: return [L("自然拟音"), L("合成")]
         case .arcade, .laser: return [L("电子"), L("合成")]
         case .streetBeat: return [L("嘻哈"), L("合成")]
-        }
-    }
-    var symbol: String {
-        switch self {
-        case .red, .gateronRed, .nuphyRaspberry: return "circle.fill"
-        case .uhkSilentPink: return "speaker.wave.1"
-        case .hi75Reaper: return "square.stack"
-        case .blue, .bluePBT, .kailhBlue, .kailhWhite: return "sparkle"
-        case .brown, .brownABS, .cherryClear: return "circle.lefthalf.filled"
-        case .black, .blackABS: return "circle.inset.filled"
-        case .oreo: return "circle.dotted.circle.fill"
-        case .purple: return "diamond.fill"
-        case .topre: return "capsule.fill"
-        case .panda: return "circle.grid.2x2.fill"
-        case .mahjong, .mahjongTiles: return "rectangle.on.rectangle"
-        case .typewriter, .hermes: return "keyboard"
-        case .bubble: return "bubbles.and.sparkles"
-        case .woodblock, .woodDesk: return "tree.fill"
-        case .paper: return "doc.text"
-        case .raindrop: return "drop.fill"
-        case .brick: return "cube.fill"
-        case .arcade: return "gamecontroller.fill"
-        case .laser: return "bolt.fill"
-        case .streetBeat: return "music.note"
-        case .macbookPro: return "laptopcomputer"
-        case .rainy75: return "cloud.rain"
-        case .whiteFox: return "diamond.lefthalf.filled"
-        case .unicomp, .modelF: return "waveform"
-        case .technicsYellow: return "square.stack"
-        case .laneAlps: return "keyboard"
         }
     }
     var isRecorded: Bool {
@@ -189,6 +169,10 @@ enum KeyboardSoundStyle: String, CaseIterable, Identifiable, Sendable {
         case .kailhWhite: return "alextoes / Freesound"
         case .modelF: return "Fractal_ / Freesound"
         case .uhkSilentPink, .nuphyRaspberry, .hi75Reaper: return "Josh Comeau / Button Sounds"
+        case .keychronK10: return "Sadiquecat / Freesound"
+        case .hhkbHybrid: return "grcekh / Freesound"
+        case .leopoldFC980M: return "ujonathan / Freesound"
+        case .appleAlpsOrange: return "robni7 / Freesound"
         default: return isRecorded ? "Hải Nguyễn / Mechvibes" : L("键舞合成音效")
         }
     }
@@ -210,6 +194,10 @@ enum KeyboardSoundStyle: String, CaseIterable, Identifiable, Sendable {
         case .kailhWhite: return "https://freesound.org/people/alextoes/sounds/690394/"
         case .modelF: return "https://freesound.org/people/Fractal_/sounds/500430/"
         case .uhkSilentPink, .nuphyRaspberry, .hi75Reaper: return "https://github.com/joshwcomeau/button-sounds"
+        case .keychronK10: return "https://freesound.org/people/Sadiquecat/sounds/789628/"
+        case .hhkbHybrid: return "https://freesound.org/people/grcekh/sounds/546164/"
+        case .leopoldFC980M: return "https://freesound.org/people/ujonathan/sounds/628325/"
+        case .appleAlpsOrange: return "https://freesound.org/people/robni7/sounds/680714/"
         default: return isRecorded ? "https://github.com/hainguyents13/mechvibes" : nil
         }
     }
@@ -226,6 +214,10 @@ enum KeyboardSoundStyle: String, CaseIterable, Identifiable, Sendable {
             return L("保留原作者标注的按下与松开配对，空格使用独立实录。回车和退格使用另一组普通键实录。")
         case .nuphyRaspberry:
             return L("保留原作者标注的按下与松开配对，空格和 Shift 使用独立实录。回车和退格使用另一组普通键实录。")
+        case .keychronK10:
+            return L("普通键分离触底与回弹。空格和回车使用单独标注的录音，退格使用另一组普通键实录。")
+        case .hhkbHybrid, .leopoldFC980M, .appleAlpsOrange:
+            return L("从打字实录选取单次敲击，按音色给大键分组。原录音未标注单键位置。")
         case .hermes: return L("Hermes Precisa 305 实录。空格用原机空格声，回车用原机行尾铃，其余键轮换真实字锤声。")
         case .mahjongTiles, .woodDesk: return L("从实物录音选取独立短音。大键用另一组真实敲击，松开时静音。")
         case .mahjong: return L("程序合成的瓷牌拟音，不是实物录音。")

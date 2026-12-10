@@ -6,14 +6,16 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using KeyWoo.Core;
+using Forms = System.Windows.Forms;
 
 namespace KeyWoo.Windows;
 
 public sealed partial class MainWindow {
-    private enum CatalogCategory { Recorded, Fun }
+    private enum CatalogCategory { Recorded, Fun, Favorites }
     private sealed record CategoryOption(CatalogCategory Category, string Name);
     private sealed record SoundProfile(string Chinese, string English, string ChineseDetail, string EnglishDetail);
     private static readonly string[] SoundOrder = [
+        "hhkbHybrid", "keychronK10", "leopoldFC980M", "appleAlpsOrange",
         "uhkSilentPink", "nuphyRaspberry", "hi75Reaper", "gateronRed", "cherryClear", "kailhWhite", "kailhBlue", "modelF",
         "rainy75", "whiteFox", "unicomp", "technicsYellow", "laneAlps", "macbookPro", "topre",
         "oreo", "panda", "purple", "red", "blue", "brown", "black",
@@ -27,8 +29,9 @@ public sealed partial class MainWindow {
     private Border? currentSoundIcon;
     private TextBlock? recordingSource, recordingDetail, recordingCredit;
     private FrameworkElement? soundVersionControl;
-    private Button? locateCurrentSound;
+    private Button? locateCurrentSound, favoriteCurrentSound;
     private readonly Dictionary<string, TextBlock> soundIndicators = [];
+    private readonly Dictionary<string, (Button Button, string Title)> favoriteButtons = [];
     private bool CanPreviewSound => enabled && !sessionLocked && !powerSuspended && !closing && audio is not null && audioError is null;
 
     private UIElement Sounds() {
@@ -55,6 +58,17 @@ public sealed partial class MainWindow {
         soundPreviewButtons.Add(previewButton);
         DockPanel.SetDock(previewButton, Dock.Right);
         header.Children.Add(previewButton);
+
+        favoriteCurrentSound = MakeButton("", (_, _) => {
+            if (SelectedSound is { } selected) ToggleSoundFavorite(selected.Id);
+        });
+        favoriteCurrentSound.Margin = new Thickness(12, 0, 0, 0);
+        favoriteCurrentSound.MinHeight = 34;
+        favoriteCurrentSound.MinWidth = 93;
+        favoriteCurrentSound.VerticalAlignment = VerticalAlignment.Center;
+        AutomationProperties.SetAutomationId(favoriteCurrentSound, "sound-favorite-current");
+        DockPanel.SetDock(favoriteCurrentSound, Dock.Right);
+        header.Children.Add(favoriteCurrentSound);
 
         currentSoundIcon = new Border {
             Width = 50, Height = 50, CornerRadius = new CornerRadius(11),
@@ -305,7 +319,8 @@ public sealed partial class MainWindow {
         var category = new ComboBox {
             ItemsSource = new[] {
                 new CategoryOption(CatalogCategory.Recorded, T("键盘实录", "Recorded keyboards")),
-                new CategoryOption(CatalogCategory.Fun, T("趣味音效", "Fun sounds"))
+                new CategoryOption(CatalogCategory.Fun, T("趣味音效", "Fun sounds")),
+                new CategoryOption(CatalogCategory.Favorites, T("收藏", "Favorites"))
             },
             DisplayMemberPath = nameof(CategoryOption.Name), SelectedValuePath = nameof(CategoryOption.Category),
             Width = 180, Margin = new Thickness(0, 0, 10, 0)
@@ -336,8 +351,9 @@ public sealed partial class MainWindow {
         };
         var clearSearch = MakeButton(T("清除搜索", "Clear search"), (_, _) => { search.Clear(); search.Focus(); });
         AutomationProperties.SetAutomationId(clearSearch, "sound-catalog-empty-clear");
+        CatalogCategory? otherCategory = null;
         var searchOtherCategory = MakeButton("", (_, _) => {
-            category.SelectedValue = (CatalogCategory?)category.SelectedValue == CatalogCategory.Recorded ? CatalogCategory.Fun : CatalogCategory.Recorded;
+            if (otherCategory is { } target) category.SelectedValue = target;
         });
         AutomationProperties.SetAutomationId(searchOtherCategory, "sound-search-other-category");
         emptyActions.Children.Add(searchOtherCategory);
@@ -354,23 +370,29 @@ public sealed partial class MainWindow {
             grid.Children.Clear();
             presetButtons.Clear();
             soundIndicators.Clear();
-            var visible = soundBank?.Presets
-                .Where(preset => CategoryOf(preset) == (CatalogCategory?)category.SelectedValue && MatchesSearch(preset))
+            favoriteButtons.Clear();
+            var selectedCategory = (CatalogCategory?)category.SelectedValue ?? CatalogCategory.Recorded;
+            var terms = soundQuery.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            var matches = soundBank?.Presets.Where(preset => MatchesSearch(preset, terms)).ToArray() ?? [];
+            var visible = matches.Where(preset => IsInCategory(preset, selectedCategory))
                 .OrderBy(preset => Array.IndexOf(SoundOrder, preset.Id) is int index && index >= 0 ? index : SoundOrder.Length)
                 .ThenBy(PresetName, StringComparer.CurrentCultureIgnoreCase)
-                .ToArray() ?? [];
+                .ToArray();
             foreach (var preset in visible) grid.Children.Add(SoundPresetTile(preset));
             grid.Visibility = visible.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             empty.Visibility = visible.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-            emptyText.Text = soundBank is null ? T("正在加载音色…", "Loading sounds…") : T("没有匹配的音色", "No matching sounds");
-            emptyActions.Visibility = soundBank is not null && !string.IsNullOrWhiteSpace(soundQuery) ? Visibility.Visible : Visibility.Collapsed;
-            var otherCategory = (CatalogCategory?)category.SelectedValue == CatalogCategory.Recorded ? CatalogCategory.Fun : CatalogCategory.Recorded;
-            bool hasOtherMatches = visible.Length == 0 &&
-                soundBank?.Presets.Any(preset => CategoryOf(preset) == otherCategory && MatchesSearch(preset)) == true;
-            searchOtherCategory.Visibility = hasOtherMatches ? Visibility.Visible : Visibility.Collapsed;
-            searchOtherCategory.Content = otherCategory == CatalogCategory.Recorded
-                ? T("在“键盘实录”中搜索", "Search in recorded keyboards")
-                : T("在“趣味音效”中搜索", "Search in fun sounds");
+            emptyText.Text = soundBank is null ? T("正在加载音色…", "Loading sounds…")
+                : selectedCategory == CatalogCategory.Favorites && terms.Length == 0
+                    ? T("还没有收藏的音色。点击音色旁的星标即可收藏。", "No favorites yet. Select the star next to a sound to save it.")
+                    : T("没有匹配的音色", "No matching sounds");
+            bool isEmptySearch = soundBank is not null && terms.Length > 0 && visible.Length == 0;
+            emptyActions.Visibility = isEmptySearch ? Visibility.Visible : Visibility.Collapsed;
+            var alternative = isEmptySearch ? matches.FirstOrDefault(preset => CategoryOf(preset) != selectedCategory) : null;
+            otherCategory = alternative is null ? null : CategoryOf(alternative);
+            searchOtherCategory.Visibility = otherCategory is null ? Visibility.Collapsed : Visibility.Visible;
+            if (otherCategory is { } destination) searchOtherCategory.Content = destination == CatalogCategory.Recorded
+                ? T("在「键盘实录」中搜索", "Search in recorded keyboards")
+                : T("在「趣味音效」中搜索", "Search in fun sounds");
             UpdatePresets();
         }
 
@@ -387,8 +409,9 @@ public sealed partial class MainWindow {
         locate.Click += (_, _) => {
             if (SelectedSound is not { } selected) return;
             if (!presetButtons.ContainsKey(selected.Id)) {
-                category.SelectedValue = CategoryOf(selected);
-                search.Clear();
+                if (category.SelectedValue is not CatalogCategory selectedCategory || !IsInCategory(selected, selectedCategory))
+                    category.SelectedValue = CategoryOf(selected);
+                if (!presetButtons.ContainsKey(selected.Id)) search.Clear();
             }
             if (presetButtons.TryGetValue(selected.Id, out var button)) button.BringIntoView();
         };
@@ -400,20 +423,16 @@ public sealed partial class MainWindow {
         return Card(catalog);
     }
 
-    private Button SoundPresetTile(SoundPreset preset) {
+    private Grid SoundPresetTile(SoundPreset preset) {
         string id = preset.Id;
+        string name = PresetName(preset);
         var button = MakeButton("", async (_, _) => {
-            if (settings.Preset != id) {
-                settings.Preset = id;
-                if (audio is not null) audio.Mixer.Style = id;
-                UpdatePresets();
-                SaveSoon();
-            }
+            SelectKeyboardSound(id);
             await PreviewSequence();
         });
         button.MinHeight = 61;
-        button.Margin = new Thickness(3, 0, 3, 6);
-        button.Padding = new Thickness(10, 6, 9, 6);
+        button.Margin = new Thickness(0);
+        button.Padding = new Thickness(10, 6, 39, 6);
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
 
         var row = new DockPanel();
@@ -426,7 +445,7 @@ public sealed partial class MainWindow {
         row.Children.Add(indicator);
 
         var labels = Panel();
-        var title = Text(PresetName(preset), 13);
+        var title = Text(name, 13);
         title.FontWeight = FontWeights.SemiBold;
         labels.Children.Add(title);
         var tag = Text(T(profile.Chinese, profile.English), 11, muted: true);
@@ -436,17 +455,86 @@ public sealed partial class MainWindow {
         button.Content = row;
         button.ToolTip = T(profile.ChineseDetail, profile.EnglishDetail);
         AutomationProperties.SetAutomationId(button, "preset-" + id);
-        AutomationProperties.SetName(button, PresetName(preset));
+        AutomationProperties.SetName(button, name);
         presetButtons[id] = button;
         soundIndicators[id] = indicator;
-        return button;
+
+        var favorite = MakeButton("", (_, _) => ToggleSoundFavorite(id));
+        favorite.Width = 28;
+        favorite.Height = 28;
+        favorite.Padding = new Thickness(0);
+        favorite.Margin = new Thickness(0, 0, 6, 0);
+        favorite.FontSize = 16;
+        favorite.HorizontalAlignment = HorizontalAlignment.Right;
+        favorite.VerticalAlignment = VerticalAlignment.Center;
+        favorite.Background = Brushes.Transparent;
+        favorite.BorderBrush = Brushes.Transparent;
+        AutomationProperties.SetAutomationId(favorite, "sound-favorite-" + id);
+        favoriteButtons[id] = (favorite, name);
+
+        // Siblings keep starring independent from selecting or auditioning a sound.
+        var tile = new Grid { Margin = new Thickness(3, 0, 3, 6) };
+        tile.Children.Add(button);
+        tile.Children.Add(favorite);
+        return tile;
     }
 
     private SoundPreset? SelectedSound => soundBank?.Presets.FirstOrDefault(preset => preset.Id == settings.Preset);
     private static CatalogCategory CategoryOf(SoundPreset preset) => preset.Category == SoundCategory.RecordedKeyboard ? CatalogCategory.Recorded : CatalogCategory.Fun;
 
-    private bool MatchesSearch(SoundPreset preset) {
-        var words = soundQuery.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+    private bool IsSoundFavorite(string id) => settings.FavoriteSoundIds.Contains(id, StringComparer.Ordinal);
+
+    private bool IsInCategory(SoundPreset preset, CatalogCategory category) =>
+        category == CatalogCategory.Favorites ? IsSoundFavorite(preset.Id) : CategoryOf(preset) == category;
+
+    private void ToggleSoundFavorite(string id) {
+        settings.FavoriteSoundIds = IsSoundFavorite(id)
+            ? settings.FavoriteSoundIds.Where(favorite => favorite != id).ToArray()
+            : [..settings.FavoriteSoundIds, id];
+        if (browsedSoundCategory == CatalogCategory.Favorites) refreshSoundCatalog?.Invoke();
+        else UpdateSoundSummary();
+        SaveSoon();
+    }
+
+    private void UpdateFavoriteButton(Button button, string id, string title, bool showsText) {
+        bool favorited = IsSoundFavorite(id);
+        string action = favorited ? T("取消收藏", "Remove from favorites") : T("收藏音色", "Add to favorites");
+        string label = favorited ? T("已收藏", "Favorited") : T("收藏", "Favorite");
+        string star = favorited ? "★" : "☆";
+        button.Content = showsText ? $"{star} {label}" : star;
+        button.Foreground = Brush(favorited ? "AccentBrush" : showsText ? "TextBrush" : "MutedBrush");
+        button.ToolTip = $"{action} · {title}";
+        AutomationProperties.SetName(button, $"{action} · {title}");
+        AutomationProperties.SetItemStatus(button, favorited ? T("已收藏", "Favorited") : T("未收藏", "Not favorited"));
+    }
+
+    private void SelectKeyboardSound(string id) {
+        if (id == settings.Preset) return;
+        preview?.Cancel();
+        settings.Preset = id;
+        if (audio is not null) audio.Mixer.Style = id;
+        UpdatePresets();
+        SaveSoon();
+    }
+
+    private void AddFavoriteSoundsTrayMenu(Forms.ContextMenuStrip menu) {
+        var favorites = new Forms.ToolStripMenuItem(T("收藏音色", "Favorite sounds"));
+        menu.Items.Add(favorites);
+        menu.Opening += (_, _) => {
+            var previous = favorites.DropDownItems.Cast<Forms.ToolStripItem>().ToArray();
+            favorites.DropDownItems.Clear();
+            foreach (var item in previous) item.Dispose();
+            var entries = soundBank?.Presets.Where(preset => IsSoundFavorite(preset.Id)).OrderBy(PresetName, StringComparer.CurrentCultureIgnoreCase);
+            foreach (var preset in entries ?? Enumerable.Empty<SoundPreset>()) {
+                var item = new Forms.ToolStripMenuItem(PresetName(preset)) { Checked = preset.Id == settings.Preset };
+                item.Click += (_, _) => Dispatcher.InvokeAsync(() => SelectKeyboardSound(preset.Id));
+                favorites.DropDownItems.Add(item);
+            }
+            favorites.Available = favorites.DropDownItems.Count > 0;
+        };
+    }
+
+    private bool MatchesSearch(SoundPreset preset, string[] words) {
         if (words.Length == 0) return true;
         var profile = ProfileOf(preset);
         var fields = string.Join(" ", PresetName(preset), preset.Id, preset.Title, preset.TitleZh,
@@ -473,6 +561,10 @@ public sealed partial class MainWindow {
             soundBank?.HiFiPacks.ContainsKey(settings.Preset) == true ? Visibility.Visible : Visibility.Collapsed;
         if (locateCurrentSound is not null) locateCurrentSound.Visibility = selected is null
             ? Visibility.Collapsed : Visibility.Visible;
+        if (favoriteCurrentSound is not null) {
+            favoriteCurrentSound.Visibility = selected is null ? Visibility.Collapsed : Visibility.Visible;
+            if (selected is not null) UpdateFavoriteButton(favoriteCurrentSound, selected.Id, PresetName(selected), showsText: true);
+        }
 
         string? unavailable = sessionLocked || powerSuspended ? T("系统休眠期间暂停试听。", "Preview is paused while the system is locked or asleep.")
             : !enabled ? T("继续运行后即可试听。", "Resume KeyWoo to preview sounds.")
@@ -493,8 +585,10 @@ public sealed partial class MainWindow {
             button.Background = Brush(active ? "SelectedBrush" : "CardBrush");
             AutomationProperties.SetItemStatus(button, active ? T("已选择", "Selected") : T("未选择", "Not selected"));
             var marker = soundIndicators[id];
-            marker.Text = active ? "✓" : CanPreviewSound ? "▸" : "";
-            marker.Foreground = Brush(active ? "AccentBrush" : "MutedBrush");
+            marker.Text = active ? "✓" : "";
+            marker.Foreground = Brush("AccentBrush");
+            var (favorite, title) = favoriteButtons[id];
+            UpdateFavoriteButton(favorite, id, title, showsText: false);
         }
     }
 
@@ -523,6 +617,10 @@ public sealed partial class MainWindow {
     };
 
     private static SoundProfile ProfileOf(SoundPreset preset) => preset.Id switch {
+        "keychronK10" => new("线性 · 实录", "Linear · Recorded", "清晰线性，空格与回车单独录制", "Clean linears with separately recorded Space and Enter"),
+        "hhkbHybrid" => new("柔和 · 实录", "Soft · Recorded", "低沉圆润，轻柔的静电容触底", "Soft, rounded bottom-outs from 45g Topre switches"),
+        "leopoldFC980M" => new("线性 · 实录", "Linear · Recorded", "重线性黑轴，扎实触底", "Heavy linear MX Blacks with a solid bottom-out"),
+        "appleAlpsOrange" => new("复古 · 实录", "Vintage · Recorded", "复古橙轴，短促的段落敲击", "Short, tactile strikes from vintage Orange Alps"),
         "uhkSilentPink" => new("静音轴 · 实录", "Silent switch · Recorded", "轻柔静音，独立空格与回弹实录", "Soft, quiet taps with dedicated spacebar and release recordings"),
         "nuphyRaspberry" => new("线性 · 实录", "Linear · Recorded", "圆润线性，46gf 轴体与独立大键实录", "Rounded 46gf linears with dedicated large-key recordings"),
         "hi75Reaper" => new("线性 · 实录", "Linear · Recorded", "柔厚触底，保留铝壳键盘的饱满回响", "Deep bottom-outs with an aluminum board's full resonance"),
@@ -559,6 +657,12 @@ public sealed partial class MainWindow {
     };
 
     private string RecordingDescription(SoundPreset preset) => preset.Id switch {
+        "keychronK10" =>
+            T("普通键分离触底与回弹。空格和回车使用单独标注的录音，退格使用另一组普通键实录。",
+                "Ordinary keys have separate press and release samples. Space and Enter use labeled recordings, and Backspace uses alternative ordinary-key samples."),
+        "hhkbHybrid" or "leopoldFC980M" or "appleAlpsOrange" =>
+            T("从打字实录选取单次敲击，按音色给大键分组。原录音未标注单键位置。",
+                "Single strokes come from real typing. Larger keys use different groups of takes based on tone. The source does not identify individual keys."),
         "rainy75" or "unicomp" or "technicsYellow" or "laneAlps" or
         "gateronRed" or "cherryClear" or "kailhBlue" or "kailhWhite" or "modelF" =>
             T("从真实打字录音选出多组敲击，并按音色分组。每段敲击在按下时完整播放。",
@@ -587,6 +691,10 @@ public sealed partial class MainWindow {
     };
 
     private string RecordingCredit(SoundPreset preset) => preset.Id switch {
+        "keychronK10" => "Sadiquecat / Freesound",
+        "hhkbHybrid" => "grcekh / Freesound",
+        "leopoldFC980M" => "ujonathan / Freesound",
+        "appleAlpsOrange" => "robni7 / Freesound",
         "panda" => "Thomas Lai / kbsim",
         "macbookPro" or "hermes" or "woodDesk" => "Joseph Sardin / BigSoundBank",
         "mahjongTiles" => "Detective_Lemons / Freesound",
@@ -607,7 +715,8 @@ public sealed partial class MainWindow {
     private UIElement SoundIcon(CatalogCategory category) {
         var icon = WorkspaceIcon(category == CatalogCategory.Recorded
             ? "M 1,4 H 15 V 12 H 1 Z M 4,7 H 5 M 7.5,7 H 8.5 M 11,7 H 12 M 5,9.5 H 11"
-            : "M 1,8 H 3 L 5,4 L 7,12 L 10,2 L 12,10 L 14,8 H 16", Brush("AccentBrush"));
+            : "M 1,6 H 4 L 8,3 V 13 L 4,10 H 1 Z M 10.5,5 C 13,6.5 13,9.5 10.5,11 M 13,3 C 16.5,5.5 16.5,10.5 13,13",
+            Brush("AccentBrush"));
         icon.Width = 23;
         icon.Height = 23;
         return icon;

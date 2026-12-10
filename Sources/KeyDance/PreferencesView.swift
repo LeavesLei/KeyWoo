@@ -43,53 +43,29 @@ struct PreferencesView: View {
     }
 
     private var appearanceOptions: some View {
-        HStack(spacing: 3) {
-            ForEach(AppAppearance.allCases, id: \.self) { option in
-                let selected = model.appearance == option
-                Button { model.appearance = option } label: {
-                    Text(option.title)
-                        .font(.system(size: 12, weight: selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? Palette.accent : Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                        .background(selected ? Palette.surface : .clear, in: RoundedRectangle(cornerRadius: 5))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-                .accessibilityValue(L(selected ? "已选择" : "未选择"))
-                .accessibilityIdentifier("appearance-\(option.rawValue)")
+        Picker(L("外观"), selection: $model.appearance) {
+            ForEach(AppAppearance.allCases) { option in
+                Text(option.title).tag(option)
+                    .accessibilityIdentifier("appearance-\(option.rawValue)")
             }
         }
-        .padding(3)
+        .pickerStyle(.segmented)
+        .labelsHidden()
         .frame(width: 248)
-        .background(Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 8))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(L("外观"))
+        .accessibilityIdentifier("app-appearance")
     }
 
     private var languageOptions: some View {
-        HStack(spacing: 3) {
-            ForEach(AppLanguage.allCases, id: \.self) { option in
-                let selected = model.language == option
-                Button { model.language = option } label: {
-                    Text(option.title)
-                        .font(.system(size: 12, weight: selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? Palette.accent : Palette.ink)
-                        .frame(maxWidth: .infinity, minHeight: 34)
-                        .background(selected ? Palette.surface : .clear, in: RoundedRectangle(cornerRadius: 5))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-                .accessibilityValue(L(selected ? "已选择" : "未选择"))
-                .accessibilityIdentifier("language-\(option.rawValue)")
+        Picker(L("语言"), selection: $model.language) {
+            ForEach(AppLanguage.allCases) { option in
+                Text(option.title).tag(option)
+                    .accessibilityIdentifier("language-\(option.rawValue)")
             }
         }
-        .padding(3)
+        .pickerStyle(.segmented)
+        .labelsHidden()
         .frame(width: 248)
-        .background(Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 8))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(L("语言"))
+        .accessibilityIdentifier("app-language")
     }
 
     private var inputSettings: some View {
@@ -104,7 +80,7 @@ struct PreferencesView: View {
                     else { model.monitor.requestPermission() }
                 } label: {
                     HStack(spacing: 12) {
-                        rowLabel("全局输入", symbol: "keyboard", detail: monitoringStatus)
+                        rowLabel("跨应用使用", symbol: "keyboard", detail: monitoringStatus)
                         Spacer(minLength: 12)
                         Text(L(model.monitor.hasGlobalAccess ? "系统设置" : "去开启"))
                             .font(.system(size: 12))
@@ -120,8 +96,8 @@ struct PreferencesView: View {
                 }
                 .buttonStyle(SettingsActionRowStyle())
                 .accessibilityIdentifier("input-monitoring-settings")
-                Divider().padding(.leading, 42)
-                InfoHelpButton(title: "隐私", message: "统计只保存在这台电脑，按分钟保存每个物理键的累计次数。不保存输入文字、按键顺序、剪贴板或其他应用的内容。改键配置也只保存在本机。", identifier: "preferences-privacy-help", rowSymbol: "hand.raised", rowDetail: "只记次数，不记文字")
+                Divider().padding(.leading, 48)
+                InfoHelpButton(title: "隐私", message: "统计只保存在这台电脑，按分钟保存每个物理键的累计次数。不保存输入文字、按键顺序、剪贴板或其他应用的内容。改键配置也只保存在本机。", identifier: "preferences-privacy-help", rowSymbol: "lock", rowDetail: "只记次数，不记文字")
                 Divider().padding(.leading, 48)
                 InfoHelpButton(title: "后台运行", message: "关闭窗口后，音效、动画与统计会继续工作。点菜单栏中的键舞图标可重新打开。右上角“暂停”可暂停这些功能；按 ⌘ Q 才会完全退出。改键有独立开关。", identifier: "preferences-background-help", rowSymbol: "menubar.rectangle", rowDetail: "关闭窗口后继续工作")
             }
@@ -156,7 +132,5 @@ struct PreferencesView: View {
             }
         }
     }
-
-
 }
 
