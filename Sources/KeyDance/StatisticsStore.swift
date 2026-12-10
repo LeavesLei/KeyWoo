@@ -89,6 +89,15 @@ final class StatisticsStore: ObservableObject {
         return indexedMinutes(in: range).count
     }
 
+    func activitySummary(from: Date, to: Date) -> (presses: Int, activeMinutes: Int) {
+        guard let range = Self.minuteRange(from: from, to: to) else { return (0, 0) }
+        let active = indexedMinutes(in: range)
+        let presses = active.reduce(0) { total, minute in
+            total + (minutes[minute]?.values.reduce(0, +) ?? 0)
+        }
+        return (presses, active.count)
+    }
+
     func comparison(from: Date, to: Date, lookback: StatisticsLookback,
                     calendar: Calendar = .current) -> StatisticsComparison? {
         guard let current = Self.minuteRange(from: from, to: to) else { return nil }

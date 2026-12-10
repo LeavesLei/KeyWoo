@@ -76,14 +76,23 @@ final class AppModel: ObservableObject {
         didSet { defaults.set(favoriteKeyboardSounds.map(\.rawValue).sorted(), forKey: "favoriteKeyboardSounds") }
     }
     var canChooseKeyboardSoundQuality: Bool { keyboardAudio.supportsHiFi(for: keyboardSoundStyle) }
+    @Published var keyboardMuted: Bool {
+        didSet {
+            guard keyboardMuted != oldValue else { return }
+            keyboardAudio.volume = effectiveKeyboardVolume
+            if keyboardMuted { keyboardAudio.releaseAll() }
+            defaults.set(keyboardMuted, forKey: "keyboardMuted")
+        }
+    }
     @Published var keyboardVolume: Double {
         didSet {
             let value = Self.validVolume(keyboardVolume, fallback: 0.5, maximum: KeyboardSoundEngine.maximumVolume)
             if keyboardVolume != value { keyboardVolume = value }
-            keyboardAudio.volume = value
+            keyboardAudio.volume = effectiveKeyboardVolume
             defaults.set(value, forKey: "keyboardVolume")
         }
     }
+    private var effectiveKeyboardVolume: Double { keyboardMuted ? 0 : keyboardVolume }
     @Published var page: AppPage = .studio
     @Published var rhythmEnabled: Bool {
         didSet {
@@ -223,6 +232,7 @@ final class AppModel: ObservableObject {
         keyboardSoundQuality = KeyboardSoundQuality(rawValue: defaults.string(forKey: "keyboardSoundQuality") ?? "") ?? .original
         favoriteKeyboardSounds = Set((defaults.stringArray(forKey: "favoriteKeyboardSounds") ?? [])
             .compactMap(KeyboardSoundStyle.init(rawValue:)))
+        keyboardMuted = defaults.bool(forKey: "keyboardMuted")
         keyboardVolume = Self.validVolume(defaults.object(forKey: "keyboardVolume") == nil ? 0.5 : defaults.double(forKey: "keyboardVolume"), fallback: 0.5, maximum: KeyboardSoundEngine.maximumVolume)
         let arguments = ProcessInfo.processInfo.arguments
         if let statistics {
@@ -258,7 +268,7 @@ final class AppModel: ObservableObject {
         defaults.set(language == .system ? nil : [language.rawValue], forKey: "AppleLanguages")
         self.keyboardAudio.style = keyboardSoundStyle
         self.keyboardAudio.quality = keyboardSoundQuality
-        self.keyboardAudio.volume = keyboardVolume
+        self.keyboardAudio.volume = effectiveKeyboardVolume
         rhythmFeedback.intensity = rhythmIntensity
         rhythmFeedback.opacity = rhythmOpacity
         rhythmFeedback.visualStyle = rhythmStyle
@@ -310,7 +320,9 @@ final class AppModel: ObservableObject {
     }
     var isKeyboardSoundMode: Bool { experienceMode == .keyboardSounds }
     var studioTitle: String { L(isKeyboardSoundMode ? "键盘音效" : "音乐空间") }
-    var todayTotal: Int { statistics.total(from: Calendar.current.startOfDay(for: now), to: now) }
+    var todayQuickStatistics: (presses: Int, activeMinutes: Int) {
+        statistics.activitySummary(from: Calendar.current.startOfDay(for: now), to: now)
+    }
     var soundingHeldKeys: Set<UInt16> {
         if isKeyboardSoundMode { return heldKeys }
         guard audio.heldKeyCount > 0 else { return [] }
@@ -351,7 +363,7 @@ final class AppModel: ObservableObject {
         guard isEnabled, !monitor.secureInputActive, !heldKeys.contains(code) else { return }
         let response: String
         if isKeyboardSoundMode {
-            keyboardAudio.noteOn(keyCode: code)
+            if !keyboardMuted { keyboardAudio.noteOn(keyCode: code) }
             response = keyboardSoundStyle.title
         } else {
             response = audio.noteOn(keyCode: code)
@@ -388,7 +400,7 @@ final class AppModel: ObservableObject {
         guard isEnabled, !monitor.secureInputActive else { return }
         if rhythmEnabled { rhythmFeedback.receiveKey(code) }
         if isKeyboardSoundMode {
-            keyboardAudio.preview(keyCode: code)
+            if !keyboardMuted { keyboardAudio.preview(keyCode: code) }
             lastNote = keyboardSoundStyle.title
         } else {
             guard KeyGestureRole.isPerformanceKey(code) else { return }
@@ -412,8 +424,12 @@ final class AppModel: ObservableObject {
     }
     func previewSound() {
         guard isEnabled, !monitor.secureInputActive else { return }
-        if isKeyboardSoundMode { keyboardAudio.previewSequence() }
-        else { audio.preview() }
+        if isKeyboardSoundMode {
+            guard !keyboardMuted else { return }
+            keyboardAudio.previewSequence()
+        } else {
+            audio.preview()
+        }
     }
 
     func toggleFavoriteKeyboardSound(_ style: KeyboardSoundStyle) {

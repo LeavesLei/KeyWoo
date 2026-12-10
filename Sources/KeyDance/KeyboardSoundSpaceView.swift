@@ -64,10 +64,11 @@ struct KeyboardSoundSpaceView: View {
         self.scroll = scroll
     }
 
-    private var canPreview: Bool { model.isEnabled && !model.monitor.secureInputActive }
+    private var canPreview: Bool { model.isEnabled && !model.monitor.secureInputActive && !model.keyboardMuted }
     private var previewUnavailableReason: String? {
         if !model.isEnabled { return L("已暂停 · 点击右上角继续") }
         if model.monitor.secureInputActive { return L("键盘反馈已暂停 · 安全输入") }
+        if model.keyboardMuted { return L("静音 · 仍会统计") }
         return nil
     }
 
@@ -136,10 +137,18 @@ struct KeyboardSoundSpaceView: View {
                 }
             }
             if let reason = previewUnavailableReason {
-                Label(reason, systemImage: "pause.circle")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Palette.muted)
-                    .accessibilityIdentifier("keyboard-sound-preview-status")
+                HStack(spacing: 10) {
+                    Label(reason, systemImage: model.keyboardMuted ? "speaker.slash" : "pause.circle")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Palette.muted)
+                        .accessibilityIdentifier("keyboard-sound-preview-status")
+                    if model.keyboardMuted {
+                        Button(L("取消静音")) { model.keyboardMuted = false }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .accessibilityIdentifier("keyboard-sound-unmute")
+                    }
+                }
             }
             Divider().overlay(Palette.line.opacity(0.60)).accessibilityHidden(true)
             ViewThatFits(in: .horizontal) {
@@ -370,7 +379,7 @@ struct KeyboardSoundSpaceView: View {
             .formatted(.percent.precision(.fractionLength(0...2)).locale(AppLocalization.locale))
         return HStack(spacing: 12) {
             HStack(spacing: 2) {
-                Label(L("音量"), systemImage: model.keyboardVolume > 0 ? "speaker.wave.2" : "speaker.slash")
+                Label(L("音量"), systemImage: !model.keyboardMuted && model.keyboardVolume > 0 ? "speaker.wave.2" : "speaker.slash")
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
                 InfoHelpButton(title: "音量", message: "音量从 0% 到 100% 均匀调节，不同音色已做音量平衡。右侧按钮恢复推荐音量（6.25%）。调到 0% 只会静音，按键仍会统计。", identifier: "sound-volume-help")

@@ -194,6 +194,60 @@ struct AppExperienceTests {
         #expect(model.keyboardAudio.heldKeyCount == 0)
     }
 
+    @Test @MainActor func keyboardMutePreservesInputAndConfiguredVolume() throws {
+        let defaults = ExperienceDefaults(["keyboardVolume": 1.6])
+        let (model, _, root) = try fixture(defaults, musicModeAvailable: false)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        model.start()
+        model.receiveKey(0)
+        #expect(model.keyboardAudio.renderForVerification(frames: 48_000).contains { $0 != 0 })
+        model.receiveKey(1)
+
+        model.keyboardMuted = true
+        model.keyboardVolume = 2.5
+        #expect(model.keyboardVolume == 2.5 && model.keyboardAudio.volume == 0)
+        #expect(model.isEnabled && model.keyboardAudio.isRunning)
+        model.receiveKey(2)
+        model.receiveKey(2)
+        model.previewKey(49)
+        model.previewSound()
+        #expect(model.keyboardAudio.renderForVerification(frames: 12_000).allSatisfy { $0 == 0 })
+        #expect(model.sessionTotal == 3 && model.heldKeys == [0, 1, 2])
+        #expect(model.keyboardAudio.heldKeyCount == 0)
+
+        let (restored, _, restoredRoot) = try fixture(defaults, musicModeAvailable: false)
+        defer { restored.shutdown(); try? FileManager.default.removeItem(at: restoredRoot) }
+        #expect(restored.keyboardMuted && restored.keyboardVolume == 2.5 && restored.keyboardAudio.volume == 0)
+
+        model.keyboardMuted = false
+        #expect(model.keyboardAudio.volume == 2.5 && !defaults.bool(forKey: "keyboardMuted"))
+        for code in UInt16(0)...2 { model.releaseKey(code) }
+        #expect(model.keyboardAudio.renderForVerification(frames: 12_000).allSatisfy { $0 == 0 })
+        model.receiveKey(3)
+        #expect(model.keyboardAudio.renderForVerification(frames: 12_000).contains { $0 != 0 })
+        #expect(model.sessionTotal == 4)
+    }
+
+    @Test @MainActor func quickStatisticsFollowTheLocalDay() throws {
+        let (model, _, root) = try fixture()
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: Date())
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: start))
+        model.statistics.record(keyCode: 0, at: start.addingTimeInterval(-1))
+        model.statistics.record(keyCode: 0, at: start.addingTimeInterval(1))
+        model.statistics.record(keyCode: 1, at: start.addingTimeInterval(2))
+        model.statistics.record(keyCode: 1, at: start.addingTimeInterval(61))
+        model.statistics.record(keyCode: 1, at: start.addingTimeInterval(181))
+        model.now = start.addingTimeInterval(125)
+        let summary = model.todayQuickStatistics
+        #expect(summary.presses == 3 && summary.activeMinutes == 2)
+
+        model.now = tomorrow.addingTimeInterval(10)
+        let nextDay = model.todayQuickStatistics
+        #expect(nextDay.presses == 0 && nextDay.activeMinutes == 0)
+    }
+
     @Test @MainActor func choosingAHealthyPresetRestartsAnInactiveKeyboardEngineWithoutOverridingMasterPause() throws {
         let (model, _, root) = try fixture(ExperienceDefaults(["experienceMode": "keyboardSounds"]))
         defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }

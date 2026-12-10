@@ -1,0 +1,285 @@
+import Combine
+import SwiftUI
+
+@MainActor
+struct QuickPanelView: View {
+    static let width: CGFloat = 282
+
+    @StateObject private var controls: QuickPanelControls
+    let isPinned: Bool
+    let onPinToggle: () -> Void
+    let onOpenStudio: () -> Void
+    let onOpenStatistics: () -> Void
+    let onClose: () -> Void
+
+    @State private var today = (presses: 0, activeMinutes: 0)
+
+    init(model: AppModel, isPinned: Bool, onPinToggle: @escaping () -> Void,
+         onOpenStudio: @escaping () -> Void, onOpenStatistics: @escaping () -> Void,
+         onClose: @escaping () -> Void) {
+        _controls = StateObject(wrappedValue: QuickPanelControls(model: model))
+        self.isPinned = isPinned
+        self.onPinToggle = onPinToggle
+        self.onOpenStudio = onOpenStudio
+        self.onOpenStatistics = onOpenStatistics
+        self.onClose = onClose
+    }
+
+    private var model: AppModel { controls.model }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            header
+            HStack(spacing: 8) {
+                soundSelector
+                muteButton
+            }
+            statisticsButton
+        }
+        .padding(14)
+        .frame(width: Self.width)
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(Palette.ink)
+        .tint(Palette.accent)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: isPinned ? 14 : 0))
+        .overlay {
+            if isPinned {
+                RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(Palette.line, lineWidth: 1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .environment(\.locale, AppLocalization.locale)
+        .preferredColorScheme(model.appearance.preferredColorScheme)
+        .onReceive(model.$now.receive(on: RunLoop.main)) { _ in
+            let snapshot = model.todayQuickStatistics
+            if snapshot != today { today = snapshot }
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            BrandMark().frame(width: 23, height: 23)
+            Text(AppLocalization.appName)
+                .font(.system(size: 14, weight: .semibold))
+                .accessibilityAddTraits(.isHeader)
+            if !model.isEnabled {
+                Text(L("已暂停"))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+            }
+            Spacer(minLength: 4)
+            headerButton(isPinned ? "取消固定" : "固定到桌面",
+                         symbol: isPinned ? "pin.fill" : "pin",
+                         identifier: "quick-panel-pin", emphasized: isPinned, action: onPinToggle)
+            if isPinned {
+                headerButton("关闭小面板", symbol: "xmark", identifier: "quick-panel-close", action: onClose)
+            }
+        }
+    }
+
+    private func headerButton(_ title: String, symbol: String, identifier: String,
+                              emphasized: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(emphasized ? Palette.accent : Palette.muted)
+                .frame(width: 26, height: 25)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(QuickPanelButtonStyle(fill: emphasized ? Palette.accent.opacity(0.1) : .clear))
+        .accessibilityLabel(L(title))
+        .accessibilityIdentifier(identifier)
+        .help(L(title))
+    }
+
+    @ViewBuilder private var soundSelector: some View {
+        let favorites = KeyboardSoundStyle.allCases.filter { model.favoriteKeyboardSounds.contains($0) }
+        if favorites.isEmpty {
+            Button(action: onOpenStudio) {
+                soundSelectorLabel(symbol: "chevron.right")
+            }
+            .buttonStyle(QuickPanelButtonStyle(fill: Palette.raisedSurface))
+            .accessibilityLabel(L("浏览音色"))
+            .accessibilityValue(model.keyboardSoundStyle.title)
+            .accessibilityIdentifier("quick-panel-sound-library")
+            .help(L("先到音色库收藏喜欢的音色"))
+        } else {
+            Menu {
+                ForEach(favorites) { style in
+                    Button {
+                        if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
+                    } label: {
+                        if style == model.keyboardSoundStyle {
+                            Label(style.title, systemImage: "checkmark")
+                        } else {
+                            Text(style.title)
+                        }
+                    }
+                    .accessibilityIdentifier("quick-panel-sound-\(style.rawValue)")
+                }
+                Divider()
+                Button(L("浏览音色"), action: onOpenStudio)
+            } label: {
+                soundSelectorLabel(symbol: "chevron.up.chevron.down")
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .background(Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 9))
+            .accessibilityLabel(L("收藏音色"))
+            .accessibilityValue(model.keyboardSoundStyle.title)
+            .accessibilityIdentifier("quick-panel-favorites")
+            .help(L("切换收藏音色"))
+        }
+    }
+
+    private func soundSelectorLabel(symbol: String) -> some View {
+        HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L("当前音色"))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                Text(model.keyboardSoundStyle.title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(Palette.muted)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, minHeight: 47, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private var muteButton: some View {
+        let muted = model.keyboardMuted
+        return Button {
+            model.keyboardMuted.toggle()
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: muted ? "speaker.slash" : "speaker.wave.2")
+                    .font(.system(size: 14, weight: .medium))
+                    .accessibilityHidden(true)
+                Text(L(muted ? "取消静音" : "静音"))
+                    .font(.system(size: 10, weight: .medium))
+            }
+            .foregroundStyle(muted ? Palette.accent : Palette.ink)
+            .frame(width: 68, height: 47)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(QuickPanelButtonStyle(fill: muted ? Palette.accent.opacity(0.12) : Palette.raisedSurface))
+        .accessibilityLabel(L(muted ? "取消静音" : "键盘音效静音"))
+        .accessibilityValue(L(muted ? "键盘音效已静音" : "键盘音效未静音"))
+        .accessibilityIdentifier("quick-panel-mute")
+        .help(L("只切换键盘音效，统计和改键照常运行。"))
+    }
+
+    private var statisticsButton: some View {
+        let presses = today.presses.formatted(.number.locale(AppLocalization.locale))
+        let minutes = today.activeMinutes.formatted(.number.locale(AppLocalization.locale))
+        return Button(action: onOpenStatistics) {
+            VStack(alignment: .leading, spacing: 7) {
+                HStack {
+                    Text(L("今日统计"))
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(Palette.muted)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(Palette.muted)
+                        .accessibilityHidden(true)
+                }
+                HStack(spacing: 12) {
+                    metric(presses, unit: "次")
+                    metric(minutes, unit: "活跃分钟")
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(QuickPanelButtonStyle(fill: Palette.raisedSurface))
+        .accessibilityLabel(L("打开今日统计"))
+        .accessibilityValue(Lf("今日敲击 %@ 次，活跃 %@ 分钟", presses, minutes))
+        .accessibilityIdentifier("quick-panel-statistics")
+        .help(L("打开今日统计"))
+    }
+
+    private func metric(_ value: String, unit: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(value)
+                .font(.system(size: 18, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(L(unit))
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(Palette.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Only refresh the panel for settings it displays. Keyboard input can publish
+/// many other AppModel changes per press, especially while a panel is pinned.
+@MainActor
+private final class QuickPanelControls: ObservableObject {
+    let model: AppModel
+    private var updates: AnyCancellable?
+
+    init(model: AppModel) {
+        self.model = model
+        updates = Publishers.MergeMany([
+            Self.changes(model.$keyboardMuted),
+            Self.changes(model.$keyboardSoundStyle),
+            Self.changes(model.$favoriteKeyboardSounds),
+            Self.changes(model.$appearance),
+            Self.changes(model.$language),
+            Self.changes(model.$isEnabled)
+        ])
+        // @Published emits in willSet. Refresh after the model commits the
+        // value so the body can read a coherent set of controls.
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in self?.objectWillChange.send() }
+    }
+
+    private static func changes<Value: Equatable>(_ value: Published<Value>.Publisher) -> AnyPublisher<Void, Never> {
+        value.removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher()
+    }
+}
+
+private struct QuickPanelButtonStyle: ButtonStyle {
+    let fill: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.background(
+            configuration.isPressed ? Palette.line : fill,
+            in: RoundedRectangle(cornerRadius: 9)
+        )
+    }
+}
+
+enum QuickPanelTranslations {
+    static let english: [String: String] = [
+        "快捷面板": "Quick panel",
+        "打开小面板": "Open quick panel",
+        "关闭小面板": "Close quick panel",
+        "固定到桌面": "Pin to desktop",
+        "切换收藏音色": "Switch favorite sounds",
+        "先到音色库收藏喜欢的音色": "Save sounds in the library to switch between them here",
+        "键盘音效静音": "Mute keyboard sounds",
+        "键盘音效已静音": "Keyboard sounds muted",
+        "键盘音效未静音": "Keyboard sounds unmuted",
+        "取消静音": "Unmute",
+        "只切换键盘音效，统计和改键照常运行。": "Mute keyboard sounds while continuing to count presses and remap keys.",
+        "今日统计": "Today's activity",
+        "打开今日统计": "Open today's statistics",
+        "今日敲击 %@ 次，活跃 %@ 分钟": "%@ presses today, %@ active minutes"
+    ]
+}

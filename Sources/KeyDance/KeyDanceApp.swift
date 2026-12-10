@@ -7,7 +7,7 @@ struct KeyDanceApp: App {
 
     var body: some Scene {
         Window(AppLocalization.appName, id: "main") {
-            ContentView(model: model)
+            ContentView(model: model, quickPanel: delegate.quickPanel)
                 .frame(minWidth: 920, minHeight: 640)
                 .preferredColorScheme(model.appearance.preferredColorScheme)
                 .environment(\.locale, AppLocalization.locale)
@@ -21,7 +21,7 @@ struct KeyDanceApp: App {
         .defaultSize(width: 1100, height: 760)
         .windowStyle(.hiddenTitleBar)
         .commands {
-            WorkspaceNavigationCommands(model: model)
+            WorkspaceNavigationCommands(model: model, quickPanel: delegate.quickPanel)
             CommandGroup(replacing: .newItem) {}
             CommandGroup(replacing: .appInfo) {
                 Button(Lf("关于 %@", AppLocalization.appName)) { showBilingualAbout() }
@@ -34,9 +34,10 @@ struct KeyDanceApp: App {
             CommandMenu(L("声音")) {
                 Button(L(model.isEnabled ? "暂停" : "继续")) { model.isEnabled.toggle() }
                     .keyboardShortcut("p", modifiers: [.command, .shift])
-                Button(L(model.isKeyboardSoundMode ? "试听键盘音效" : "试听音乐响应")) { model.previewSound() }
-                    .disabled(!model.isEnabled || (!model.isKeyboardSoundMode && !model.musicWantsPlayback))
                 if model.isKeyboardSoundMode {
+                    Toggle(L("键盘音效静音"), isOn: $model.keyboardMuted)
+                    Button(L("试听键盘音效")) { model.previewSound() }
+                        .disabled(!model.isEnabled || model.keyboardMuted || model.monitor.secureInputActive)
                     Picker(L("键盘音效"), selection: $model.keyboardSoundStyle) {
                         ForEach(KeyboardSoundStyle.allCases) { style in Text(style.title).tag(style) }
                     }
@@ -46,6 +47,8 @@ struct KeyDanceApp: App {
                         }
                     }
                 } else {
+                    Button(L("试听音乐响应")) { model.previewSound() }
+                        .disabled(!model.isEnabled || !model.musicWantsPlayback)
                     Button(L(model.musicWantsPlayback ? "暂停音乐" : "播放音乐")) { model.toggleMusicPlayback() }.disabled(!model.isEnabled)
                     Button(L("加入本地音乐…")) { model.importMusic() }.keyboardShortcut("o")
                 }
@@ -61,11 +64,6 @@ struct KeyDanceApp: App {
                     Button(L("重置律动位置")) { model.resetRhythmPosition() }
                 }
             }
-        }
-        MenuBarExtra {
-            MenuBarView(model: model)
-        } label: {
-            Image(nsImage: MenuBarGlyph.image).accessibilityLabel(AppLocalization.appName)
         }
     }
 }
@@ -107,7 +105,7 @@ private struct WindowTitleSynchronizer: NSViewRepresentable {
 }
 
 @MainActor
-private enum MenuBarGlyph {
+enum MenuBarGlyph {
     static let image: NSImage = {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
@@ -119,99 +117,16 @@ private enum MenuBarGlyph {
     }()
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let quickPanel = QuickPanelController()
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.regular)
         NSApplication.shared.activate(ignoringOtherApps: true)
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
-}
-
-struct MenuBarView: View {
-    @ObservedObject var model: AppModel
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        Text("\(AppLocalization.appName) · \(model.experienceMode.title)")
-        Text(model.statusText)
-        Divider()
-        Button(Lf("打开 %@", AppLocalization.appName)) {
-            openWindow(id: "main")
-            NSApplication.shared.activate(ignoringOtherApps: true)
-        }
-        Button(L(model.isEnabled ? "暂停" : "继续")) { model.isEnabled.toggle() }
-        Toggle(L("桌面特效"), isOn: $model.rhythmEnabled)
-        if model.rhythmEnabled {
-            Picker(L("显示样式"), selection: Binding(get: { model.rhythmStyle }, set: { model.activateRhythmStyle($0) })) {
-                ForEach(RhythmVisualStyle.presentationOrder) { style in Text(style.title).tag(style) }
-            }
-            if model.rhythmStyle != .edgeGlow {
-                Toggle(L("鼠标穿透"), isOn: $model.rhythmClickThrough)
-                Button(L("重置律动位置")) { model.resetRhythmPosition() }
-            }
-        }
-        if model.musicModeAvailable { Menu(L("体验模式")) {
-            ForEach(AppExperienceMode.allCases) { mode in
-                Button { model.experienceMode = mode } label: {
-                    if model.experienceMode == mode { Label(mode.title, systemImage: "checkmark") }
-                    else { Text(mode.title) }
-                }
-            }
-        } }
-        if model.isKeyboardSoundMode {
-            let favorites = KeyboardSoundStyle.allCases.filter { model.favoriteKeyboardSounds.contains($0) }
-            if !favorites.isEmpty {
-                Menu(L("收藏音色")) {
-                    ForEach(favorites) { style in selectSoundButton(style) }
-                }
-            }
-            Menu(L("键盘音效")) {
-                ForEach(KeyboardSoundStyle.allCases) { style in selectSoundButton(style) }
-            }
-            if model.canChooseKeyboardSoundQuality {
-                Picker(L("录音版本"), selection: $model.keyboardSoundQuality) {
-                    ForEach(KeyboardSoundQuality.allCases) { quality in Text(quality.title).tag(quality) }
-                }
-            }
-            Button(L("试听键盘音效")) { model.previewSound() }.disabled(!model.isEnabled)
-        } else {
-            Button(L(model.musicWantsPlayback ? "暂停音乐" : "播放音乐")) { model.toggleMusicPlayback() }.disabled(!model.isEnabled)
-            Menu(L("歌曲")) {
-                ForEach(model.musicTracks) { track in
-                    Button { model.selectMusic(id: track.id) } label: {
-                        if model.selectedMusicID == track.id { Label(track.displayTitle, systemImage: "checkmark") }
-                        else { Text(track.displayTitle) }
-                    }
-                }
-                Divider()
-                Button(L("加入本地音乐…")) { model.importMusic() }
-            }
-            if model.selectedMusic.isBuiltIn {
-                Menu(L("响应方式")) {
-                    ForEach(HitSound.allCases) { sound in
-                        Button { model.hitSound = sound } label: {
-                            if model.hitSound == sound { Label(sound.title, systemImage: "checkmark") }
-                            else { Text(sound.title) }
-                        }
-                    }
-                }
-            }
-        }
-        Divider()
-        Text(Lf("本次敲击 %d 次", model.sessionTotal))
-        Button(Lf("关于 %@", AppLocalization.appName)) { showBilingualAbout() }
-        Button(Lf("退出 %@", AppLocalization.appName)) {
-            model.shutdown()
-            NSApplication.shared.terminate(nil)
-        }.keyboardShortcut("q")
-    }
-
-    private func selectSoundButton(_ style: KeyboardSoundStyle) -> some View {
-        Button { model.keyboardSoundStyle = style } label: {
-            if model.keyboardSoundStyle == style { Label(style.title, systemImage: "checkmark") }
-            else { Text(style.title) }
-        }
-    }
+    func applicationWillTerminate(_ notification: Notification) { quickPanel.tearDown() }
 }
 
 @MainActor private func showBilingualAbout() {
@@ -224,29 +139,34 @@ struct MenuBarView: View {
 /// Standard Mac navigation remains available after the main window is closed.
 private struct WorkspaceNavigationCommands: Commands {
     @ObservedObject var model: AppModel
+    let quickPanel: QuickPanelController
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
-            Button(L("偏好设置…")) { show(.settings) }
+            Button(L("偏好设置…")) { showWorkspace(.settings, model: model, openWindow: openWindow) }
                 .keyboardShortcut(",", modifiers: .command)
         }
         CommandGroup(after: .sidebar) {
             Divider()
+            Button(L("打开小面板")) { quickPanel.showPanel() }
             ForEach(AppPage.allCases, id: \.self) { page in
-                Button(page == .studio ? model.studioTitle : L(page.rawValue)) { show(page) }
-                    .keyboardShortcut(KeyEquivalent(page == .settings ? "4" : page.shortcut), modifiers: .command)
+                Button(page == .studio ? model.studioTitle : L(page.rawValue)) {
+                    showWorkspace(page, model: model, openWindow: openWindow)
+                }
+                .keyboardShortcut(KeyEquivalent(page == .settings ? "4" : page.shortcut), modifiers: .command)
             }
         }
     }
+}
 
-    private func show(_ page: AppPage) {
-        // Page changes must never dismiss an editor or a confirmation sheet.
-        guard NSApplication.shared.modalWindow == nil,
-              NSApplication.shared.keyWindow?.sheetParent == nil,
-              NSApplication.shared.mainWindow?.attachedSheet == nil else { return }
-        model.page = page
-        openWindow(id: "main")
-        NSApplication.shared.activate(ignoringOtherApps: true)
-    }
+@MainActor func showWorkspace(_ page: AppPage, model: AppModel, openWindow: OpenWindowAction,
+                              beforeOpening: () -> Void = {}) {
+    // Never dismiss a remap editor or other active sheet by changing pages.
+    guard NSApp.modalWindow == nil, NSApp.keyWindow?.sheetParent == nil,
+          NSApp.mainWindow?.attachedSheet == nil else { return }
+    beforeOpening()
+    model.page = page
+    openWindow(id: "main")
+    NSApp.activate()
 }
