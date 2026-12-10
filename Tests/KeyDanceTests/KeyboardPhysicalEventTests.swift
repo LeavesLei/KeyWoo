@@ -10,15 +10,18 @@ struct KeyboardPhysicalEventTests {
         let event = try #require(CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: type != .keyUp))
         event.type = type; event.flags = flags; event.timestamp = timestamp
         event.setIntegerValueField(.keyboardEventAutorepeat, value: repeating ? 1 : 0)
+        event.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
         return event
     }
     private func media(_ nativeCode: UInt16 = 16, phase: Int = 0xA,
-                       repeating: Bool = false, at timestamp: UInt64 = 100) throws -> CGEvent {
+                       repeating: Bool = false, at timestamp: UInt64 = 100,
+                       subtype: Int16 = 8) throws -> CGEvent {
         let native = try #require(NSEvent.otherEvent(with: .systemDefined, location: .zero,
-            modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, subtype: 8,
+            modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, subtype: subtype,
             data1: (Int(nativeCode) << 16) | (phase << 8) | (repeating ? 1 : 0), data2: -1))
         let event = try #require(native.cgEvent)
         event.timestamp = timestamp
+        event.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
         return event
     }
 
@@ -45,9 +48,31 @@ struct KeyboardPhysicalEventTests {
         for output in [RemapOutput.media(.playPause, isDown: true), .media(.playPause, isDown: false),
                        .key(code: 49, isDown: true, isRepeat: false, modifiers: .fn)] {
             let event = try #require(RemapEventCodec.outputEvent(output, source: nil))
+            event.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
             #expect(RemapEventMarker.isInjected(event))
             #expect(KeyboardPhysicalEvent(type: event.type, event: event) == nil)
             if let native = NSEvent(cgEvent: event) { #expect(KeyboardPhysicalEvent(nativeEvent: native) == nil) }
+        }
+    }
+
+    @Test func mouseDoubleClickAndSoftwareGeneratedKeysDoNotTriggerFeedback() throws {
+        let doubleClick = try #require(CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
+                                              mouseCursorPosition: .zero, mouseButton: .left))
+        doubleClick.setIntegerValueField(.mouseEventClickState, value: 2)
+        doubleClick.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
+        let auxiliaryMouse = try media(subtype: 7)
+        let generatedDown = try ordinary(.keyDown, code: 49, at: 200)
+        let generatedUp = try ordinary(.keyUp, code: 49, at: 300)
+        let generatedModifier = try ordinary(.flagsChanged, code: 63, at: 400, flags: .maskSecondaryFn)
+        let generatedMedia = try media(at: 500)
+        for event in [generatedDown, generatedUp, generatedModifier, generatedMedia] {
+            event.setIntegerValueField(.eventSourceUnixProcessID, value: Int64(ProcessInfo.processInfo.processIdentifier))
+            event.setIntegerValueField(.eventSourceStateID, value: Int64(CGEventSourceStateID.hidSystemState.rawValue))
+        }
+        for event in [doubleClick, auxiliaryMouse, generatedDown, generatedUp, generatedModifier, generatedMedia] {
+            #expect(KeyboardPhysicalEvent(type: event.type, event: event) == nil)
+            let native = try #require(NSEvent(cgEvent: event))
+            #expect(KeyboardPhysicalEvent(nativeEvent: native) == nil)
         }
     }
 

@@ -17,6 +17,8 @@ final class KeyboardSoundPresentationState: ObservableObject {
 struct KeyboardSoundSpaceView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var presentation: KeyboardSoundPresentationState
+    let scroll: ScrollViewProxy
+    @State private var soundToLocate: KeyboardSoundStyle?
     @FocusState private var practiceFocused: Bool
     @FocusState private var searchFocused: Bool
     @FocusState private var previewFocused: Bool
@@ -27,9 +29,10 @@ struct KeyboardSoundSpaceView: View {
         "streetBeat", "mahjongTiles", "hermes", "woodDesk", "mahjong"
     ].enumerated().map { ($0.element, $0.offset) })
 
-    init(model: AppModel, presentation: KeyboardSoundPresentationState) {
+    init(model: AppModel, presentation: KeyboardSoundPresentationState, scroll: ScrollViewProxy) {
         self.model = model
         self.presentation = presentation
+        self.scroll = scroll
     }
 
     private var canPreview: Bool { model.isEnabled && !model.monitor.secureInputActive }
@@ -39,19 +42,29 @@ struct KeyboardSoundSpaceView: View {
         return nil
     }
 
-    private var styles: [KeyboardSoundStyle] {
-        let terms = presentation.query.split(whereSeparator: \.isWhitespace).map(String.init)
-        return KeyboardSoundStyle.allCases.filter { style in
-            guard style.category == presentation.category else { return false }
-            guard !terms.isEmpty else { return true }
-            let searchable = ([style.title, style.subtitle, style.rawValue] + style.characterTags).joined(separator: " ")
-            return terms.allSatisfy { searchable.localizedStandardContains($0) }
+    private var searchTerms: [String] {
+        presentation.query.split(whereSeparator: \.isWhitespace).map(String.init)
+    }
+
+    private func styles(in category: KeyboardSoundCategory, matching terms: [String]) -> [KeyboardSoundStyle] {
+        KeyboardSoundStyle.allCases.filter { style in
+            style.category == category && matchesSearch(style, terms: terms)
         }.sorted {
             let first = Self.presetOrder[$0.rawValue, default: Int.max]
             let second = Self.presetOrder[$1.rawValue, default: Int.max]
             if first != second { return first < second }
             return $0.title.localizedStandardCompare($1.title) == .orderedAscending
         }
+    }
+
+    private func matchesSearch(_ style: KeyboardSoundStyle, terms: [String]) -> Bool {
+        guard !terms.isEmpty else { return true }
+        let labels = [style.title, style.subtitle] + style.characterTags
+        let searchable = (labels + labels.flatMap { label in
+            [AppLocalization.localized(label, language: .simplifiedChinese),
+             AppLocalization.localized(label, language: .english)]
+        } + [style.rawValue]).joined(separator: " ")
+        return terms.allSatisfy { searchable.localizedStandardContains($0) }
     }
 
     var body: some View {
@@ -177,7 +190,8 @@ struct KeyboardSoundSpaceView: View {
     }
 
     private var catalog: some View {
-        let visibleStyles = styles
+        let terms = searchTerms
+        let visibleStyles = styles(in: presentation.category, matching: terms)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 4) {
                 HStack(spacing: 3) {
@@ -187,17 +201,21 @@ struct KeyboardSoundSpaceView: View {
                     InfoHelpButton(title: "选择音色", message: "点击音色选用并试听。可按名称、轴体或材质搜索。", identifier: "sound-catalog-help")
                 }
                 Spacer()
-                if !visibleStyles.contains(model.keyboardSoundStyle) {
-                    Button {
-                        presentation.category = model.keyboardSoundStyle.category
+                Button {
+                    let selected = model.keyboardSoundStyle
+                    if visibleStyles.contains(selected) {
+                        scroll.scrollTo(selected.id, anchor: .center)
+                    } else {
+                        soundToLocate = selected
+                        presentation.category = selected.category
                         presentation.query = ""
-                    } label: {
-                        Label(L("显示当前音色"), systemImage: "arrow.uturn.backward")
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .accessibilityIdentifier("sound-category-current")
+                } label: {
+                    Label(L("定位当前音色"), systemImage: "scope")
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .accessibilityIdentifier("sound-category-current")
             }
             HStack(spacing: 12) {
                 Picker(L("音色分类"), selection: $presentation.category) {
@@ -213,11 +231,23 @@ struct KeyboardSoundSpaceView: View {
                 soundSearch.frame(maxWidth: 260)
             }
             if visibleStyles.isEmpty {
+                let otherCategory: KeyboardSoundCategory = presentation.category == .recorded ? .fun : .recorded
+                let hasMatchesInOtherCategory = KeyboardSoundStyle.allCases.contains {
+                    $0.category == otherCategory && matchesSearch($0, terms: terms)
+                }
                 ContentUnavailableView {
                     Label(L("没有匹配的音色"), systemImage: "magnifyingglass")
                 } actions: {
-                    Button(L("清除搜索")) { presentation.query = "" }
+                    if hasMatchesInOtherCategory {
+                        Button(Lf("在“%@”中搜索", otherCategory.title)) {
+                            presentation.category = otherCategory
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("sound-search-other-category")
+                    }
+                    Button(L("清除搜索"), action: clearSearch)
                         .buttonStyle(.bordered)
+                        .accessibilityIdentifier("sound-catalog-empty-clear")
                 }
                 .frame(maxWidth: .infinity, minHeight: 160)
                 .cardStyle()
@@ -229,11 +259,22 @@ struct KeyboardSoundSpaceView: View {
                             if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
                             if canPreview { model.previewSound() }
                         }
+                        .id(style.id)
                     }
                 }
                 .accessibilityIdentifier("sound-catalog")
             }
         }
+        .onChange(of: visibleStyles) { _, styles in
+            guard let style = soundToLocate, styles.contains(style) else { return }
+            soundToLocate = nil
+            scroll.scrollTo(style.id, anchor: .center)
+        }
+    }
+
+    private func clearSearch() {
+        presentation.query = ""
+        searchFocused = true
     }
 
     private var soundSearch: some View {
@@ -246,15 +287,13 @@ struct KeyboardSoundSpaceView: View {
                 .focused($searchFocused)
                 .accessibilityIdentifier("sound-catalog-search")
             if !presentation.query.isEmpty {
-                Button {
-                    presentation.query = ""
-                    searchFocused = true
-                } label: {
+                Button(action: clearSearch) {
                     Image(systemName: "xmark.circle.fill").frame(width: 26, height: 28).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Palette.muted)
                 .accessibilityLabel(L("清除搜索"))
+                .accessibilityIdentifier("sound-search-clear")
                 .help(L("清除搜索"))
             }
         }
@@ -375,6 +414,7 @@ struct KeyboardSoundSpaceView: View {
                 .disabled(!canPreview)
                 .help(L("点击试听 · 不计入统计"))
             DisclosureGroup(L("更多按键"), isExpanded: $presentation.extraKeysExpanded) { extraKeys.padding(.top, 8) }
+                .disclosureGroupStyle(FullRowDisclosureStyle())
                 .disclosureGroupStyle(FullRowDisclosureStyle())
         }
     }

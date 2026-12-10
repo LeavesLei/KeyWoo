@@ -149,13 +149,22 @@ internal static class InterfaceVerification {
         RequireReachable(root,Find<Button>(root,"preset-whiteFox"));
         Save(root,screenshot);
         Click(root,"preset-whiteFox");Layout(root);
-        Require(!showCurrent.IsVisible,"Selecting a search result must hide the shortcut while the current sound is visible.");
+        Click(root,"sound-category-current");Layout(root);
+        Require(showCurrent.IsVisible&&search.Text=="whitefox",
+            "Locating the selected sound must keep the current search when it already matches.");
         search.Text="No-such-recording";
         Layout(root);
         Require(!PresetControls(root).Any()&&Find<Border>(root,"sound-catalog-empty").IsVisible,
             "An unmatched search must have a visible empty state.");
         Click(root,"sound-search-clear");Layout(root);
         Require(search.Text.Length==0&&PresetControls(root).Contains("preset-rainy75"),"Clearing search must restore the full keyboard catalog.");
+        search.Text="mahjong";Layout(root);
+        Require(!PresetControls(root).Any()&&Find<Button>(root,"sound-search-other-category").IsVisible,
+            "An empty search must offer the other category when it contains a match.");
+        Click(root,"sound-search-other-category");Layout(root);
+        Require(category.SelectedIndex==1&&search.Text=="mahjong"&&PresetControls(root).Contains("preset-mahjongTiles"),
+            "Searching the other category must retain the query and reveal its matches.");
+        Click(root,"sound-search-clear");Layout(root);
         category.SelectedIndex=1;Layout(root);
         string[] fun=PresetControls(root).ToArray();
         Require(fun.Contains("preset-mahjongTiles")&&fun.Contains("preset-streetBeat")&&!fun.Contains("preset-rainy75"),

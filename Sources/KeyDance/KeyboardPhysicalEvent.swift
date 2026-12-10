@@ -17,7 +17,11 @@ struct KeyboardPhysicalEvent: Sendable {
     }
 
     init?(type: CGEventType, event: CGEvent) {
-        guard !RemapEventMarker.isInjected(event) else { return nil }
+        // A mouse utility or another app may turn a click into a posted
+        // keystroke. Ignore software-generated input for sound and statistics
+        // while leaving the event itself available to the destination app.
+        guard !RemapEventMarker.isInjected(event),
+              event.getIntegerValueField(.eventSourceUnixProcessID) == 0 else { return nil }
         if type.rawValue == UInt32(NSEvent.EventType.systemDefined.rawValue) {
             guard let native = NSEvent(cgEvent: event),
                   let input = RemapInputDecoder().decodeAuxiliary(native),

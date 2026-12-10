@@ -124,6 +124,7 @@ struct DesktopEffectsView: View {
                 }
                 .font(.system(size: 13)).padding(.top, 8).padding(.bottom, 6)
             }
+            .disclosureGroupStyle(FullRowDisclosureStyle())
             .font(.system(size: 12)).foregroundStyle(Palette.muted)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("effects-more-options")

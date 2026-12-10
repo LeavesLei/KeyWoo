@@ -82,8 +82,10 @@ internal static class StatisticsVerification {
         var hours = allHours[StatisticsChartFocus.Range(allHours.Select(hour => hour.Count).ToArray())];
         Require(hours.Length == 4 && hours[0].Start > allHours[0].Start,
             "The selected day's hourly chart must focus on activity with nearby context.");
-        var fullDay = Find<CheckBox>(panel, "statistics-hourly-full-day");
-        Require(fullDay.IsChecked == false, "Daily charts must focus on active hours by default.");
+        var dayDisplay = Find<ComboBox>(panel, "statistics-hourly-day-display");
+        var displayedInterval = Find<TextBlock>(panel, "statistics-hourly-displayed-interval");
+        Require(dayDisplay.SelectedIndex == 0 && displayedInterval.Text.Contains(hours[0].Start.ToLocalTime().ToString("t")),
+            "The default active hours option must show the focused time interval.");
         var active = hours.Single(hour => hour.Count > 0);
         var midpoint = active.Start + (active.End - active.Start) / 2;
         double fraction = (midpoint - hours[0].Start).TotalSeconds / (hours[^1].End - hours[0].Start).TotalSeconds;
@@ -92,17 +94,16 @@ internal static class StatisticsVerification {
             "Hourly hover must report the selected day's active minutes for the hovered hour.");
         object? total = Find<Button>(panel, "statistics-key-30").ToolTip;
         string comparison = Find<TextBlock>(panel, "statistics-comparison-period").Text;
-        fullDay.IsChecked = true;
-        fullDay.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-        Require(state.ShowFullDayActivity, "Full day must update the presentation setting.");
+        dayDisplay.SelectedIndex = 1;
+        Require(state.ShowFullDayActivity && displayedInterval.Text.Contains(allHours[0].Start.ToLocalTime().ToString("t")),
+            "Full day must update the setting and show the interval starting at midnight.");
         double fullFraction = (midpoint - allHours[0].Start).TotalSeconds / (allHours[^1].End - allHours[0].Start).TotalSeconds;
         hourly.HoverAt(new Point(52 + (hourly.ActualWidth - 62) * fullFraction, 50));
         Require(Find<TextBlock>(panel, "statistics-hourly-active-detail").Text.Contains("3 min") &&
             Equals(Find<Button>(panel, "statistics-key-30").ToolTip, total) &&
             Find<TextBlock>(panel, "statistics-comparison-period").Text == comparison,
             "Full day must retain the same recorded hour and full-range statistics.");
-        fullDay.IsChecked = false;
-        fullDay.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        dayDisplay.SelectedIndex = 0;
         daily.HoverAt(new Point(-1, 0));
         hourly.HoverAt(new Point(-1, 0));
         Layout(panel);

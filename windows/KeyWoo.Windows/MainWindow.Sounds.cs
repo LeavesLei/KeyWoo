@@ -27,7 +27,7 @@ public sealed partial class MainWindow {
     private Border? currentSoundIcon;
     private TextBlock? recordingSource, recordingDetail, recordingCredit;
     private FrameworkElement? soundVersionControl;
-    private Button? showCurrentSound;
+    private Button? locateCurrentSound;
     private readonly Dictionary<string, TextBlock> soundIndicators = [];
     private bool CanPreviewSound => enabled && !sessionLocked && !powerSuspended && !closing && audio is not null && audioError is null;
 
@@ -287,14 +287,14 @@ public sealed partial class MainWindow {
     private Border SoundCatalog() {
         var catalog = Panel();
         var header = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var clearFilter = MakeButton(T("显示当前音色", "Show current sound"), (_, _) => { });
-        showCurrentSound = clearFilter;
-        clearFilter.Margin = new Thickness(0);
-        clearFilter.Padding = new Thickness(8, 4, 8, 4);
-        clearFilter.FontSize = 12;
-        AutomationProperties.SetAutomationId(clearFilter, "sound-category-current");
-        DockPanel.SetDock(clearFilter, Dock.Right);
-        header.Children.Add(clearFilter);
+        var locate = MakeButton(T("定位当前音色", "Locate current sound"), (_, _) => { });
+        locateCurrentSound = locate;
+        locate.Margin = new Thickness(0);
+        locate.Padding = new Thickness(8, 4, 8, 4);
+        locate.FontSize = 12;
+        AutomationProperties.SetAutomationId(locate, "sound-category-current");
+        DockPanel.SetDock(locate, Dock.Right);
+        header.Children.Add(locate);
         var title = Text(T("音色库", "Sound library"), 16);
         title.FontWeight = FontWeights.SemiBold;
         title.VerticalAlignment = VerticalAlignment.Center;
@@ -328,8 +328,23 @@ public sealed partial class MainWindow {
         catalog.Children.Add(grid);
         var emptyText = Text("", 13, muted: true);
         emptyText.TextAlignment = TextAlignment.Center;
+        var emptyContent = Panel();
+        emptyContent.Children.Add(emptyText);
+        var emptyActions = new StackPanel {
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 10, 0, 0)
+        };
+        var clearSearch = MakeButton(T("清除搜索", "Clear search"), (_, _) => { search.Clear(); search.Focus(); });
+        AutomationProperties.SetAutomationId(clearSearch, "sound-catalog-empty-clear");
+        var searchOtherCategory = MakeButton("", (_, _) => {
+            category.SelectedValue = (CatalogCategory?)category.SelectedValue == CatalogCategory.Recorded ? CatalogCategory.Fun : CatalogCategory.Recorded;
+        });
+        AutomationProperties.SetAutomationId(searchOtherCategory, "sound-search-other-category");
+        emptyActions.Children.Add(searchOtherCategory);
+        emptyActions.Children.Add(clearSearch);
+        emptyContent.Children.Add(emptyActions);
         var empty = new Border {
-            Child = emptyText, Background = Brush("RaisedBrush"), CornerRadius = new CornerRadius(8),
+            Child = emptyContent, Background = Brush("RaisedBrush"), CornerRadius = new CornerRadius(8),
             Padding = new Thickness(12, 23, 12, 23)
         };
         AutomationProperties.SetAutomationId(empty, "sound-catalog-empty");
@@ -348,6 +363,14 @@ public sealed partial class MainWindow {
             grid.Visibility = visible.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             empty.Visibility = visible.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             emptyText.Text = soundBank is null ? T("正在加载音色…", "Loading sounds…") : T("没有匹配的音色", "No matching sounds");
+            emptyActions.Visibility = soundBank is not null && !string.IsNullOrWhiteSpace(soundQuery) ? Visibility.Visible : Visibility.Collapsed;
+            var otherCategory = (CatalogCategory?)category.SelectedValue == CatalogCategory.Recorded ? CatalogCategory.Fun : CatalogCategory.Recorded;
+            bool hasOtherMatches = visible.Length == 0 &&
+                soundBank?.Presets.Any(preset => CategoryOf(preset) == otherCategory && MatchesSearch(preset)) == true;
+            searchOtherCategory.Visibility = hasOtherMatches ? Visibility.Visible : Visibility.Collapsed;
+            searchOtherCategory.Content = otherCategory == CatalogCategory.Recorded
+                ? T("在“键盘实录”中搜索", "Search in recorded keyboards")
+                : T("在“趣味音效”中搜索", "Search in fun sounds");
             UpdatePresets();
         }
 
@@ -361,11 +384,13 @@ public sealed partial class MainWindow {
             if (category.SelectedValue is CatalogCategory selected && !building) browsedSoundCategory = selected;
             FillPresets();
         };
-        clearFilter.Click += (_, _) => {
+        locate.Click += (_, _) => {
             if (SelectedSound is not { } selected) return;
-            category.SelectedValue = CategoryOf(selected);
-            search.Clear();
-            if (presetButtons.TryGetValue(selected.Id, out var button)) { button.BringIntoView(); button.Focus(); }
+            if (!presetButtons.ContainsKey(selected.Id)) {
+                category.SelectedValue = CategoryOf(selected);
+                search.Clear();
+            }
+            if (presetButtons.TryGetValue(selected.Id, out var button)) button.BringIntoView();
         };
         refreshSoundCatalog = () => {
             category.SelectedValue = browsedSoundCategory ?? (SelectedSound is { } selected ? CategoryOf(selected) : CatalogCategory.Recorded);
@@ -446,8 +471,8 @@ public sealed partial class MainWindow {
         }
         if (soundVersionControl is not null) soundVersionControl.Visibility =
             soundBank?.HiFiPacks.ContainsKey(settings.Preset) == true ? Visibility.Visible : Visibility.Collapsed;
-        if (showCurrentSound is not null) showCurrentSound.Visibility = selected is not null && !presetButtons.ContainsKey(selected.Id)
-            ? Visibility.Visible : Visibility.Collapsed;
+        if (locateCurrentSound is not null) locateCurrentSound.Visibility = selected is null
+            ? Visibility.Collapsed : Visibility.Visible;
 
         string? unavailable = sessionLocked || powerSuspended ? T("系统休眠期间暂停试听。", "Preview is paused while the system is locked or asleep.")
             : !enabled ? T("继续运行后即可试听。", "Resume KeyWoo to preview sounds.")

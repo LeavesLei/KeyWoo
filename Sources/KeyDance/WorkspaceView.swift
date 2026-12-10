@@ -13,25 +13,27 @@ struct WorkspaceView: View {
             Divider().overlay(Palette.line.opacity(0.7))
             GeometryReader { viewport in
                 let inset: CGFloat = viewport.size.width < 900 ? 24 : 32
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        if let error = visibleError {
-                            Label(L(error), systemImage: "exclamationmark.circle")
-                                .font(.system(size: 13))
-                                .padding(12)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Palette.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+                ScrollViewReader { scroll in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 18) {
+                            if let error = visibleError {
+                                Label(L(error), systemImage: "exclamationmark.circle")
+                                    .font(.system(size: 13))
+                                    .padding(12)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(Palette.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+                            }
+                            pageContent(scroll: scroll)
                         }
-                        pageContent
+                        .frame(maxWidth: maximumContentWidth, minHeight: max(0, viewport.size.height - headerHeight - 52), alignment: .topLeading)
+                        .padding(.horizontal, inset)
+                        .padding(.top, 20)
+                        .padding(.bottom, 32)
+                        .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: maximumContentWidth, minHeight: max(0, viewport.size.height - headerHeight - 52), alignment: .topLeading)
-                    .padding(.horizontal, inset)
-                    .padding(.top, 20)
-                    .padding(.bottom, 32)
-                    .frame(maxWidth: .infinity)
+                    .id(model.page)
+                    .safeAreaInset(edge: .top, spacing: 0) { topBar(inset: inset) }
                 }
-                .id(model.page)
-                .safeAreaInset(edge: .top, spacing: 0) { topBar(inset: inset) }
             }
             .background(Palette.background)
         }
@@ -45,12 +47,12 @@ struct WorkspaceView: View {
         .id(model.language)
     }
 
-    @ViewBuilder private var pageContent: some View {
+    @ViewBuilder private func pageContent(scroll: ScrollViewProxy) -> some View {
         switch model.page {
         case .studio:
             if model.musicModeAvailable { modePicker }
             if model.isKeyboardSoundMode {
-                KeyboardSoundSpaceView(model: model, presentation: presentation.sound)
+                KeyboardSoundSpaceView(model: model, presentation: presentation.sound, scroll: scroll)
             } else {
                 MusicSpaceView(model: model)
             }

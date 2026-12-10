@@ -4,7 +4,11 @@ enum StatisticsTranslations {
     static let english: [String: String] = [
         "近 30 天": "Last 30 days",
         "全天": "Full day",
-        "自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。": "Focus on recorded activity with surrounding idle hours for context. Select Full day to see the whole day.",
+        "活动时段": "Active hours",
+        "图表显示范围": "Chart time range",
+        "活动时段收起首尾连续空白，留出相邻小时供参考。全天从午夜显示到该日最后可统计的分钟。": "Active hours focuses on typing with nearby hours for context. Full day starts at midnight and shows all available hours.",
+        "显示 %@": "Showing %@",
+        "午夜": "Midnight",
         "概览": "Overview",
         "对比 %@": "Compared with %@",
         "暂无可对比的历史": "Not enough history to compare",

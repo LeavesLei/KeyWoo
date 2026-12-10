@@ -135,6 +135,7 @@ struct StatisticsView: View {
 
     private var activeMinutes: ActiveMinutesCard {
         ActiveMinutesCard(days: dailyActivity, hours: hourlyActivity,
+                          through: model.now,
                           range: $presentation.activityRange, selectedDay: $presentation.activityDay,
                           showFullDay: $presentation.showFullDayActivity)
     }
@@ -397,11 +398,8 @@ private struct StatisticsDashboard: View {
                 InfoHelpButton(title: "打字趋势", message: "每个点代表对应时段的敲击次数，曲线连接各时段的变化。首尾时段可能不足完整间隔，悬停可查看具体时间和次数。", identifier: "statistics-trend-help")
                 Spacer()
                 if presentation.range == .today {
-                    Toggle(L("全天"), isOn: $presentation.showFullDayTrend)
-                        .toggleStyle(.checkbox)
-                        .font(.system(size: 11))
-                        .help(L("自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。"))
-                        .accessibilityIdentifier("statistics-trend-full-day")
+                    StatisticsDayDisplayPicker(showFullDay: $presentation.showFullDayTrend,
+                                               identifier: "statistics-trend-day-display")
                 }
                 Text(intervalLabel).font(.system(size: 11)).foregroundStyle(Palette.muted)
             }
@@ -436,6 +434,10 @@ private struct StatisticsDashboard: View {
                 Text(L("悬停查看时段")).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
+            if presentation.range == .today, let first = displayedTrend.first, let last = displayedTrend.last {
+                StatisticsDisplayedInterval(from: first.start, to: last.end,
+                                            identifier: "statistics-trend-displayed-interval")
+            }
         }
         .font(.system(size: 12))
         .frame(height: 20)
@@ -696,6 +698,7 @@ private struct StatisticsDashboard: View {
 private struct ActiveMinutesCard: View {
     let days: [StatisticsActiveMinutePoint]
     let hours: [StatisticsActiveMinutePoint]
+    let through: Date
     @Binding var range: StatisticsDayRange
     @Binding var selectedDay: Date?
     @Binding var showFullDay: Bool
@@ -734,11 +737,8 @@ private struct ActiveMinutesCard: View {
                 title("分时活跃分钟")
                 InfoHelpButton(title: "分时活跃分钟", message: "每个点表示这一小时中有敲击记录的分钟数。查看今天时，曲线更新至当前小时。", identifier: "statistics-hourly-activity-help")
                 Spacer()
-                Toggle(L("全天"), isOn: $showFullDay)
-                    .toggleStyle(.checkbox)
-                    .font(.system(size: 11))
-                    .help(L("自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。"))
-                    .accessibilityIdentifier("statistics-hourly-full-day")
+                StatisticsDayDisplayPicker(showFullDay: $showFullDay,
+                                           identifier: "statistics-hourly-day-display")
                 Picker(L("查看哪一天"), selection: $selectedDay) {
                     Text(L("今天")).tag(nil as Date?)
                     ForEach(days.dropLast().reversed()) { day in
@@ -799,10 +799,64 @@ private struct ActiveMinutesCard: View {
                 Text(L("当天没有敲击记录")).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
+            if let first = displayedHours.first?.date, let last = displayedHours.last?.date,
+               let end = Calendar.current.dateInterval(of: .hour, for: last)?.end {
+                StatisticsDisplayedInterval(from: first, to: min(end, through),
+                                            identifier: "statistics-hourly-displayed-interval")
+            }
         }
         .font(.system(size: 12))
         .frame(height: 20)
         .accessibilityIdentifier("statistics-hourly-activity-details")
+    }
+}
+
+private struct StatisticsDayDisplayPicker: View {
+    @Binding var showFullDay: Bool
+    let identifier: String
+
+    var body: some View {
+        Picker(L("图表显示范围"), selection: $showFullDay) {
+            Text(L("活动时段")).tag(false)
+            Text(L("全天")).tag(true)
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .fixedSize()
+        .help(L("活动时段收起首尾连续空白，留出相邻小时供参考。全天从午夜显示到该日最后可统计的分钟。"))
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+private struct StatisticsDisplayedInterval: View {
+    let from: Date
+    let to: Date
+    let identifier: String
+
+    var body: some View {
+        Text(Lf("显示 %@", formattedInterval))
+            .font(.system(size: 11))
+            .monospacedDigit()
+            .foregroundStyle(Palette.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
+            .accessibilityIdentifier(identifier)
+    }
+
+    private var formattedInterval: String {
+        let calendar = Calendar.current
+        let style = Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLocalization.locale)
+        if to == calendar.dateInterval(of: .day, for: from)?.end {
+            return from.formatted(style) + " – " + L("午夜")
+        }
+        let zone = calendar.timeZone
+        let showOffsets = zone.secondsFromGMT(for: from) != zone.secondsFromGMT(for: to)
+        func clock(_ date: Date) -> String {
+            let time = date.formatted(style)
+            guard showOffsets, let abbreviation = zone.abbreviation(for: date) else { return time }
+            return time + " " + abbreviation
+        }
+        return clock(from) + " – " + clock(to)
     }
 }
 

@@ -39,7 +39,7 @@ internal sealed class StatisticsPanel : StackPanel {
     private readonly StackPanel ranking = new();
     private readonly StatisticsTrendView trend;
     private readonly StatisticsTrendView dailyActivity, hourlyActivity;
-    private readonly TextBlock dailyInspector, hourlyInspector;
+    private readonly TextBlock dailyInspector, hourlyInspector, trendDisplayedInterval, hourlyDisplayedInterval;
     private readonly ComboBox activityDay;
     private readonly Dictionary<int, Button> activityButtons = [];
     private (long Revision, DateOnly Today, long EndMinute, TimeZoneInfo Zone, int Days)? dailyRefresh;
@@ -53,7 +53,7 @@ internal sealed class StatisticsPanel : StackPanel {
     private readonly TextBox fromTime, toTime;
     private readonly TextBox search;
     private readonly CheckBox unused;
-    private readonly CheckBox trendFullDay, hourlyFullDay;
+    private readonly ComboBox trendDayDisplay;
     private StatisticsSnapshot? snapshot;
     private DateTimeOffset refreshed = DateTimeOffset.MinValue;
     private int? hoveredKey;
@@ -142,9 +142,11 @@ internal sealed class StatisticsPanel : StackPanel {
         heat.Children.Add(legend);
 
         var activity = new StackPanel();
-        trendFullDay = FullDayToggle(state.ShowFullDayTrend, "statistics-trend-full-day");
-        trendFullDay.Click += (_, _) => { state.ShowFullDayTrend = trendFullDay.IsChecked == true; RefreshTrend(); };
-        activity.Children.Add(Heading(T("打字趋势","Typing activity"), trendFullDay));
+        trendDayDisplay = DayDisplayPicker(state.ShowFullDayTrend, "statistics-trend-day-display", fullDay => {
+            state.ShowFullDayTrend = fullDay;
+            RefreshTrend();
+        });
+        activity.Children.Add(Heading(T("打字趋势","Typing activity"), trendDayDisplay));
         trend = new StatisticsTrendView(chinese) { Height = 192 };
         trend.Hovered += bucket => {
             trendInspector.Text = bucket is null ? TrendDescription() :
@@ -152,8 +154,10 @@ internal sealed class StatisticsPanel : StackPanel {
         };
         AutomationProperties.SetAutomationId(trend,"statistics-activity");
         activity.Children.Add(trend);
-        trendInspector.Foreground=Brush("MutedBrush"); trendInspector.FontSize=12; trendInspector.Margin=new(0,4,0,0);trendInspector.TextWrapping=TextWrapping.Wrap;
-        activity.Children.Add(trendInspector); content.Children.Add(Card(activity));
+        trendInspector.Foreground=Brush("MutedBrush"); trendInspector.FontSize=12; trendInspector.TextWrapping=TextWrapping.Wrap;
+        trendDisplayedInterval = DisplayedIntervalLabel("statistics-trend-displayed-interval");
+        activity.Children.Add(ChartFooter(trendInspector, trendDisplayedInterval));
+        content.Children.Add(Card(activity));
 
         var daily = new StackPanel();
         activityDay = new() { DisplayMemberPath = nameof(DayOption.Label), MinWidth = 136 };
@@ -183,20 +187,22 @@ internal sealed class StatisticsPanel : StackPanel {
         var hourly = new StackPanel();
         AutomationProperties.SetName(activityDay, T("选择日期", "Select date"));
         AutomationProperties.SetAutomationId(activityDay, "statistics-active-date");
-        hourlyFullDay = FullDayToggle(state.ShowFullDayActivity, "statistics-hourly-full-day");
-        hourlyFullDay.Click += (_, _) => { state.ShowFullDayActivity = hourlyFullDay.IsChecked == true; RenderHourlyActivity(); };
+        var hourlyDayDisplay = DayDisplayPicker(state.ShowFullDayActivity, "statistics-hourly-day-display", fullDay => {
+            state.ShowFullDayActivity = fullDay;
+            RenderHourlyActivity();
+        });
         var hourlyControls = new StackPanel { Orientation = Orientation.Horizontal };
-        hourlyFullDay.Margin = new(0, 0, 14, 0);
-        hourlyControls.Children.Add(hourlyFullDay);
+        hourlyDayDisplay.Margin = new(0, 0, 8, 0);
+        hourlyControls.Children.Add(hourlyDayDisplay);
         hourlyControls.Children.Add(activityDay);
         hourly.Children.Add(Heading(T("每小时活跃分钟", "Hourly active minutes"), hourlyControls));
         hourlyActivity = new(chinese) { Height = 192 };
         AutomationProperties.SetAutomationId(hourlyActivity, "statistics-hourly-active-minutes");
         hourly.Children.Add(hourlyActivity);
         hourlyInspector = Text(HourlyDescription(), 12, true);
-        hourlyInspector.Margin = new(0,4,0,0);
         AutomationProperties.SetAutomationId(hourlyInspector, "statistics-hourly-active-detail");
-        hourly.Children.Add(hourlyInspector);
+        hourlyDisplayedInterval = DisplayedIntervalLabel("statistics-hourly-displayed-interval");
+        hourly.Children.Add(ChartFooter(hourlyInspector, hourlyDisplayedInterval));
         hourlyActivity.Hovered += bucket => hourlyInspector.Text = bucket is null
             ? HourlyDescription() : $"{IntervalLabel(bucket.Start, bucket.End)}   ·   {Number(bucket.Count)} {T("分钟", "min")}";
         activityDay.SelectionChanged += (_, _) => {
@@ -258,24 +264,59 @@ internal sealed class StatisticsPanel : StackPanel {
         RefreshTrend();
     }
 
-    private CheckBox FullDayToggle(bool selected, string identifier) {
-        var toggle = new CheckBox {
-            Content = T("全天", "Full day"), IsChecked = selected,
-            Foreground = Brush("MutedBrush"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = T("自动聚焦有敲击的时段，保留前后空闲时段作参照。勾选后查看全天。",
-                "Focus on recorded activity with surrounding idle hours for context. Select Full day to see the whole day.")
+    private ComboBox DayDisplayPicker(bool showFullDay, string identifier, Action<bool> select) {
+        var picker = new ComboBox {
+            ItemsSource = new[] { T("活动时段", "Active hours"), T("全天", "Full day") },
+            SelectedIndex = showFullDay ? 1 : 0,
+            MinWidth = 106, VerticalAlignment = VerticalAlignment.Center,
+            ToolTip = T("活动时段收起首尾连续空白，留出相邻小时供参考。全天从午夜显示到该日最后可统计的分钟。",
+                "Active hours focuses on typing with nearby hours for context. Full day starts at midnight and shows all available hours.")
         };
-        AutomationProperties.SetAutomationId(toggle, identifier);
-        return toggle;
+        AutomationProperties.SetName(picker, T("图表显示范围", "Chart time range"));
+        AutomationProperties.SetAutomationId(picker, identifier);
+        picker.SelectionChanged += (_, _) => select(picker.SelectedIndex == 1);
+        return picker;
+    }
+
+    private TextBlock DisplayedIntervalLabel(string identifier) {
+        var label = Text("", 11, true);
+        label.Margin = new(10, 0, 0, 0);
+        AutomationProperties.SetAutomationId(label, identifier);
+        return label;
+    }
+
+    private static DockPanel ChartFooter(TextBlock inspector, TextBlock displayedInterval) {
+        var footer = new DockPanel { Margin = new(0, 4, 0, 0) };
+        DockPanel.SetDock(displayedInterval, Dock.Right);
+        footer.Children.Add(displayedInterval);
+        footer.Children.Add(inspector);
+        return footer;
+    }
+
+    private string DisplayedInterval(IReadOnlyList<StatisticsTrendBucket> buckets) {
+        if (buckets.Count == 0) return "";
+        var zone = TimeZoneInfo.Local;
+        var start = TimeZoneInfo.ConvertTime(buckets[0].Start, zone);
+        var end = TimeZoneInfo.ConvertTime(buckets[^1].End, zone);
+        string from = start.ToString("t", CultureInfo.CurrentCulture);
+        string to = end.Date != start.Date && end.TimeOfDay == TimeSpan.Zero
+            ? T("午夜", "Midnight") : end.ToString("t", CultureInfo.CurrentCulture);
+        if (start.Offset != end.Offset) {
+            from += start.ToString(" zzz", CultureInfo.InvariantCulture);
+            to += end.ToString(" zzz", CultureInfo.InvariantCulture);
+        }
+        return T("显示 ", "Showing ") + from + " – " + to;
     }
 
     private void RefreshTrend() {
         if (snapshot is null) return;
-        trendFullDay.Visibility = state.Period == "today" ? Visibility.Visible : Visibility.Collapsed;
+        bool isToday = state.Period == "today";
+        trendDayDisplay.Visibility = isToday ? Visibility.Visible : Visibility.Collapsed;
         var values = snapshot.Trend.ToArray();
-        if (state.Period == "today" && !state.ShowFullDayTrend)
+        if (isToday && !state.ShowFullDayTrend)
             values = values[StatisticsChartFocus.Range(values.Select(value => value.Count).ToArray())];
         trend.SetData(values);
+        trendDisplayedInterval.Text = isToday ? DisplayedInterval(values) : "";
         trendInspector.Text = TrendDescription();
     }
 
@@ -330,6 +371,7 @@ internal sealed class StatisticsPanel : StackPanel {
         if (!state.ShowFullDayActivity)
             values = values[StatisticsChartFocus.Range(values.Select(value => value.Count).ToArray())];
         hourlyActivity.SetData(values, labelIntervalStart: true);
+        hourlyDisplayedInterval.Text = DisplayedInterval(values);
         hourlyInspector.Text = HourlyDescription();
     }
     private string ActivityDate(DateOnly day) => day.ToString(T("yyyy/M/d", "MMM d, yyyy"), CultureInfo.GetCultureInfo(T("zh-CN", "en-US")));
