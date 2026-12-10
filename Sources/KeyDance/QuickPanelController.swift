@@ -111,6 +111,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
             closeActivePanel()
             if returnToStatusItem { showPanel() }
         } else {
+            popover?.animates = false
             popover?.close()
             showDesktopPanel()
             if desktopPanel != nil { UserDefaults.standard.set(true, forKey: Self.pinnedKey) }
