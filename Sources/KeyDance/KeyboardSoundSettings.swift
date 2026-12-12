@@ -155,19 +155,15 @@ struct KeyboardSoundSettings: View {
                     }
                 }
             } label: {
-                HStack(spacing: 12) {
-                    Text(name)
-                        .font(.system(size: 13))
-                    Spacer(minLength: 8)
-                    Text(value)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .foregroundStyle(selected == nil ? Palette.muted : Palette.ink)
-                }
-                .frame(maxWidth: .infinity, minHeight: 32)
-                .contentShape(Rectangle())
+                Text(verbatim: "\(name)  ·  \(value)")
+                    .font(.system(size: 13))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .menuStyle(.borderlessButton)
+            .tint(Palette.ink)
             .frame(maxWidth: .infinity)
             .accessibilityLabel(Lf("%@音色", name))
             .accessibilityValue(Text(value))
