@@ -247,6 +247,32 @@ struct AppExperienceTests {
         #expect(model.keyboardAudio.renderForVerification(frames: 12_000).allSatisfy { $0 == 0 })
     }
 
+    @Test @MainActor func keyboardSoundPreferencesUseSafeDefaultsAndRestoreIndependently() throws {
+        let defaults = ExperienceDefaults(["largeKeyWeight": "old-preset", "keyboardOutputUID": "",
+                                           "keyboardOutputName": "Old device", "keyboardVolume": 0.7])
+        let (model, _, root) = try fixture(defaults, musicModeAvailable: false)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        #expect(model.adaptiveTypingEnabled && model.keyboardAudio.adaptiveTypingEnabled)
+        #expect(model.largeKeyWeight == .original && model.keyboardOutputUID == nil && model.keyboardOutputName == nil)
+
+        model.adaptiveTypingEnabled = false
+        model.largeKeyWeight = .strong
+        let output = KeyboardOutputDevice(id: "offline-test-device", name: "Desk speakers", deviceID: 42)
+        model.keyboardAudio.routing.replaceDevices([output], defaultID: output.deviceID)
+        model.keyboardOutputUID = output.id
+        #expect(model.keyboardOutputName == output.name)
+        #expect(!model.keyboardAudio.adaptiveTypingEnabled && model.keyboardAudio.largeKeyWeight == .strong)
+        let (restored, _, restoredRoot) = try fixture(defaults, musicModeAvailable: false)
+        defer { restored.shutdown(); try? FileManager.default.removeItem(at: restoredRoot) }
+        #expect(restored.keyboardOutputUID == output.id && restored.keyboardOutputName == output.name)
+        #expect(restored.keyboardAudio.routing.preferredUID == output.id)
+        #expect(!restored.adaptiveTypingEnabled && restored.largeKeyWeight == .strong)
+        #expect(restored.keyboardAudio.largeKeyWeight == .strong && restored.keyboardVolume == 0.7)
+        restored.keyboardOutputUID = nil
+        #expect(defaults.string(forKey: "keyboardOutputUID") == nil)
+        #expect(restored.keyboardOutputName == nil && restored.largeKeyWeight == .strong)
+    }
+
     @Test @MainActor func quickStatisticsFollowTheLocalDay() throws {
         let (model, _, root) = try fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }

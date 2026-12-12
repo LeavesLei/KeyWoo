@@ -244,6 +244,23 @@ enum KeyboardSoundKeyFamily: Int, CaseIterable, Sendable {
     }
 }
 
+enum LargeKeyWeight: String, CaseIterable, Identifiable, Sendable {
+    case light, original, strong
+    var id: Self { self }
+
+    func gain(for code: UInt16) -> Float {
+        switch code {
+        case 49, 36, 76, 51:
+            switch self {
+            case .light: return 0.72
+            case .original: return 1
+            case .strong: return 1.35
+            }
+        default: return 1
+        }
+    }
+}
+
 struct KeyboardSoundSnapshot: Sendable {
     var attacks: UInt64 = 0
     var releases: UInt64 = 0
@@ -808,6 +825,8 @@ private struct KeyboardSoundCommand {
     var generation: UInt64 = 0
     var previewGeneration: UInt64 = 0
     var pan: Float = 0
+    var weight: Float = 1
+    var adaptive = false
     var enqueuedHostTime: UInt64 = 0
 }
 
@@ -845,12 +864,40 @@ private final class KeyboardSoundRenderCore: @unchecked Sendable {
     private var smoothedVolume: Float = 0.55
     private let volumeSmoothing: Float = Float(1 - exp(-1 / (KeyboardSoundBank.rate * 0.005)))
 
+    // Frame times share the sample clock with onsets, including offline rendering.
+    // Two successive short intervals recognize a run; a simultaneous chord
+    // counts as one contact and an isolated double tap keeps its natural decay.
+    private struct TypingCadence {
+        var lastAttack: UInt64?
+        var previousGap: UInt64 = .max
+        var decay: Float = 1
+
+        mutating func tailDecay(at frame: UInt64, attack: Bool) -> Float {
+            guard let lastAttack else {
+                if attack { self.lastAttack = frame }
+                return 1
+            }
+            let gap = frame - lastAttack
+            if !attack { return gap < 6_720 ? decay : 1 }
+            if gap < 384 { return decay } // Chord onsets within 8 ms.
+            let slowerGap = max(previousGap, gap)
+            self.lastAttack = frame
+            previousGap = gap
+            // Fade in continuously from 140 ms between keys to 55 ms.
+            let strength = Float(6_720 - min(6_720, max(2_640, slowerGap))) / 4_080
+            decay = 1 - strength * 0.00052
+            return decay
+        }
+    }
+    private var physicalCadence = TypingCadence(), previewCadence = TypingCadence()
+
     private struct Voice {
         var clip = -1, cursor = 0, wait = 0, fade = -1
         var key: UInt16 = 0
         var released = false, preview = false
         var serial: UInt64 = 0, startFrame: UInt64 = 0
         var gainL: Float = 1, gainR: Float = 1
+        var tailGain: Float = 1, tailDecay: Float = 1
         // Immutable clip storage belongs to bank, which outlives every voice.
         var samples: UnsafePointer<Float>? = nil
         var sampleFrames = 0, channels = 1
@@ -881,20 +928,23 @@ private final class KeyboardSoundRenderCore: @unchecked Sendable {
     func setActive(_ value: Bool) { KWAtomicCounterStore(active, value ? 1 : 0) }
     func invalidateVoices() { KWAtomicCounterStore(generation, KWAtomicCounterLoad(generation) &+ 1) }
     func invalidatePreviews() { KWAtomicCounterStore(previewGeneration, KWAtomicCounterLoad(previewGeneration) &+ 1) }
-    func enqueue(clip: Int, key: UInt16, released: Bool, preview: Bool, pan: Float) {
+    func enqueue(clip: Int, key: UInt16, released: Bool, preview: Bool, pan: Float, weight: Float, adaptive: Bool) {
         let write = KWAtomicCounterLoad(writeIndex), read = KWAtomicCounterLoad(readIndex)
         guard write - read < UInt64(Self.queueCapacity) else {
             KWAtomicCounterStore(dropped, KWAtomicCounterLoad(dropped) &+ 1); return
         }
         commands[Int(write % UInt64(Self.queueCapacity))] = KeyboardSoundCommand(clip: clip, key: key,
             released: released, preview: preview, generation: KWAtomicCounterLoad(generation),
-            previewGeneration: KWAtomicCounterLoad(previewGeneration), pan: pan, enqueuedHostTime: mach_absolute_time())
+            previewGeneration: KWAtomicCounterLoad(previewGeneration), pan: pan,
+            weight: weight, adaptive: adaptive, enqueuedHostTime: mach_absolute_time())
         KWAtomicCounterStore(writeIndex, write &+ 1)
     }
     /// Caller has stopped the device callback (or uses the single-thread offline
     /// harness). This is never used to recycle queue slots under a live reader.
     func clearWhileQuiescent() {
         invalidateVoices()
+        physicalCadence = TypingCadence()
+        previewCadence = TypingCadence()
         localGeneration = KWAtomicCounterLoad(generation)
         localPreviewGeneration = KWAtomicCounterLoad(previewGeneration)
         KWAtomicCounterStore(readIndex, KWAtomicCounterLoad(writeIndex))
@@ -921,12 +971,22 @@ private final class KeyboardSoundRenderCore: @unchecked Sendable {
             if command.released { releases &+= 1 }
             return
         }
+        let decay: Float
+        if command.preview {
+            decay = previewCadence.tailDecay(at: frameTime, attack: !command.released)
+        } else {
+            decay = physicalCadence.tailDecay(at: frameTime, attack: !command.released)
+        }
+        let tailDecay: Float = command.adaptive ? decay : 1
         var index = -1, oldest = UInt64.max, activeCount = 0
         var wait = 0
         for candidate in 0..<Self.maximumVoices {
             let voice = voices[candidate]
             if voice.clip < 0 { if index < 0 { index = candidate }; continue }
             activeCount += 1
+            if !command.released && voice.preview == command.preview && tailDecay < voice.tailDecay {
+                voices[candidate].tailDecay = tailDecay
+            }
             if command.released && !voice.released && voice.key == command.key && voice.preview == command.preview {
                 let age = frameTime >= voice.startFrame ? Int(frameTime - voice.startFrame) : 0
                 let minimumGate = command.preview ? 3_360 : 576
@@ -947,10 +1007,10 @@ private final class KeyboardSoundRenderCore: @unchecked Sendable {
         let densityGain = Float(1 / sqrt(1 + 0.08 * Double(max(0, activeCount - 8))))
         let pan = max(-0.12, min(0.12, command.pan))
         let clip = bank.clips[command.clip]
-        let gain = densityGain * (normalizationEnabled ? clip.normalizationGain : 1)
+        let gain = densityGain * (normalizationEnabled ? clip.normalizationGain : 1) * command.weight
         voices[index] = Voice(clip: command.clip, wait: wait, key: command.key, released: command.released,
             preview: command.preview, serial: serial, startFrame: frameTime,
-            gainL: gain * (1 - max(0, pan)), gainR: gain * (1 + min(0, pan)),
+            gainL: gain * (1 - max(0, pan)), gainR: gain * (1 + min(0, pan)), tailDecay: tailDecay,
             samples: UnsafePointer(clip.samples), sampleFrames: clip.frames, channels: clip.channels)
         if command.released { releases &+= 1 } else { attacks &+= 1 }
         maximumActive = max(maximumActive, min(Self.maximumVoices, activeCount + 1))
@@ -959,6 +1019,8 @@ private final class KeyboardSoundRenderCore: @unchecked Sendable {
         let epoch = KWAtomicCounterLoad(generation)
         let previewEpoch = KWAtomicCounterLoad(previewGeneration)
         if epoch != localGeneration || previewEpoch != localPreviewGeneration {
+            if epoch != localGeneration { physicalCadence = TypingCadence() }
+            previewCadence = TypingCadence()
             for index in 0..<Self.maximumVoices where voices[index].clip >= 0 {
                 guard epoch != localGeneration || voices[index].preview else { continue }
                 // A reset must not later start an already queued return click.
@@ -1011,6 +1073,13 @@ private final class KeyboardSoundRenderCore: @unchecked Sendable {
                     let samples = voices[index].samples!
                     var sampleL = samples[cursor * channels]
                     var sampleR = samples[cursor * channels + (channels == 2 ? 1 : 0)]
+                    // Preserve the first 18 ms of both press and release. Only
+                    // the resonant portion of an overlapping sample is shaped.
+                    if voices[index].tailDecay < 1 && cursor >= 864 {
+                        voices[index].tailGain *= voices[index].tailDecay
+                        sampleL *= voices[index].tailGain
+                        sampleR *= voices[index].tailGain
+                    }
                     if voices[index].fade >= 0 {
                         let fadeGain = Float(voices[index].fade) / 240
                         sampleL *= fadeGain; sampleR *= fadeGain
@@ -1070,6 +1139,8 @@ final class KeyboardSoundEngine: ObservableObject {
             }
         }
     }
+    var adaptiveTypingEnabled = true
+    var largeKeyWeight: LargeKeyWeight = .original
     var quality: KeyboardSoundQuality = .original {
         didSet { if quality != oldValue { cancelPreview() } }
     }
@@ -1077,13 +1148,22 @@ final class KeyboardSoundEngine: ObservableObject {
     @Published private(set) var errorMessage: String?
     @Published private(set) var outputLevel = 0.0
     @Published private(set) var isRunning = false
+    let routing: KeyboardAudioRouting
     private let audioDeviceEnabled: Bool
+    private var wantsHardwarePlayback = false
+    private var hardwareBinding: AudioDeviceID?
+    private var hardwareGraphRevision: UInt64 = 0
+    var hardwareOutputDeviceID: AudioDeviceID? {
+        guard let engine, engine.isRunning else { return nil }
+        return engine.outputNode.auAudioUnit.deviceID
+    }
+    func selectOutputDevice(uid: String?) { routing.select(uid: uid) }
     private let bank: KeyboardSoundBank
     private let core: KeyboardSoundRenderCore
     private var engine: AVAudioEngine?
     private var observer: NSObjectProtocol?
     private var meterTimer: Timer?
-    private var held: [UInt16: (variant: Int, quality: KeyboardSoundQuality)] = [:]
+    private var held: [UInt16: (variant: Int, quality: KeyboardSoundQuality, weight: Float)] = [:]
     private var variantCounter = 0
     private var previewTask: Task<Void, Never>?
     var heldKeyCount: Int { held.count }
@@ -1106,10 +1186,12 @@ final class KeyboardSoundEngine: ObservableObject {
          normalizationEnabled: Bool = true) {
         precondition(normalizationEnabled || !audioDeviceEnabled, "Raw output is reserved for offline calibration verification.")
         self.audioDeviceEnabled = audioDeviceEnabled
+        routing = KeyboardAudioRouting(observeHardware: audioDeviceEnabled)
         let bank = recordingResourceURL.map { KeyboardSoundBank(resourceURL: $0) } ?? KeyboardSoundBank.shared
         self.bank = bank
         core = KeyboardSoundRenderCore(bank: bank, normalizationEnabled: normalizationEnabled)
         held.reserveCapacity(128)
+        routing.onRouteChange = { [weak self] in self?.reconcileHardwareRoute() }
     }
     deinit {
         previewTask?.cancel()
@@ -1129,8 +1211,16 @@ final class KeyboardSoundEngine: ObservableObject {
             // before first audio, so a zero-volume launch is exactly silent.
             core.clearWhileQuiescent()
             if audioDeviceEnabled {
-                if engine == nil { configureEngine() }
-                try engine?.start()
+                wantsHardwarePlayback = true
+                try routing.activate { deviceID in
+                    // Also dispose of an unsuccessful explicit-device attempt
+                    // before opening the system fallback with a fresh graph.
+                    disposeHardwareGraph()
+                    let next = try configureEngine(deviceID: deviceID)
+                    try next.start()
+                    hardwareBinding = deviceID
+                    return next.outputNode.auAudioUnit.deviceID
+                }
             }
             core.setActive(true); isRunning = true
             if audioDeviceEnabled && meterTimer == nil {
@@ -1139,14 +1229,19 @@ final class KeyboardSoundEngine: ObservableObject {
                 }
             }
         } catch {
-            core.setActive(false); isRunning = false
+            stopRendering()
             errorMessage = L("键盘音效无法启动，请重新开启音效。")
         }
     }
     func stop() {
+        wantsHardwarePlayback = false
+        stopRendering()
+    }
+    private func stopRendering() {
         cancelPreview()
         core.setActive(false)
-        engine?.stop()
+        disposeHardwareGraph()
+        routing.clearActive()
         core.clearWhileQuiescent()
         held.removeAll(keepingCapacity: true)
         meterTimer?.invalidate(); meterTimer = nil
@@ -1156,13 +1251,14 @@ final class KeyboardSoundEngine: ObservableObject {
         guard isRunning, held[keyCode] == nil else { return }
         cancelPreview()
         let variant = variantCounter
-        variantCounter &+= 1; held[keyCode] = (variant, quality)
-        enqueue(keyCode: keyCode, released: false, variant: variant, quality: quality, preview: false)
+        let weight = largeKeyWeight.gain(for: keyCode)
+        variantCounter &+= 1; held[keyCode] = (variant, quality, weight)
+        enqueue(keyCode: keyCode, released: false, variant: variant, quality: quality, preview: false, weight: weight)
     }
     func noteOff(keyCode: UInt16) {
         // A held key releases with the same recording as its original attack.
         guard isRunning, let press = held.removeValue(forKey: keyCode) else { return }
-        enqueue(keyCode: keyCode, released: true, variant: press.variant, quality: press.quality, preview: false)
+        enqueue(keyCode: keyCode, released: true, variant: press.variant, quality: press.quality, preview: false, weight: press.weight)
     }
     /// Focus/mode reset is a brief fade, not a synthetic set of key-up sounds.
     func releaseAll() {
@@ -1187,7 +1283,9 @@ final class KeyboardSoundEngine: ObservableObject {
                     (1250, [49, 0]), (1427, [0]), (1563, [0]), (1739, [0]),
                     (1875, [36, 56, 0]), (2052, [0]), (2188, [48])]
         } else {
-            hits = [(0, [0]), (140, [1]), (280, [2]), (540, [49]), (850, [36]), (1150, [51])]
+            // A short run followed by a spaced Return/Backspace pair lets
+            // the same audition demonstrate density and large-key balance.
+            hits = [(0, [0]), (85, [1]), (160, [2]), (235, [49]), (315, [3]), (650, [36]), (960, [51])]
         }
         previewTask = Task { @MainActor [weak self] in
             let clock = ContinuousClock()
@@ -1209,19 +1307,50 @@ final class KeyboardSoundEngine: ObservableObject {
         guard isRunning else { return }
         let selected = variant ?? variantCounter
         if variant == nil { variantCounter &+= 1 }
-        enqueue(keyCode: keyCode, released: false, variant: selected, quality: quality, preview: true)
-        enqueue(keyCode: keyCode, released: true, variant: selected, quality: quality, preview: true)
+        let weight = largeKeyWeight.gain(for: keyCode)
+        enqueue(keyCode: keyCode, released: false, variant: selected, quality: quality, preview: true, weight: weight)
+        enqueue(keyCode: keyCode, released: true, variant: selected, quality: quality, preview: true, weight: weight)
     }
-    private func enqueue(keyCode: UInt16, released: Bool, variant: Int, quality: KeyboardSoundQuality, preview: Bool) {
+    private func enqueue(keyCode: UInt16, released: Bool, variant: Int, quality: KeyboardSoundQuality, preview: Bool, weight: Float) {
         let family = KeyboardSoundKeyFamily.forKeyCode(keyCode)
         let clip = bank.index(style: style, key: keyCode, released: released, variant: variant, quality: quality)
         // Very narrow mechanical placement; wide stereo would make rapid text
         // entry tiring. Large keys remain centered.
         let pan: Float = !style.isRecorded && family == .ordinary ? Float(Int(keyCode) % 7 - 3) * 0.025 : 0
-        core.enqueue(clip: clip, key: keyCode, released: released, preview: preview, pan: pan)
+        core.enqueue(clip: clip, key: keyCode, released: released, preview: preview, pan: pan,
+                     weight: weight, adaptive: adaptiveTypingEnabled)
     }
-    private func configureEngine() {
+    private func disposeHardwareGraph() {
+        if let observer { NotificationCenter.default.removeObserver(observer); self.observer = nil }
+        engine?.stop()
+        engine = nil
+        hardwareBinding = nil
+    }
+    private func reconcileHardwareRoute() {
+        guard wantsHardwarePlayback else { return }
+        // The same physical device can be selected explicitly or reached via
+        // the default. Pinning/unpinning must rebind even if it sounds identical.
+        let binding = routing.preferredDevice?.deviceID
+        let desired = binding ?? routing.defaultDeviceID
+        if hardwareBinding == binding, let desired, hardwareOutputDeviceID == desired {
+            routing.confirmActive(deviceID: desired)
+            return
+        }
+        stopRendering()
+        start()
+    }
+
+    private func configureEngine(deviceID: AudioDeviceID?) throws -> AVAudioEngine {
+        guard deviceID != nil || KeyboardAudioRouting.systemDefaultOutputID() != nil else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioHardwareBadDeviceError))
+        }
         let newEngine = AVAudioEngine(), core = core
+        let output = newEngine.outputNode
+        if let deviceID { try output.auAudioUnit.setDeviceID(deviceID) }
+        let hardwareFormat = output.outputFormat(forBus: 0)
+        guard hardwareFormat.sampleRate > 0, hardwareFormat.channelCount > 0 else {
+            throw NSError(domain: NSOSStatusErrorDomain, code: Int(kAudioHardwareBadDeviceError))
+        }
         let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 2)!
         let source = AVAudioSourceNode(format: format) { _, _, count, list in
             let buffers = UnsafeMutableAudioBufferListPointer(list)
@@ -1232,15 +1361,20 @@ final class KeyboardSoundEngine: ObservableObject {
         }
         newEngine.attach(source)
         newEngine.connect(source, to: newEngine.mainMixerNode, format: format)
+        hardwareGraphRevision &+= 1
+        let revision = hardwareGraphRevision
         observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange,
                                                          object: newEngine, queue: .main) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.isRunning, self.engine?.isRunning == false else { return }
-                do { try self.engine?.start(); self.errorMessage = nil }
-                catch { self.stop(); self.errorMessage = L("键盘音效无法启动，请重新开启音效。") }
+                guard let self, self.hardwareGraphRevision == revision,
+                      let engine = self.engine, self.wantsHardwarePlayback else { return }
+                if !engine.isRunning || !self.routing.usingFallback {
+                    self.reconcileHardwareRoute()
+                }
             }
         }
         engine = newEngine
+        return newEngine
     }
     private func refreshMeter() {
         let value = min(1, diagnostics.rms * 9)

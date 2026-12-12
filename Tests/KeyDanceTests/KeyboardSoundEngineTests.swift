@@ -35,6 +35,75 @@ struct KeyboardSoundEngineTests {
         return pcm
     }
 
+    @Test func adaptiveTypingShortensRapidTailsAndRecoversAfterPause() {
+        let adaptive = engine(.laser, volume: 0.2), original = engine(.laser, volume: 0.2)
+        defer { adaptive.stop(); original.stop() }
+        original.adaptiveTypingEnabled = false
+
+        for key: UInt16 in [0, 1] {
+            adaptive.noteOn(keyCode: key); original.noteOn(keyCode: key)
+            #expect(adaptive.renderForVerification(frames: 2_640) == original.renderForVerification(frames: 2_640))
+        }
+        adaptive.noteOn(keyCode: 49); original.noteOn(keyCode: 49)
+        let shorter = adaptive.renderForVerification(frames: 8_192)
+        let longer = original.renderForVerification(frames: 8_192)
+        #expect(energy(Array(shorter.prefix(192))) > 0)
+        // Beyond the previous letter's duration, only the spacebar is audible.
+        let tailWindow = (2_400 * 2)..<(3_600 * 2)
+        let baseline = energy(Array(longer[tailWindow]))
+        #expect(baseline > 0)
+        #expect(energy(Array(shorter[tailWindow])) < baseline * 0.35)
+        #expect(adaptive.diagnostics.attacks == 3 && adaptive.diagnostics.droppedEvents == 0)
+
+        adaptive.noteOn(keyCode: 36); original.noteOn(keyCode: 36)
+        #expect(adaptive.renderForVerification(frames: 9_600) == original.renderForVerification(frames: 9_600))
+    }
+
+    @Test func aChordAloneDoesNotChangeTheRecordedTone() {
+        let adaptive = engine(.panda), original = engine(.panda)
+        defer { adaptive.stop(); original.stop() }
+        original.adaptiveTypingEnabled = false
+        for key: UInt16 in [0, 1, 2, 49] {
+            adaptive.noteOn(keyCode: key); original.noteOn(keyCode: key)
+            #expect(adaptive.renderForVerification(frames: 48) == original.renderForVerification(frames: 48))
+        }
+        #expect(adaptive.renderForVerification(frames: 12_000) == original.renderForVerification(frames: 12_000))
+    }
+
+    @Test func largeKeyWeightScalesOnlySelectedKeysIncludingTheirOriginalReleaseAndPreview() {
+        func assertLevels(_ light: [Float], _ normal: [Float], _ strong: [Float], isLarge: Bool) {
+            let originalEnergy = energy(normal)
+            #expect(originalEnergy > 0)
+            if isLarge {
+                let lightRatio = sqrt(energy(light) / originalEnergy)
+                let strongRatio = sqrt(energy(strong) / originalEnergy)
+                #expect(abs(lightRatio - 0.72) < 0.001 && abs(strongRatio - 1.35) < 0.001)
+                #expect(light.firstIndex(where: { $0 != 0 }) == normal.firstIndex(where: { $0 != 0 }))
+            } else {
+                #expect(light == normal && normal == strong)
+            }
+        }
+        for key: UInt16 in [49, 36, 76, 51, 0, 48, 56, 117] {
+            let light = engine(.panda, volume: 0.1), normal = engine(.panda, volume: 0.1), strong = engine(.panda, volume: 0.1)
+            defer { light.stop(); normal.stop(); strong.stop() }
+            let isLarge = [49, 36, 76, 51].contains(key)
+            light.largeKeyWeight = .light; strong.largeKeyWeight = .strong
+            for e in [light, normal, strong] { e.noteOn(keyCode: key) }
+            assertLevels(light.renderForVerification(frames: 24_000), normal.renderForVerification(frames: 24_000),
+                         strong.renderForVerification(frames: 24_000), isLarge: isLarge)
+
+            // The return of a held key keeps the weight of its original contact.
+            light.largeKeyWeight = .strong; strong.largeKeyWeight = .light
+            for e in [light, normal, strong] { e.noteOff(keyCode: key) }
+            assertLevels(light.renderForVerification(frames: 24_000), normal.renderForVerification(frames: 24_000),
+                         strong.renderForVerification(frames: 24_000), isLarge: isLarge)
+
+            for e in [light, normal, strong] { e.preview(keyCode: key) }
+            assertLevels(strong.renderForVerification(frames: 12_000), normal.renderForVerification(frames: 12_000),
+                         light.renderForVerification(frames: 12_000), isLarge: isLarge)
+        }
+    }
+
     @Test func silenceAndMutedStartupAreExactAndStopCannotReplayOldKeys() {
         let e = KeyboardSoundEngine(audioDeviceEnabled: false)
         e.noteOn(keyCode: 0)

@@ -25,6 +25,7 @@ enum KeyboardSoundLibraryTab: String, CaseIterable, Identifiable {
 final class KeyboardSoundPresentationState: ObservableObject {
     @Published var category: KeyboardSoundLibraryTab
     @Published var query = ""
+    @Published var soundSettingsExpanded = false
     @Published var keyboardExpanded = false
     @Published var extraKeysExpanded = false
 
@@ -196,6 +197,13 @@ struct KeyboardSoundSpaceView: View {
             }
             practice
             if presentation.keyboardExpanded { practiceKeyboard }
+            VStack(spacing: 2) {
+                Divider().accessibilityHidden(true)
+                KeyboardSoundSettings(
+                    model: model, routing: model.keyboardAudio.routing,
+                    isExpanded: $presentation.soundSettingsExpanded
+                )
+            }
         }
         .padding(20)
         .cardStyle()

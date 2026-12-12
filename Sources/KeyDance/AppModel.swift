@@ -72,6 +72,30 @@ final class AppModel: ObservableObject {
             if isKeyboardSoundMode && canChooseKeyboardSoundQuality { previewSound() }
         }
     }
+    @Published var adaptiveTypingEnabled: Bool {
+        didSet {
+            guard adaptiveTypingEnabled != oldValue else { return }
+            keyboardAudio.adaptiveTypingEnabled = adaptiveTypingEnabled
+            defaults.set(adaptiveTypingEnabled, forKey: "adaptiveTypingEnabled")
+        }
+    }
+    @Published var largeKeyWeight: LargeKeyWeight {
+        didSet {
+            guard largeKeyWeight != oldValue else { return }
+            keyboardAudio.largeKeyWeight = largeKeyWeight
+            defaults.set(largeKeyWeight.rawValue, forKey: "largeKeyWeight")
+        }
+    }
+    @Published private(set) var keyboardOutputName: String?
+    @Published var keyboardOutputUID: String? {
+        didSet {
+            guard keyboardOutputUID != oldValue else { return }
+            keyboardOutputName = keyboardAudio.routing.devices.first { $0.id == keyboardOutputUID }?.name
+            defaults.set(keyboardOutputName, forKey: "keyboardOutputName")
+            defaults.set(keyboardOutputUID, forKey: "keyboardOutputUID")
+            keyboardAudio.selectOutputDevice(uid: keyboardOutputUID)
+        }
+    }
     @Published private(set) var favoriteKeyboardSounds: Set<KeyboardSoundStyle> {
         didSet { defaults.set(favoriteKeyboardSounds.map(\.rawValue).sorted(), forKey: "favoriteKeyboardSounds") }
     }
@@ -230,6 +254,11 @@ final class AppModel: ObservableObject {
         experienceMode = musicModeAvailable ? (AppExperienceMode(rawValue: defaults.string(forKey: "experienceMode") ?? "music") ?? .music) : .keyboardSounds
         keyboardSoundStyle = KeyboardSoundStyle(rawValue: defaults.string(forKey: "keyboardSoundStyle") ?? "red") ?? .red
         keyboardSoundQuality = KeyboardSoundQuality(rawValue: defaults.string(forKey: "keyboardSoundQuality") ?? "") ?? .original
+        adaptiveTypingEnabled = defaults.object(forKey: "adaptiveTypingEnabled") as? Bool ?? true
+        largeKeyWeight = defaults.string(forKey: "largeKeyWeight").flatMap(LargeKeyWeight.init(rawValue:)) ?? .original
+        let savedOutput = defaults.string(forKey: "keyboardOutputUID").flatMap { $0.isEmpty ? nil : $0 }
+        keyboardOutputUID = savedOutput
+        keyboardOutputName = savedOutput == nil ? nil : defaults.string(forKey: "keyboardOutputName")
         favoriteKeyboardSounds = Set((defaults.stringArray(forKey: "favoriteKeyboardSounds") ?? [])
             .compactMap(KeyboardSoundStyle.init(rawValue:)))
         keyboardMuted = defaults.bool(forKey: "keyboardMuted")
@@ -266,6 +295,9 @@ final class AppModel: ObservableObject {
         modifierSoundsEnabled = defaults.bool(forKey: "modifierSounds")
         AppLocalization.language = language
         defaults.set(language == .system ? nil : [language.rawValue], forKey: "AppleLanguages")
+        self.keyboardAudio.adaptiveTypingEnabled = adaptiveTypingEnabled
+        self.keyboardAudio.largeKeyWeight = largeKeyWeight
+        self.keyboardAudio.selectOutputDevice(uid: keyboardOutputUID)
         self.keyboardAudio.style = keyboardSoundStyle
         self.keyboardAudio.quality = keyboardSoundQuality
         self.keyboardAudio.volume = effectiveKeyboardVolume
