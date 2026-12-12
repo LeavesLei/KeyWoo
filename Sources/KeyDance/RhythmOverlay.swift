@@ -406,8 +406,7 @@ private struct RhythmFrameCanvas: View {
     }
 }
 
-/// Pure geometry for the music-only layer. Normalized horizontal bounds keep
-/// both regions outside a central dark gap, even during the strongest beat.
+/// Spectral envelopes for the two sides of the bottom light.
 enum EdgeMusicGeometry {
     enum Profile: Equatable { case bass, detail }
 
@@ -421,6 +420,9 @@ enum EdgeMusicGeometry {
         let crestHeight: Double
         let crestOpacity: Double
         let hue: Double
+        let innerHue: Double
+        let innerHeightRatio: Double
+        let innerLight: Double
         let profile: Profile
         let shoulder: Double
     }
@@ -445,6 +447,11 @@ enum EdgeMusicGeometry {
         // Anchors never follow beat or time. Each side gets its own spectral
         // shape; total loudness must not overwrite the difference between them.
         let transient = pow(beat, 0.70) * sqrt(level)
+        // A floor keeps tiny differences near silence from swinging the palette.
+        let totalBand = 0.22 + shape.low + shape.mid + shape.high
+        let bassShare = shape.low / totalBand
+        let midShare = shape.mid / totalBand
+        let highShare = shape.high / totalBand
         func band(low: Double, mid: Double, high: Double, left: Bool) -> Double {
             // The normalized soft mapping leaves headroom in loud mixtures.
             let right = (low * 0.08 + mid * 0.48 + high * 0.68) / 1.24
@@ -483,9 +490,220 @@ enum EdgeMusicGeometry {
                           crestHeight: reducedMotion ? 19
                               : (left ? 10 + body * 48 : 12 + body * 43) * sqrt(gain) + beatLift,
                           crestOpacity: min(0.54, (steadyLight + localBeat * 0.26) * gain * room),
-                          hue: left ? 0.51 + mid * 0.035 : 0.72 + high * 0.045,
+                          hue: left ? 0.51 - 0.09 * bassShare + 0.10 * midShare
+                                    : 0.70 + 0.22 * highShare - 0.06 * midShare,
+                          innerHue: left ? 0.59 + 0.12 * midShare - 0.12 * bassShare
+                                         : 0.74 + 0.14 * midShare + 0.13 * highShare,
+                          innerHeightRatio: reducedMotion ? 0.57 : 0.45 + 0.26 * midShare,
+                          innerLight: 0.20 + 0.60 * midShare + 0.28 * highShare,
                           profile: left ? .bass : .detail, shoulder: shoulder)
         }
+    }
+}
+
+/// The music footprint and keyboard deformation share the same horizontal
+/// domain. Transport samples the existing light (including its color) at the
+/// inverse of the push; it does not draw a second wave at the destination.
+struct EdgeLightField {
+    struct Sample {
+        let height: Double
+        let opacity: Double
+        let hue: Double
+        let sourceX: Double
+        let innerHeight: Double
+        let innerHue: Double
+        let innerLight: Double
+        let crestLight: Double
+    }
+
+    private struct Disturbance {
+        let x: Double
+        let radius: Double
+        let strength: Double
+        let followsLight: Bool
+    }
+
+    private struct Push {
+        let time: TimeInterval
+        let strength: Double
+        let isSpace: Bool
+
+        func expansion(at time: TimeInterval) -> Double {
+            let age = time - self.time
+            return strength * EdgeLightField.ease(age / (isSpace ? 0.34 : 0.22))
+                * (1 - EdgeLightField.ease((age - (isSpace ? 0.36 : 0.23)) / (isSpace ? 0.46 : 0.32)))
+        }
+    }
+
+    private let regions: [EdgeMusicGeometry.Region]
+    private let bass: Double
+    private let mids: Double
+    private let treble: Double
+    private let beat: Double
+    private let expansion: Double
+    private let fronts: [Disturbance]
+    private let disturbances: [Disturbance]
+    private let reducedMotion: Bool
+    let musicPresence: Double
+
+    init(spectrum: AudioSpectrum, dynamics: RhythmDynamics, time: TimeInterval, intensity: Double, reducedMotion: Bool) {
+        let shape = spectrum.contour ?? AudioContour(low: spectrum.low, mid: spectrum.mid, high: spectrum.high,
+                                                     level: spectrum.level, beat: spectrum.beat)
+        let bands = 0.22 + shape.low + shape.mid + shape.high
+        bass = shape.low / bands
+        mids = shape.mid / bands
+        treble = shape.high / bands
+        beat = shape.beat
+        let level = max(shape.level, max(shape.low, max(shape.mid, shape.high)) * 0.65)
+        musicPresence = Self.ease((level - 0.008) / 0.17)
+        self.reducedMotion = reducedMotion
+        // Typing leaves room for its own deformations while the footprint
+        // remains visible enough to carry light into and out of them.
+        let engagement = dynamics.meterEnergy(at: time) * 0.55
+        regions = EdgeMusicGeometry.regions(spectrum: spectrum, time: time, intensity: intensity,
+                                            keyboardDrive: 0, reducedMotion: reducedMotion,
+                                            keyboardEnergy: engagement)
+        var pushes: [Push] = []
+        var local: [Disturbance] = []
+        var movingFronts: [Disturbance] = []
+        if musicPresence > 0 {
+            // Include a push that was visible when a still-active small key
+            // joined it, even if the push has since completed.
+            for pulse in dynamics.recentAccents {
+                let age = time - pulse.time
+                guard age >= 0, age < 1.13 else { continue }
+                let isSpace = pulse.profile.kind == .space
+                let gain = min(1.8, pulse.strength / pulse.profile.impact)
+                let strength = (isSpace ? 0.94 : 0.52) * (0.68 + 0.32 * pulse.accentCharge) * gain
+                pushes.append(Push(time: pulse.time, strength: strength, isSpace: isSpace))
+                if isSpace && !reducedMotion {
+                    let front = Self.ease(age / 0.085) * (1 - Self.ease((age - 0.30) / 0.26))
+                        * min(1, strength / 0.88)
+                    if front > 0 {
+                        let x = 0.63 + 0.29 * Self.ease(age / 0.39)
+                        movingFronts.append(Disturbance(x: x, radius: 0.115, strength: front, followsLight: false))
+                    }
+                }
+            }
+            for pulse in dynamics.pulses {
+                let age = time - pulse.time
+                guard age >= 0, age < 0.305 else { continue }
+                let gain = min(1.8, pulse.strength / pulse.profile.impact)
+                switch pulse.profile.kind {
+                case .space, .returnKey:
+                    let space = pulse.profile.kind == .space
+                    let strike = Self.ease(age / 0.030) * (1 - Self.ease((age - 0.04) / 0.12))
+                    if strike > 0 {
+                        local.append(Disturbance(x: 0.5, radius: space ? 0.15 : 0.13,
+                                                 strength: (space ? 0.75 : 0.64) * strike * gain,
+                                                 followsLight: false))
+                    }
+                default:
+                    let strike = Self.ease(age / 0.035) * (1 - Self.ease((age - 0.045) / 0.26))
+                    if strike > 0 {
+                        let x = 0.10 + pulse.profile.lane * 0.80
+                        let impactExpansion = reducedMotion ? 0 : Self.expansion(pushes, at: pulse.time)
+                        local.append(Disturbance(x: Self.source(at: x, expansion: impactExpansion),
+                                                 radius: 0.082 + 0.040 * Self.ease(age / 0.27),
+                                                 strength: 0.66 * strike * gain * pulse.profile.impact / 0.24,
+                                                 followsLight: true))
+                    }
+                }
+            }
+        }
+        expansion = reducedMotion ? 0 : Self.expansion(pushes, at: time)
+        fronts = movingFronts
+        disturbances = local
+    }
+
+    func sample(at x: Double) -> Sample {
+        let source = Self.source(at: x, expansion: expansion)
+        var height = 0.0
+        var opacity = 0.0
+        var innerHeight = 0.0
+        var innerLight = 0.0
+        var hueWeight = 0.0
+        var mixedHue = 0.0
+        var mixedInnerHue = 0.0
+        for region in regions {
+            let left = region.profile == .bass
+            let u = (source - region.centerX) / region.crestRadiusX
+            let mainCenter = left ? -0.20 + mids * 0.29 : 0.22 + treble * 0.24
+            let mainWidth = left ? 0.76 + bass * 0.53 + beat * 0.15
+                                 : 0.81 - treble * 0.43 + mids * 0.12 + beat * 0.09
+            let shapeCenter = reducedMotion ? (left ? -0.18 : 0.25) : mainCenter
+            let shapeWidth = reducedMotion ? 0.86 : mainWidth
+            let sideCenter = left ? 0.51 : -0.43
+            let sideWidth = reducedMotion ? 0.62 : 0.61 + mids * 0.27
+            let sideLevel = reducedMotion ? 0.40 : region.shoulder * 0.58 + mids * 0.68
+            let peak = Self.hill((u - shapeCenter) / shapeWidth)
+            let shoulder = Self.hill((u - sideCenter) / sideWidth) * sideLevel
+            let contour = peak + (1 - peak) * shoulder
+            let light = region.crestOpacity * contour + region.bodyOpacity * shoulder * (1 - peak) * 0.27
+            height += region.crestHeight * contour
+            opacity += light
+            innerHeight += region.crestHeight * (peak * region.innerHeightRatio + shoulder * (1 - peak) * 0.76)
+            innerLight += light * region.innerLight
+            hueWeight += light
+            mixedHue += light * region.hue
+            mixedInnerHue += light * region.innerHue
+        }
+
+        // A small key starts at its screen position, then follows the same
+        // part of the light it touched as the surface continues to move.
+        let key = tanh(disturbances.reduce(0.0) { sum, hit in
+            let position = hit.followsLight ? source : x
+            return sum + hit.strength * Self.hill((position - hit.x) / hit.radius)
+        })
+        let musicalLight = musicPresence * key
+        let keyLift = reducedMotion ? 0 : musicalLight * (14 + 9 * min(1, opacity * 3))
+        height += keyLift
+        innerHeight += keyLift * 0.63
+        opacity += (0.18 + opacity * 0.13) * musicalLight
+        innerLight += 0.14 * musicalLight
+        // When a key lights a quiet part of the field, use the local spectral
+        // palette as its base. A small prior avoids jumps at the lobe boundary.
+        let position = min(1, max(0, (source - 0.16) / 0.68))
+        let leftHue = regions.first?.hue ?? 0.52
+        let rightHue = regions.last?.hue ?? 0.77
+        let palette = leftHue + (rightHue - leftHue) * position
+        let tintFloor = 0.035
+        let edge = Self.ease(min(x, 1 - x) / 0.035)
+        // The outward moving highlight is gated by existing musical light,
+        // so it can reveal the motion without drawing a separate bright pulse.
+        let rightHalfX = 0.5 + abs(x - 0.5)
+        let front = tanh(fronts.reduce(0.0) { sum, glow in
+            sum + Self.hill((rightHalfX - glow.x) / glow.radius) * glow.strength
+        })
+        let crestLight = opacity * 0.88 + front * min(0.24, hueWeight * 0.88)
+        return Sample(height: height * edge, opacity: min(0.68, opacity) * edge,
+                      hue: (mixedHue + tintFloor * palette) / (hueWeight + tintFloor),
+                      sourceX: source, innerHeight: min(height, innerHeight) * edge,
+                      innerHue: (mixedInnerHue + tintFloor * (palette + 0.06)) / (hueWeight + tintFloor),
+                      innerLight: min(0.39, innerLight) * edge,
+                      crestLight: min(0.72, crestLight) * edge)
+    }
+
+    private static func expansion(_ pushes: [Push], at time: TimeInterval) -> Double {
+        let combined = pushes.reduce(0.0) { $0 + $1.expansion(at: time) }
+        return 1.65 * tanh(combined / 1.65)
+    }
+
+    private static func source(at x: Double, expansion: Double) -> Double {
+        // Each half is monotonically mapped onto itself with matching center
+        // slopes. A stronger push can carry light farther without edge clipping.
+        let signed = 2 * x - 1
+        return 0.5 + 0.5 * signed / (1 + expansion * (1 - abs(signed)))
+    }
+
+    private static func ease(_ value: Double) -> Double {
+        let t = min(1, max(0, value))
+        return t * t * (3 - 2 * t)
+    }
+
+    private static func hill(_ x: Double) -> Double {
+        let level = max(0, 1 - x * x)
+        return level * level
     }
 }
 
@@ -568,18 +786,24 @@ enum RhythmPainter {
         let tapLevel = tanh(taps)
         let accentLevel = tanh(accent)
         let keyboardDrive = 1 - exp(-(energy * 1.55 + tapLevel * 0.85 + accentLevel * 1.05) * intensity)
-        // Music is rendered in its own two edge-local regions, below the
-        // untouched keyboard layer. Silence contributes no drawing commands.
-        drawEdgeMusic(context: &context, size: size, spectrum: spectrum, time: time,
-                      intensity: intensity, keyboardDrive: keyboardDrive,
-                      keyboardEnergy: energy, reducedMotion: reducedMotion, flashesEnabled: flashesEnabled)
+        func rippleLight(at x: Double) -> Double {
+            let sum = ripples.reduce(0.0) { total, ripple in
+                let distance = abs(x * 2 - 1 - ripple.origin)
+                let offset = (distance - ripple.position) / ripple.width
+                return total + ripple.light * exp(-0.5 * offset * offset)
+            }
+            return 1 - exp(-sum * intensity)
+        }
+        let field = EdgeLightField(spectrum: spectrum, dynamics: dynamics, time: time,
+                                   intensity: intensity, reducedMotion: reducedMotion)
+        let musicPresence = field.musicPresence
         let drive = keyboardDrive
-        guard drive > 0.001 else { return }
+        guard max(drive, musicPresence) > 0.001 else { return }
         let movement = reducedMotion ? 0.0 : 1.0
         let phase = time.truncatingRemainder(dividingBy: 24) / 24 * .pi * 2
         let rise = 52 + (drive * 38 + tapLevel * 8 + accentLevel * 28) * movement
         let spread = 0.34 + (drive * 0.12 + accentLevel * 0.08) * movement
-        let colors = [Color(red: 0.12, green: 0.76, blue: 0.98),
+        let fallbackColors = [Color(red: 0.12, green: 0.76, blue: 0.98),
                       Color(red: 0.30, green: 0.48, blue: 1),
                       Color(red: 0.70, green: 0.35, blue: 0.98)]
 
@@ -595,117 +819,86 @@ enum RhythmPainter {
                 .init(color: .clear, location: 1)
             ]), center: .zero, startRadius: 0, endRadius: vertical))
         }
-        for index in 0..<3 {
-            let drift = sin(phase + Double(index) * 1.9) * 0.025 * movement * drive
-            let x = size.width * (0.20 + Double(index) * 0.30 + drift)
-            plume(center: CGPoint(x: x, y: size.height + 8), horizontal: size.width * spread,
-                  vertical: min(size.height + 4, rise * (index == 1 ? 1.0 : 0.88)),
-                  color: colors[index], opacity: 0.66 * drive)
+        let keyboardPresence = 1 - musicPresence
+        if drive * keyboardPresence > 0.001 {
+            for index in 0..<3 {
+                let drift = sin(phase + Double(index) * 1.9) * 0.025 * movement * drive
+                let x = size.width * (0.20 + Double(index) * 0.30 + drift)
+                plume(center: CGPoint(x: x, y: size.height + 8), horizontal: size.width * spread,
+                      vertical: min(size.height + 4, rise * (index == 1 ? 1.0 : 0.88)),
+                      color: fallbackColors[index], opacity: 0.66 * drive * keyboardPresence)
+            }
         }
 
-        // Each ripple has two mirrored crests. Blend their light before drawing
-        // the ribbon so fast typing can overlap without stacking bright layers.
-        var ribbon = Path()
-        ribbon.move(to: CGPoint(x: -16, y: size.height + 14))
-        var stops: [Gradient.Stop] = []
-        let samples = 56
+        // One profile per screen position. As music fades, the very same
+        // ribbon returns to its keyboard-only shape without a mode switch.
+        var crest = Path()
+        var inner = Path()
+        var bodyStops: [Gradient.Stop] = []
+        var crestStops: [Gradient.Stop] = []
+        var innerStops: [Gradient.Stop] = []
+        let samples = 96
+        let inset = 16 * keyboardPresence
+        let bottom = size.height
+        let lightScale = flashesEnabled && !reducedMotion ? 1.0 : 0.78
         for index in 0...samples {
             let t = Double(index) / Double(samples)
-            let sum = ripples.reduce(0.0) { total, ripple in
-                let distance = abs(t * 2 - 1 - ripple.origin)
-                let offset = (distance - ripple.position) / ripple.width
-                return total + ripple.light * exp(-0.5 * offset * offset)
-            }
-            let light = 1 - exp(-sum * intensity)
+            let x = t * (size.width + 2 * inset) - inset
+            let sample = field.sample(at: t)
+            let light = keyboardPresence > 0 ? rippleLight(at: t) : 0
             let taper = pow(max(0, sin(.pi * t)), 0.30)
             let wave = 0.83 + 0.17 * sin(t * .pi * 3.4 + phase * movement)
             let baseLift = (5 + (drive * 18 + tapLevel * 6 + accentLevel * 10) * movement) * wave
-            let lift = (baseLift + 38 * light) * taper
-            ribbon.addLine(to: CGPoint(x: t * (size.width + 32) - 16, y: size.height - lift))
-            let tint = Color(hue: 0.52 + 0.25 * t, saturation: 0.80 - 0.38 * light, brightness: 1)
+            let lift = (baseLift + 38 * light) * taper * keyboardPresence + sample.height * musicPresence
+            let point = CGPoint(x: x, y: bottom - min(bottom - 1, lift))
+            let inside = CGPoint(x: x, y: bottom - min(bottom - 1, sample.innerHeight * musicPresence))
+            if index == 0 {
+                crest.move(to: point)
+                inner.move(to: inside)
+            } else {
+                crest.addLine(to: point)
+                inner.addLine(to: inside)
+            }
+
+            let keyHue = 0.52 + 0.25 * t
+            let hue = keyHue * keyboardPresence + sample.hue * musicPresence
             let baseOpacity = drive * (0.49 + 0.08 * taper)
-            let crestOpacity = light * (flashesEnabled ? 0.76 : 0.58)
-            let opacity = baseOpacity + (1 - baseOpacity) * crestOpacity
-            stops.append(.init(color: tint.opacity(opacity), location: t))
+            let keyOpacity = baseOpacity + (1 - baseOpacity) * light * (flashesEnabled ? 0.76 : 0.58)
+            let musicOpacity = sample.opacity * musicPresence * lightScale
+            let opacity = keyOpacity * keyboardPresence + musicOpacity * 0.74
+            bodyStops.append(.init(color: Color(hue: hue, saturation: 0.80 - 0.38 * light,
+                                                brightness: 1).opacity(opacity), location: t))
+            if musicPresence > 0 {
+                crestStops.append(.init(color: Color(hue: hue, saturation: 0.36, brightness: 1)
+                    .opacity(sample.crestLight * musicPresence * lightScale), location: t))
+                innerStops.append(.init(color: Color(hue: sample.innerHue, saturation: 0.66, brightness: 1)
+                    .opacity(sample.innerLight * musicPresence * lightScale), location: t))
+            }
         }
-        ribbon.addLine(to: CGPoint(x: size.width + 16, y: size.height + 14))
-        ribbon.closeSubpath()
+        var body = crest
+        let bottomRight = CGPoint(x: size.width + inset, y: bottom + 14)
+        let bottomLeft = CGPoint(x: -inset, y: bottom + 14)
+        body.addLine(to: bottomRight)
+        body.addLine(to: bottomLeft)
+        body.closeSubpath()
+        inner.addLine(to: bottomRight)
+        inner.addLine(to: bottomLeft)
+        inner.closeSubpath()
+        let start = CGPoint(x: -inset, y: bottom)
+        let end = CGPoint(x: size.width + inset, y: bottom)
         context.drawLayer { layer in
             layer.addFilter(.blur(radius: 8))
-            layer.fill(ribbon, with: .linearGradient(
-                Gradient(stops: stops),
-                startPoint: CGPoint(x: -16, y: size.height), endPoint: CGPoint(x: size.width + 16, y: size.height)))
+            layer.fill(body, with: .linearGradient(Gradient(stops: bodyStops), startPoint: start, endPoint: end))
+            if musicPresence > 0 {
+                layer.fill(inner, with: .linearGradient(Gradient(stops: innerStops), startPoint: start, endPoint: end))
+            }
         }
-    }
-
-    private static func drawEdgeMusic(context: inout GraphicsContext, size: CGSize, spectrum: AudioSpectrum,
-                                      time: TimeInterval, intensity: Double, keyboardDrive: Double, keyboardEnergy: Double,
-                                      reducedMotion: Bool, flashesEnabled: Bool) {
-        let regions = EdgeMusicGeometry.regions(spectrum: spectrum, time: time, intensity: intensity,
-                                                keyboardDrive: keyboardDrive, reducedMotion: reducedMotion,
-                                                keyboardEnergy: keyboardEnergy)
-        // Fixed, asymmetric shoulders read as a low rolling wave instead of
-        // two identical circles. The right shoulder follows mid/high balance;
-        // its anchor and every horizontal control point remain stationary.
-        func wave(center: Double, radius: Double, height: Double, region: EdgeMusicGeometry.Region) -> Path {
-            func point(_ x: Double, _ y: Double) -> CGPoint {
-                CGPoint(x: center + radius * x, y: size.height - height * y)
-            }
-            var path = Path()
-            path.move(to: point(-1, 0))
-            if region.profile == .bass {
-                path.addCurve(to: point(-0.32, 0.88), control1: point(-0.78, 0.02), control2: point(-0.50, 0.88))
-                path.addCurve(to: point(0.16, 0.62), control1: point(-0.14, 0.88), control2: point(0, 0.62))
-                path.addCurve(to: point(0.57, region.shoulder), control1: point(0.30, 0.62),
-                              control2: point(0.40, region.shoulder))
-                path.addCurve(to: point(1, 0), control1: point(0.74, region.shoulder), control2: point(0.90, 0))
-            } else {
-                path.addCurve(to: point(-0.45, region.shoulder), control1: point(-0.81, 0),
-                              control2: point(-0.68, region.shoulder))
-                path.addCurve(to: point(-0.08, region.shoulder * 0.90), control1: point(-0.30, region.shoulder),
-                              control2: point(-0.23, region.shoulder * 0.90))
-                path.addCurve(to: point(0.29, 0.91), control1: point(0.08, region.shoulder * 0.90), control2: point(0.13, 0.91))
-                path.addCurve(to: point(1, 0), control1: point(0.58, 0.91), control2: point(0.69, 0))
-            }
-            path.addLine(to: CGPoint(x: center + radius, y: size.height + 10))
-            path.addLine(to: CGPoint(x: center - radius, y: size.height + 10))
-            path.closeSubpath()
-            return path
-        }
-        for region in regions {
-            let color = Color(hue: region.hue, saturation: 0.74, brightness: 1)
-            let center = size.width * region.crestX
-            let radius = size.width * region.crestRadiusX
-            if region.bodyOpacity > 0.001 {
-                let body = wave(center: size.width * region.centerX, radius: size.width * region.radiusX,
-                                height: region.bodyHeight, region: region)
-                context.drawLayer { layer in
-                    layer.addFilter(.blur(radius: 11))
-                    layer.fill(body, with: .linearGradient(
-                        Gradient(stops: [.init(color: .clear, location: 0),
-                                         .init(color: color.opacity(region.bodyOpacity), location: 0.56),
-                                         .init(color: color.opacity(region.bodyOpacity * 0.24), location: 1)]),
-                        startPoint: CGPoint(x: center, y: size.height - region.bodyHeight),
-                        endPoint: CGPoint(x: center, y: size.height + 8)))
-                }
-            }
-            guard region.crestOpacity > 0.001 else { continue }
-            let crestHeight = min(size.height - 12, region.crestHeight)
-            let crest = wave(center: center, radius: radius, height: crestHeight, region: region)
-            let contourLight = region.crestOpacity * (flashesEnabled && !reducedMotion ? 1 : 0.82)
+        if musicPresence > 0 {
             context.drawLayer { layer in
-                layer.addFilter(.blur(radius: 4.5))
-                layer.fill(crest, with: .linearGradient(
-                    Gradient(stops: [
-                        .init(color: color.opacity(contourLight * 0.40), location: 0),
-                        .init(color: color.opacity(contourLight), location: 0.34),
-                        .init(color: color.opacity(contourLight * 0.36), location: 0.76),
-                        .init(color: .clear, location: 1)
-                    ]), startPoint: CGPoint(x: center, y: size.height - crestHeight),
-                    endPoint: CGPoint(x: center, y: size.height + 9)))
+                layer.addFilter(.blur(radius: 2.8))
+                layer.stroke(crest, with: .linearGradient(Gradient(stops: crestStops), startPoint: start, endPoint: end),
+                             style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
-            // Colored contours carry the attack without a moving hotspot,
-            // white flash, opaque baseline, or music spanning the dark center.
         }
     }
 

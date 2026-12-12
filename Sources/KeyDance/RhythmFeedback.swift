@@ -82,6 +82,9 @@ struct RhythmDynamics {
     private static let keyHoldDuration = 2.2
     private static let keyFadeDuration = 0.75
     private(set) var pulses: [RhythmPulse] = []
+    // The bottom light still needs the accents that moved it when a later
+    // key landed, even if the short pulse buffer has filled with letters.
+    private(set) var recentAccents: [RhythmPulse] = []
     private(set) var queuedKeys: [RhythmPulse] = []
     private(set) var keyBurst: RhythmKeyBurst?
     private(set) var combo = 0
@@ -244,6 +247,11 @@ struct RhythmDynamics {
                                 accentCharge: spentCharge)
         pulses.append(pulse)
         if pulses.count > Self.maximumPulses { pulses.removeFirst(pulses.count - Self.maximumPulses) }
+        recentAccents.removeAll { time - $0.time >= 1.13 }
+        if isAccent {
+            recentAccents.append(pulse)
+            if recentAccents.count > 64 { recentAccents.removeFirst(recentAccents.count - 64) }
+        }
         if tracksKeyQueue { updateKeyQueue(with: pulse, isAccent: isAccent) }
     }
 
@@ -274,6 +282,7 @@ struct RhythmDynamics {
     mutating func reset() {
         clearKeyQueue()
         pulses.removeAll(keepingCapacity: true)
+        recentAccents.removeAll(keepingCapacity: true)
         recentHits.removeAll(keepingCapacity: true)
         combo = 0
         lastHit = nil
