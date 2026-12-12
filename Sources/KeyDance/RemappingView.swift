@@ -276,7 +276,7 @@ struct RemappingView: View {
         VStack(alignment: .leading, spacing: 5) {
             if rules.isEmpty {
                 VStack(spacing: 10) {
-                    Image(systemName: "arrow.triangle.swap")
+                    Image(systemName: AppPage.remapping.symbol)
                         .font(.system(size: 24, weight: .light))
                         .foregroundStyle(Palette.muted)
                         .accessibilityHidden(true)

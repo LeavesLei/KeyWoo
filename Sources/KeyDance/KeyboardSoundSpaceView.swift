@@ -131,8 +131,7 @@ struct KeyboardSoundSpaceView: View {
         let style = model.keyboardSoundStyle
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 14) {
-                Image(systemName: style.category == .recorded ? "keyboard" : "speaker.wave.2")
-                    .font(.system(size: 22, weight: .medium))
+                SoundSourceIcon(style: style, pointSize: 24)
                     .frame(width: 54, height: 54)
                     .foregroundStyle(Palette.accent)
                     .background(Palette.accent.opacity(0.09), in: RoundedRectangle(cornerRadius: 12))
@@ -433,7 +432,7 @@ struct KeyboardSoundSpaceView: View {
         return HStack(spacing: 12) {
             HStack(spacing: 2) {
                 Button { model.toggleKeyboardSound() } label: {
-                    Image(systemName: model.keyboardOutputIsSilent ? "speaker.slash.fill" : "speaker.wave.2")
+                    Image(systemName: model.keyboardOutputIsSilent ? "speaker.slash.fill" : "speaker.wave.2.fill")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(model.keyboardOutputIsSilent ? Palette.accent : Palette.ink)
                         .frame(width: 32, height: 30)

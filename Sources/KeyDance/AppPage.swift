@@ -8,10 +8,10 @@ enum AppPage: String, CaseIterable {
 
     var symbol: String {
         switch self {
-        case .studio: return "speaker.wave.2"
-        case .effects: return "display"
-        case .remapping: return "arrow.left.arrow.right"
-        case .statistics: return "chart.bar"
+        case .studio: return "keyboard"
+        case .effects: return "sparkles.tv"
+        case .remapping: return "rectangle.2.swap"
+        case .statistics: return "chart.bar.xaxis"
         case .settings: return "gearshape"
         }
     }

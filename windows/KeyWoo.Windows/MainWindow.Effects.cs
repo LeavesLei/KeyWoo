@@ -9,7 +9,7 @@ using KeyWoo.Core;
 namespace KeyWoo.Windows;
 
 public sealed partial class MainWindow {
-    private readonly Dictionary<string, TextBlock> desktopStyleIndicators = [];
+    private readonly Dictionary<string, FrameworkElement> desktopStyleIndicators = [];
     private FrameworkElement? desktopAudioCard;
     private Ellipse? desktopStatusDot;
     private bool effectDetailsExpanded;
@@ -121,14 +121,14 @@ public sealed partial class MainWindow {
 
     private Button DesktopStyleOption(string style, string title) {
         var content = Panel();
-        content.Children.Add(new DesktopEffectThumbnail(style, Brush("RaisedBrush"), Brush("LineBrush"), Brush("AccentBrush")) {
-            Height = 58, Margin = new Thickness(0, 0, 0, 9)
+        var artwork = (DrawingImage)FindResource(style == "edgeGlow" ? "GlowArtwork" : "BurstArtwork");
+        content.Children.Add(new Border {
+            Height = 76, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 0, 9),
+            Background = (Brush)FindResource("EffectStage"), IsHitTestVisible = false,
+            Child = new Image { Source = artwork, Stretch = Stretch.Uniform, Margin = new Thickness(6, 2, 6, 2) }
         });
         var caption = new DockPanel();
-        var selection = Text("✓", 13);
-        selection.Width = 18;
-        selection.TextAlignment = TextAlignment.Right;
-        selection.Foreground = Brush("AccentBrush");
+        var selection = IconView(Glyph.Check, Brush("AccentBrush"), 16);
         DockPanel.SetDock(selection, Dock.Right);
         caption.Children.Add(selection);
         desktopStyleIndicators[style] = selection;
@@ -200,7 +200,7 @@ public sealed partial class MainWindow {
         bool suspended = !enabled || sessionLocked || powerSuspended || closing;
         if (desktopEnabled is not null) desktopEnabled.IsChecked = settings.KeyBurstEnabled;
         if (keyBurstPreview is not null) {
-            keyBurstPreview.Content = settings.KeyBurstEnabled ? T("演示", "Preview") : T("开启并演示", "Enable & preview");
+            SetActionIcon(keyBurstPreview, Glyph.Play, settings.KeyBurstEnabled ? T("演示", "Preview") : T("开启并演示", "Enable & preview"), showLabel: true);
             keyBurstPreview.IsEnabled = !suspended;
             keyBurstPreview.ToolTip = suspended ? T("继续后可演示。", "Resume KeyWoo to preview.")
                 : T("只演示画面，不发声、不计数。", "Visual preview only. No sound or key counts.");
@@ -292,41 +292,5 @@ public sealed partial class MainWindow {
         }
         if (systemAudioRetry is not null)
             systemAudioRetry.Visibility = show && systemAudio.State == SystemAudioState.Failed ? Visibility.Visible : Visibility.Collapsed;
-    }
-}
-
-internal sealed class DesktopEffectThumbnail(string style, Brush surface, Brush outline, Brush accent) : FrameworkElement {
-    protected override void OnRender(DrawingContext context) {
-        base.OnRender(context);
-        context.DrawRoundedRectangle(surface, null, new Rect(RenderSize), 6, 6);
-        double center = ActualWidth / 2;
-        if (style == "edgeGlow") {
-            double screenWidth = Math.Min(ActualWidth - 28, 240);
-            if (screenWidth <= 0) return;
-            context.DrawRoundedRectangle(null, new Pen(outline, 1), new Rect(center - screenWidth / 2, 9, screenWidth, 40), 5, 5);
-            for (int ring = 0; ring < 4; ring++) {
-                context.PushOpacity(.06 + .04 * ring);
-                context.DrawEllipse(accent, null, new Point(center, 45), screenWidth * (.39 - .04 * ring), 9 - 1.5 * ring);
-                context.Pop();
-            }
-            context.DrawRoundedRectangle(accent, null, new Rect(center - screenWidth * .24, 47, screenWidth * .48, 2), 1, 1);
-            return;
-        }
-
-        double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        string keys = "ASD";
-        for (int index = 0; index < keys.Length; index++) {
-            double offset = index - 1;
-            double x = center + offset * 25;
-            double y = index == 1 ? 22 : 36;
-            context.PushTransform(new RotateTransform(offset * 12, x, y));
-            context.PushOpacity(.13);
-            context.DrawRoundedRectangle(accent, null, new Rect(x - 10.5, y - 11.5, 21, 23), 5, 5);
-            context.Pop();
-            var glyph = new FormattedText(keys[index].ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                                          new Typeface("Segoe UI Semibold"), 12, accent, dpi);
-            context.DrawText(glyph, new Point(x - glyph.Width / 2, y - glyph.Height / 2));
-            context.Pop();
-        }
     }
 }

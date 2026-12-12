@@ -51,11 +51,11 @@ struct DesktopEffectsView: View {
     private func styleCard(_ style: RhythmVisualStyle) -> some View {
         let selected = model.rhythmStyle == style
         let focused = focusedStyle == style
-        let shape = RoundedRectangle(cornerRadius: 9)
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         return Button { model.activateRhythmStyle(style) } label: {
             VStack(spacing: 9) {
                 EffectThumbnail(style: style)
-                    .frame(height: 58)
+                    .frame(height: 68)
                     .accessibilityHidden(true)
                 HStack(spacing: 6) {
                     Text(style.title).font(.system(size: 13, weight: .semibold))
@@ -73,7 +73,7 @@ struct DesktopEffectsView: View {
             .background(selected ? Palette.accent.opacity(0.07) : Palette.surface, in: shape)
             .overlay {
                 shape.strokeBorder(selected || focused ? Palette.accent : Palette.line.opacity(0.7),
-                                   lineWidth: focused ? 1.5 : 0.8)
+                                   lineWidth: focused ? 2 : selected ? 1.35 : 0.8)
                     .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
@@ -236,54 +236,6 @@ struct DesktopEffectsView: View {
                 Button(L("重试")) { model.systemAudioRhythm.retry() }
                     .accessibilityIdentifier("rhythm-audio-retry")
             }
-        }
-    }
-}
-
-private struct EffectThumbnail: View {
-    let style: RhythmVisualStyle
-    private let glow = Palette.accent
-
-    var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                RoundedRectangle(cornerRadius: 6).fill(Palette.raisedSurface)
-                switch style {
-                case .energy:
-                    HStack(alignment: .bottom, spacing: 4) {
-                        ForEach(0..<9) { index in
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(glow.opacity(0.5 + Double(index % 3) * 0.2))
-                                .frame(width: 5, height: CGFloat([12, 17, 26, 20, 34, 24, 30, 17, 13][index]))
-                        }
-                    }
-                case .pulse:
-                    ForEach(0..<3) { index in
-                        Circle().stroke(glow.opacity(0.8 - Double(index) * 0.24), lineWidth: 2)
-                            .frame(width: CGFloat(14 + index * 14), height: CGFloat(14 + index * 14))
-                    }
-                    Circle().fill(glow).frame(width: 5, height: 5)
-                case .burst:
-                    ForEach(Array(["A", "S", "D"].enumerated()), id: \.offset) { index, key in
-                        Text(key).font(.system(size: 12, weight: .medium, design: .rounded))
-                            .foregroundStyle(glow)
-                            .frame(width: 21, height: 23)
-                            .background(glow.opacity(0.10), in: RoundedRectangle(cornerRadius: 5))
-                            .rotationEffect(.degrees(Double(index - 1) * 12))
-                            .offset(x: CGFloat(index - 1) * 25, y: index == 1 ? -7 : 7)
-                    }
-                case .edgeGlow:
-                    RoundedRectangle(cornerRadius: 5)
-                        .stroke(Palette.line, lineWidth: 1)
-                        .padding(.horizontal, 14).padding(.vertical, 9)
-                    Ellipse().fill(glow.opacity(0.65))
-                        .frame(width: geometry.size.width * 0.65, height: 12)
-                        .blur(radius: 8).offset(y: 16)
-                    Capsule().fill(glow)
-                        .frame(width: geometry.size.width * 0.48, height: 2).offset(y: 19)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 6))
         }
     }
 }

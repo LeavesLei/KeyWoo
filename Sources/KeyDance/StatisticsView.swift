@@ -211,7 +211,7 @@ struct StatisticsView: View {
                 InfoHelpButton(title: "统计方式", message: "只统计真实按下的次数，包括 Shift 等修饰键；长按产生的重复输入不计数。试听按钮和屏幕键盘不计数。时间按本机时区、整分钟统计。结束时间恰好为整分钟时，不计入该分钟。", identifier: "statistics-help")
                 Spacer(minLength: 0)
                 Button { model.exportCSV(from: dates.0, to: dates.1) } label: {
-                    Label(L("导出"), systemImage: "square.and.arrow.up")
+                    Label(L("导出"), systemImage: "square.and.arrow.down")
                 }
                 .buttonStyle(.bordered)
                 .disabled(dates.1 <= dates.0)

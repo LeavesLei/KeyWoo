@@ -14,6 +14,7 @@ namespace KeyWoo.Windows;
 public sealed partial class MainWindow {
     private Window? quickPanel;
     private TextBlock? quickStats;
+    private Border? quickPresetIcon;
     private Button? quickMute,quickPin,quickLibrary;
     private ComboBox? quickFavorites;
     private bool updatingQuickFavorites;
@@ -88,7 +89,8 @@ public sealed partial class MainWindow {
         InterfaceStyles.Apply(panel);
         var body=Panel();
         var top=new DockPanel();
-        var close=MakeButton("×",(_,_)=>HideQuickPanel());
+        var close=MakeButton("",(_,_)=>HideQuickPanel());
+        SetActionIcon(close, Glyph.Close, T("收起小面板","Hide quick panel"));
         AutomationProperties.SetAutomationId(close,"quick-panel-hide");
         close.ToolTip=T("收起小面板","Hide quick panel");AutomationProperties.SetName(close,(string)close.ToolTip);
         DockPanel.SetDock(close,Dock.Right);top.Children.Add(close);
@@ -112,6 +114,9 @@ public sealed partial class MainWindow {
         };
         quickLibrary=MakeButton(T("去音色库收藏","Find favorite sounds"),(_,_)=>OpenSoundLibrary());
         AutomationProperties.SetAutomationId(quickLibrary,"quick-panel-library");
+        quickPresetIcon = new Border { Width = 22, Margin = new Thickness(0, 0, 6, 0), IsHitTestVisible = false };
+        DockPanel.SetDock(quickPresetIcon, Dock.Left);
+        soundRow.Children.Add(quickPresetIcon);
         var selection=new Grid();selection.Children.Add(quickFavorites);selection.Children.Add(quickLibrary);
         soundRow.Children.Add(selection);body.Children.Add(soundRow);
         var media=new UniformGrid {Rows=1,Columns=3,Margin=new Thickness(0,10,0,0)};
@@ -121,6 +126,7 @@ public sealed partial class MainWindow {
                     quickStats!.Text=T("Windows 未接受媒体指令。","Windows did not accept the media command.");
                 }
             });
+            SetActionIcon(control, key switch { 0xB1 => Glyph.Previous, 0xB0 => Glyph.Next, _ => Glyph.PlayPause }, caption);
             AutomationProperties.SetAutomationId(control,"quick-panel-media-"+key);
             control.Padding=new Thickness(3,5,3,5);control.Margin=new Thickness(1,0,1,0);media.Children.Add(control);
         }
@@ -135,8 +141,9 @@ public sealed partial class MainWindow {
     }
     private void RefreshQuickPanel() {
         if(quickPanel?.IsVisible!=true||quickFavorites is null||quickMute is null||quickPin is null||quickLibrary is null)return;
-        quickPin.Content=settings.QuickPanelPinned?T("取消固定","Unpin"):T("固定","Pin");
-        quickMute.Content=SoundMuted?T("恢复声音","Unmute"):T("静音","Mute");
+        if (quickPresetIcon is not null) UpdatePresetIcon(quickPresetIcon, settings.Preset, 18);
+        SetActionIcon(quickPin, settings.QuickPanelPinned ? Glyph.PinFilled : Glyph.Pin, settings.QuickPanelPinned ? T("取消固定","Unpin") : T("固定","Pin"));
+        SetActionIcon(quickMute, SoundMuted ? Glyph.Muted : Glyph.Speaker, SoundMuted ? T("恢复声音","Unmute") : T("静音","Mute"));
         var options=OrderedPresets().Where(p=>IsSoundFavorite(p.Id)).Select(p=>new SoundChoice(p.Id,PresetName(p))).ToList();
         bool any=options.Count!=0;
         if(any && !options.Any(s=>s.Id==settings.Preset))

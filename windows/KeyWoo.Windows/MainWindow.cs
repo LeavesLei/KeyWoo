@@ -182,7 +182,7 @@ public sealed partial class MainWindow : Window {
         await ConfigureHook();
     }
     private void UpdatePause(){
-        pause.Content=enabled?T("全部暂停","Pause all"):T("继续运行","Resume");
+        SetActionIcon(pause, enabled ? Glyph.Pause : Glyph.Play, enabled ? T("全部暂停","Pause all") : T("继续运行","Resume"), showLabel: true);
         status.Text=sessionLocked?T("锁屏时暂停","Paused while locked"):!enabled?T("已暂停","Paused"):hookReady?T("所有应用 · 已连接","All apps · Connected"):T("正在连接键盘…","Connecting keyboard…");
         UpdateSoundSummary();UpdateMappingState();UpdateKeyBurst();RefreshQuickPanel();
     }

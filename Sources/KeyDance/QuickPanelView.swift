@@ -185,8 +185,7 @@ struct QuickPanelView: View {
 
     private func soundLabel(symbol: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "keyboard")
-                .font(.system(size: 14, weight: .medium))
+            SoundSourceIcon(style: model.keyboardSoundStyle, pointSize: 15)
                 .foregroundStyle(Palette.accent)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -215,7 +214,7 @@ struct QuickPanelView: View {
             model.toggleKeyboardSound()
         } label: {
             HStack(spacing: 5) {
-                Image(systemName: muted ? "speaker.slash" : "speaker.wave.2")
+                Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     .font(.system(size: 12, weight: .medium))
                     .accessibilityHidden(true)
                 Text(L(muted ? "取消静音" : "静音"))

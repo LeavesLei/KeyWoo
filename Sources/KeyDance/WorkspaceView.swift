@@ -9,7 +9,7 @@ struct WorkspaceView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            sidebar.frame(width: 176)
+            sidebar.frame(width: AppLocalization.resolvedLanguage(model.language) == .english ? 204 : 176)
             Divider().overlay(Palette.line.opacity(0.7))
             GeometryReader { viewport in
                 let inset: CGFloat = viewport.size.width < 900 ? 24 : 32
@@ -124,19 +124,22 @@ struct WorkspaceView: View {
     private func navigationRow(_ page: AppPage) -> some View {
         let selected = model.page == page
         return Button { model.page = page } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 0) {
                 Image(systemName: page.symbol)
-                    .font(.system(size: 14, weight: selected ? .semibold : .medium))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(selected ? Palette.accent : Palette.muted)
-                    .frame(width: 18, alignment: .center)
+                    .frame(width: 21, alignment: .center)
+                    .padding(.trailing, 9)
                     .accessibilityHidden(true)
                 Text(pageTitle(page))
                     .font(.system(size: 13, weight: selected ? .semibold : .medium))
                     .lineLimit(1).minimumScaleFactor(0.9)
+                    .layoutPriority(1)
                 Spacer(minLength: 0)
                 if hoveredPage == page {
                     Text(page.shortcutLabel)
                         .font(.system(size: 11, weight: .medium))
+                        .padding(.leading, 4)
                         .foregroundStyle(Palette.muted)
                         .accessibilityHidden(true)
                 }

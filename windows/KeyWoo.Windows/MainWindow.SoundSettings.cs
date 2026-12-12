@@ -142,8 +142,8 @@ public sealed partial class MainWindow {
         AutomationProperties.SetAutomationId(releaseSlider,"keyboard-release-gain");
         AutomationProperties.SetName(releaseSlider,T("回弹声","Release sound"));
         releaseValue=Text("",12,true);releaseValue.Width=39;releaseValue.TextAlignment=TextAlignment.Right;releaseValue.VerticalAlignment=VerticalAlignment.Center;
-        releasePreview=MakeButton("▶",async(_,_)=>{if(ReleaseKey() is int key)await PreviewKey(key);});
-        AutomationProperties.SetName(releasePreview,T("试听回弹声","Preview release sound"));
+        releasePreview=MakeButton("",async(_,_)=>{if(ReleaseKey() is int key)await PreviewKey(key);});
+        SetActionIcon(releasePreview, Glyph.Play, T("试听回弹声", "Preview release sound"));
         AutomationProperties.SetAutomationId(releasePreview,"keyboard-release-preview");soundPreviewButtons.Add(releasePreview);
         double dragStart=0;
         releaseSlider.AddHandler(Thumb.DragStartedEvent,new DragStartedEventHandler((_,_)=>dragStart=settings.ReleaseGain));
@@ -180,8 +180,8 @@ public sealed partial class MainWindow {
         foreach(int code in MixKeys){
             string name=MixKeyName(code);
             var row=new DockPanel{Margin=new Thickness(0,3,0,3)};
-            var listen=MakeButton("▶",async(_,_)=>await PreviewKey(code));
-            AutomationProperties.SetName(listen,T("试听","Preview ")+name);
+            var listen=MakeButton("",async(_,_)=>await PreviewKey(code));
+            SetActionIcon(listen, Glyph.Play, T("试听","Preview ") + name);
             AutomationProperties.SetAutomationId(listen,"keyboard-mix-preview-"+code);
             soundPreviewButtons.Add(listen);DockPanel.SetDock(listen,Dock.Right);row.Children.Add(listen);
             var picker=SoundPicker(name,"keyboard-mix-"+code,212);

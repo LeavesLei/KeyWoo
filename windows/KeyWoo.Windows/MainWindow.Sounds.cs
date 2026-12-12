@@ -46,7 +46,8 @@ public sealed partial class MainWindow {
         var current = Panel();
         var header = new DockPanel();
 
-        var previewButton = MakeButton(T("▶ 试听", "▶ Preview"), async (_, _) => await PreviewSequence());
+        var previewButton = MakeButton("", async (_, _) => await PreviewSequence());
+        SetActionIcon(previewButton, Glyph.Play, T("试听", "Preview"), showLabel: true);
         previewButton.Background = Brush("AccentBrush");
         previewButton.Foreground = Brush("OnAccentBrush");
         previewButton.BorderBrush = Brush("AccentBrush");
@@ -75,7 +76,7 @@ public sealed partial class MainWindow {
             Width = 50, Height = 50, CornerRadius = new CornerRadius(11),
             Background = Brush("SelectedBrush"), Margin = new Thickness(0, 0, 13, 0),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = SoundIcon(CatalogCategory.Recorded)
+            Child = IconView(Glyph.Keyboard, Brush("AccentBrush"), 24)
         };
         DockPanel.SetDock(currentSoundIcon, Dock.Left);
         header.Children.Add(currentSoundIcon);
@@ -527,8 +528,7 @@ public sealed partial class MainWindow {
         bool favorited = IsSoundFavorite(id);
         string action = favorited ? T("取消收藏", "Remove from favorites") : T("收藏音色", "Add to favorites");
         string label = favorited ? T("已收藏", "Favorited") : T("收藏", "Favorite");
-        string star = favorited ? "★" : "☆";
-        button.Content = showsText ? $"{star} {label}" : star;
+        SetActionIcon(button, favorited ? Glyph.StarFilled : Glyph.Star, label, showsText);
         button.Foreground = Brush(favorited ? "AccentBrush" : showsText ? "TextBrush" : "MutedBrush");
         button.ToolTip = $"{action} · {title}";
         AutomationProperties.SetName(button, $"{action} · {title}");
@@ -585,7 +585,7 @@ public sealed partial class MainWindow {
         if (selected is not null) {
             var profile = ProfileOf(selected);
             if (currentSoundDetail is not null) currentSoundDetail.Text = T(profile.ChineseDetail, profile.EnglishDetail);
-            if (currentSoundIcon is not null) currentSoundIcon.Child = SoundIcon(CategoryOf(selected));
+            if (currentSoundIcon is not null) UpdatePresetIcon(currentSoundIcon, selected.Id, 24);
             if (recordingSource is not null) recordingSource.Text = selected.Category == SoundCategory.Synthesized
                 ? T("合成拟音", "Synthesized sound") : T("真实录音", "Live recording");
             if (recordingDetail is not null) recordingDetail.Text = RecordingDescription(selected);
@@ -602,7 +602,7 @@ public sealed partial class MainWindow {
 
         RefreshSoundSettings();
         if(muteButton is not null) {
-            muteButton.Content=SoundMuted?T("取消静音","Unmute"):T("静音","Mute");
+            SetActionIcon(muteButton, SoundMuted ? Glyph.Muted : Glyph.Speaker, SoundMuted ? T("取消静音","Unmute") : T("静音","Mute"));
             AutomationProperties.SetName(muteButton,SoundMuted?T("恢复键盘声音","Unmute keyboard sounds"):T("静音键盘声音","Mute keyboard sounds"));
         }
         if(retryAudioButton is not null)retryAudioButton.Visibility=audioError is not null&&soundBank is not null?Visibility.Visible:Visibility.Collapsed;
@@ -752,14 +752,25 @@ public sealed partial class MainWindow {
         _ => "Hải Nguyễn / Mechvibes"
     };
 
-    private UIElement SoundIcon(CatalogCategory category) {
-        var icon = WorkspaceIcon(category == CatalogCategory.Recorded
-            ? "M 1,4 H 15 V 12 H 1 Z M 4,7 H 5 M 7.5,7 H 8.5 M 11,7 H 12 M 5,9.5 H 11"
-            : "M 1,6 H 4 L 8,3 V 13 L 4,10 H 1 Z M 10.5,5 C 13,6.5 13,9.5 10.5,11 M 13,3 C 16.5,5.5 16.5,10.5 13,13",
-            Brush("AccentBrush"));
-        icon.Width = 23;
-        icon.Height = 23;
-        return icon;
+    private void UpdatePresetIcon(Border host, string id, double size) {
+        Glyph symbol = id switch {
+            "macbookPro" => Glyph.Laptop,
+            "mahjong" or "mahjongTiles" => Glyph.Mahjong,
+            "hermes" or "typewriter" => Glyph.Typewriter,
+            "paper" => Glyph.Paper,
+            "raindrop" => Glyph.Drop,
+            "arcade" => Glyph.Arcade,
+            "bubble" => Glyph.Bubble,
+            "brick" => Glyph.Brick,
+            "streetBeat" => Glyph.Drum,
+            "woodblock" or "woodDesk" => Glyph.Wood,
+            "laser" => Glyph.Laser,
+            _ => Glyph.Keyboard
+        };
+        if (host.Child is FrameworkElement old && Equals(old.Tag, symbol)) return;
+        var icon = IconView(symbol, Brush("AccentBrush"), size);
+        icon.Tag = symbol;
+        host.Child = icon;
     }
 
     private Border SoundDivider(double top, double bottom) => new() {

@@ -319,6 +319,15 @@ internal static class InterfaceVerification {
     }
     private static void SaveActual(FrameworkElement root,string file)=>Save(root,file,(int)Math.Ceiling(root.ActualWidth),(int)Math.Ceiling(root.ActualHeight));
     private static void VerifyPageLabels(DependencyObject root,int page) {
+        if (page == 4) {
+            foreach (var (style, art) in new[] { ("edgeGlow", "GlowArtwork"), ("burst", "BurstArtwork") }) {
+                var button = Find<Button>(root, "desktop-style-" + style);
+                var preview = Visuals<Image>(button).Single();
+                Require(preview.Source == button.FindResource(art) && preview.Source is DrawingImage &&
+                    preview.IsVisible && preview.ActualHeight >= 60 && !string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)),
+                    "Each effect must show its own full-size vector artwork within a named selection button.");
+            }
+        }
         string[] ids=page switch{0=>["recording-version","sound-category"],2=>["remapping-source","remapping-target"],3=>["app-language","app-appearance"],_=>[]};
         foreach(string id in ids) {
             var combo=Find<ComboBox>(root,id);combo.ApplyTemplate();combo.UpdateLayout();

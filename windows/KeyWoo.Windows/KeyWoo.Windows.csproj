@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../KeyWoo.Core/KeyWoo.Core.csproj"/><PackageReference Include="NAudio" Version="2.2.1"/></ItemGroup>
   <ItemGroup>
+    <Resource Include="../../docs/assets/keywoo-icon.png" Link="Artwork/KeyWoo.png" />
     <Content Include="../../Sources/KeyDance/Resources/KeyboardSounds/**/*" Condition="'$(PackageKeyboardSounds)' != 'true'" Link="Assets/KeyboardSounds/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
     <Content Include="../licenses/*" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
   </ItemGroup>

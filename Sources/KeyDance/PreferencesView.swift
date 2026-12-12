@@ -89,7 +89,7 @@ struct PreferencesView: View {
                 }
                 Divider().padding(.leading, 48)
                 permissionRow("改键权限", status: L(remapping.hasAccessibilityAccess ? "辅助功能已授权" : "尚未授权辅助功能"),
-                              symbol: "arrow.left.arrow.right", actionTitle: "管理改键",
+                              symbol: AppPage.remapping.symbol, actionTitle: "管理改键",
                               opensSettings: false, identifier: "preferences-remapping-access") {
                     model.page = .remapping
                 }
