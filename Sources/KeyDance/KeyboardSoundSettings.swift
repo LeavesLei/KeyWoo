@@ -4,7 +4,7 @@ struct KeyboardSoundSettings: View {
     @ObservedObject var model: AppModel
     @ObservedObject var routing: KeyboardAudioRouting
     @Binding var isExpanded: Bool
-    @State private var mixExpanded = false
+    @Binding var mixExpanded: Bool
     @State private var releaseAtDragStart: Double?
 
     var body: some View {
@@ -49,10 +49,11 @@ struct KeyboardSoundSettings: View {
                 .font(.system(size: 13, weight: .semibold))
             Spacer(minLength: 6)
             if !isExpanded {
-                Text(collapsedOutput)
+                let summary = model.soundOverrides.isEmpty ? L("混搭音色") : Lf("已单独设置 %d 个键位", model.soundOverrides.count)
+                Text(verbatim: "\(summary) · \(collapsedOutput)")
                     .font(.system(size: 12))
                     .lineLimit(1)
-                    .truncationMode(.middle)
+                    .truncationMode(.tail)
                     .foregroundStyle(Palette.muted)
             }
         }
@@ -101,11 +102,16 @@ struct KeyboardSoundSettings: View {
                     }
                 }
                 .frame(width: 208)
-            } else {
+            } else if mixExpanded {
                 Text(L("整段音效"))
                     .font(.system(size: 12))
                     .foregroundStyle(Palette.muted)
-                    .accessibilityLabel(description)
+                    .accessibilityLabel(L("回弹声") + " · " + description)
+            } else {
+                Button(L("混搭音色")) { mixExpanded = true }
+                    .controlSize(.small)
+                    .accessibilityHint(description)
+                    .accessibilityIdentifier("keyboard-release-open-mix")
             }
         }
         .padding(.vertical, 8)
@@ -147,9 +153,17 @@ struct KeyboardSoundSettings: View {
             Menu {
                 mixChoice(follow, style: nil, key: key)
                 Divider()
+                let ordered = KeyboardSoundCatalog.orderedStyles
+                if !model.favoriteKeyboardSounds.isEmpty {
+                    Menu(L("收藏")) {
+                        ForEach(ordered.filter { model.favoriteKeyboardSounds.contains($0) }) { style in
+                            mixChoice(style.title, style: style, key: key)
+                        }
+                    }
+                }
                 ForEach(KeyboardSoundCategory.allCases) { category in
                     Menu(category.title) {
-                        ForEach(KeyboardSoundStyle.allCases.filter { $0.category == category }) { style in
+                        ForEach(ordered.filter { $0.category == category }) { style in
                             mixChoice(style.title, style: style, key: key)
                         }
                     }

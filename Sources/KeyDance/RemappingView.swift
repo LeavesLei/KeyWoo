@@ -77,9 +77,9 @@ struct RemappingView: View {
                 Label(L("键盘布局"), systemImage: "keyboard")
                     .font(.system(size: 13, weight: .medium))
             }
-            .disclosureGroupStyle(FullRowDisclosureStyle(horizontalPadding: 14, contentBottomPadding: 14))
+            .disclosureGroupStyle(FullRowDisclosureStyle(horizontalPadding: 14, contentBottomPadding: 14,
+                                                       headerIdentifier: "remap-keyboard-layout"))
             .cardStyle()
-            .accessibilityIdentifier("remap-keyboard-layout")
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     compatibilityHelp
@@ -403,6 +403,7 @@ struct RemappingView: View {
         if let j = config.profiles[i].rules.firstIndex(where: { $0.id == candidate.id }) { config.profiles[i].rules[j] = candidate }
         else { config.profiles[i].rules.append(candidate) }
         try controller.apply(configuration: config)
+        layerID = candidate.trigger.layerID
         message = nil
     }
     private func editKey(_ code: UInt16) {
@@ -436,15 +437,7 @@ struct RemappingView: View {
         if !profile.layers.contains(where: { $0.id == id }) { layerID = nil }
     }
     private func addMediaTemplate(_ modifiers: RemapModifiers) {
-        if let existing = profile.rules.first(where: { $0.trigger.layerID == nil && $0.trigger.keyCode == 49 && $0.trigger.modifiers == modifiers }) {
-            layerID = nil
-            var draft = existing
-            draft.action = .media(.playPause)
-            editing = draft
-            return
-        }
-        changeProfile { $0.rules.append(.init(trigger: .init(keyCode: 49, modifiers: modifiers), action: .media(.playPause))) }
-        if message == nil { layerID = nil }
+        editing = profile.mediaShortcutDraft(modifiers: modifiers)
     }
     private func addNavigationLayer() {
         if let existing = profile.layerKeys.first(where: { $0.keyCode == 61 }) {
@@ -470,6 +463,19 @@ struct RemappingView: View {
         let panel = NSSavePanel(); panel.allowedContentTypes = [.json]; panel.nameFieldStringValue = "KeyWoo-keymap.json"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try controller.exportConfiguration(to: url); message = nil } catch { message = error.localizedDescription }
+    }
+}
+
+extension RemapProfile {
+    func mediaShortcutDraft(modifiers: RemapModifiers) -> RemapRule {
+        let matching = rules.filter {
+            $0.trigger.layerID == nil && $0.trigger.keyCode == 49 && $0.trigger.modifiers == modifiers
+        }
+        if var draft = matching.first(where: \.isEnabled) ?? matching.first {
+            draft.action = .media(.playPause)
+            return draft
+        }
+        return RemapRule(trigger: .init(keyCode: 49, modifiers: modifiers), action: .media(.playPause))
     }
 }
 
@@ -626,7 +632,7 @@ private struct RemapRuleEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 7) {
-                Text(L("设置按键")).font(.system(size: 22, weight: .semibold))
+                Text(L(existingRule == nil ? "添加规则" : "编辑规则")).font(.system(size: 22, weight: .semibold))
                 HStack(spacing: 12) {
                     Text(RemapKeyName.trigger(rule.trigger))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -666,8 +672,8 @@ private struct RemapRuleEditor: View {
                 }
                 Spacer(minLength: 0)
                 Button(L("取消")) { stopCapture(); dismiss() }.keyboardShortcut(.cancelAction)
-                Button(L("保存")) { commit() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
-                    .disabled(captureTarget != nil)
+                Button(L(existingRule == nil ? "添加" : "保存")) { commit() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                    .disabled(captureTarget != nil || draftRule == existingRule)
                     .accessibilityIdentifier("remap-save-rule")
             }.padding(.horizontal, 20).padding(.vertical, 16)
         }
@@ -708,6 +714,15 @@ private struct RemapRuleEditor: View {
         case "media": return .media(media)
         default: return .disabled
         }
+    }
+    private var existingRule: RemapRule? {
+        controller.configuration.activeProfile?.rules.first { $0.id == rule.id }
+    }
+
+    private var draftRule: RemapRule {
+        var candidate = rule
+        candidate.action = draftAction
+        return candidate
     }
     private var triggerPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -852,12 +867,7 @@ private struct RemapRuleEditor: View {
     }
     private func commit() {
         stopCapture()
-        var changed = rule
-        changed.action = draftAction
-        var config = controller.configuration
-        guard let index = config.profiles.firstIndex(where: { $0.id == config.activeProfileID }) else { return }
-        config.profiles[index].rules.removeAll { $0.id == changed.id }; config.profiles[index].rules.append(changed)
-        do { try RemapValidation.validate(config); try save(changed); dismiss() }
+        do { try save(draftRule); dismiss() }
         catch { self.error = error.localizedDescription }
     }
 }

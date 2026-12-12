@@ -4,6 +4,16 @@ import Charts
 enum TimeRange: String, CaseIterable {
     case today = "今天", hour = "近一小时", week = "近七天", month = "近 30 天", custom = "自定义"
 
+    func start(through now: Date, calendar: Calendar = .current) -> Date? {
+        switch self {
+        case .today: return calendar.startOfDay(for: now)
+        case .hour: return now.addingTimeInterval(-3600)
+        case .week: return StatisticsDayRange.week.start(through: now, calendar: calendar)
+        case .month: return StatisticsDayRange.month.start(through: now, calendar: calendar)
+        case .custom: return nil
+        }
+    }
+
     var trendInterval: StatisticsTrendInterval? {
         switch self {
         case .today: return .hours(1)
@@ -40,6 +50,20 @@ final class StatisticsPresentationState: ObservableObject {
     @Published var selectedKey: UInt16?
     @Published var showFullDayTrend = false
     @Published var showFullDayActivity = false
+    private var hasOpenedCustomRange = false
+
+    func selectRange(_ selection: TimeRange, now: Date, calendar: Calendar = .current) {
+        guard selection != range else { return }
+        if selection == .custom, !hasOpenedCustomRange,
+           let start = range.start(through: now, calendar: calendar),
+           let startMinute = calendar.dateInterval(of: .minute, for: start),
+           let endMinute = calendar.dateInterval(of: .minute, for: now) {
+            from = startMinute.start
+            to = (now == endMinute.start && now > from) ? now : endMinute.end
+            hasOpenedCustomRange = true
+        }
+        range = selection
+    }
 }
 
 enum StatisticsColors {
@@ -91,14 +115,8 @@ struct StatisticsView: View {
     @State private var lastRefresh: RefreshStamp?
 
     private var dates: (Date, Date) {
-        let calendar = Calendar.current
-        switch presentation.range {
-        case .today: return (calendar.startOfDay(for: model.now), model.now)
-        case .hour: return (model.now.addingTimeInterval(-3600), model.now)
-        case .week: return (StatisticsDayRange.week.start(through: model.now, calendar: calendar), model.now)
-        case .month: return (StatisticsDayRange.month.start(through: model.now, calendar: calendar), model.now)
-        case .custom: return (presentation.from, presentation.to)
-        }
+        if let start = presentation.range.start(through: model.now) { return (start, model.now) }
+        return (presentation.from, presentation.to)
     }
 
     var body: some View {
@@ -115,10 +133,12 @@ struct StatisticsView: View {
                 activeMinutes
             } else {
                 rangeControls
-                if dates.1 <= dates.0 {
+                if presentation.range == .custom && dates.1 <= dates.0 {
                     ContentUnavailableView(L("结束时间需要晚于开始时间。"), systemImage: "calendar.badge.exclamationmark")
                         .frame(maxWidth: .infinity, minHeight: 210)
                         .accessibilityIdentifier("statistics-invalid-range")
+                } else if dates.1 == dates.0 {
+                    emptyStatisticsPlot("这段时间还没有记录")
                 } else if let snapshot {
                     StatisticsDashboard(snapshot: snapshot, comparison: comparison, presentation: presentation)
                 } else {
@@ -179,7 +199,9 @@ struct StatisticsView: View {
     private var rangeControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Picker(L("时间范围"), selection: $presentation.range) {
+                Picker(L("时间范围"), selection: Binding(get: { presentation.range }, set: {
+                    presentation.selectRange($0, now: model.now)
+                })) {
                     ForEach(TimeRange.allCases, id: \.self) { Text(L($0.rawValue)).tag($0) }
                 }
                 .labelsHidden()
@@ -439,25 +461,20 @@ private struct StatisticsDashboard: View {
                 title("打字趋势")
                 InfoHelpButton(title: "打字趋势", message: "每个点代表对应时段的敲击次数，曲线连接各时段的变化。首尾时段可能不足完整间隔，悬停可查看具体时间和次数。", identifier: "statistics-trend-help")
                 Spacer()
-                if presentation.range == .today {
+                if snapshot.total > 0 && presentation.range == .today {
                     StatisticsDayDisplayPicker(showFullDay: $presentation.showFullDayTrend,
                                                identifier: "statistics-trend-day-display")
                 }
-                Text(intervalLabel).font(.system(size: 11)).foregroundStyle(Palette.muted)
-            }
-            trendInspector
-            trendChart
-                .frame(height: 174)
-                .overlay {
-                    if snapshot.total == 0 {
-                        VStack(spacing: 7) {
-                            Image(systemName: "chart.bar.xaxis").font(.system(size: 22)).foregroundStyle(Palette.line)
-                            Text(L("这段时间还没有记录")).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                        }
-                        .allowsHitTesting(false)
-                    }
+                if snapshot.total > 0 {
+                    Text(intervalLabel).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 }
-                .accessibilityIdentifier("statistics-activity")
+            }
+            if snapshot.total > 0 {
+                trendInspector
+                trendChart.frame(height: 174).accessibilityIdentifier("statistics-activity")
+            } else {
+                emptyStatisticsPlot("这段时间还没有记录")
+            }
         }
         .padding(18)
         .cardStyle()
@@ -763,6 +780,17 @@ private struct StatisticsDashboard: View {
     }
 }
 
+private func emptyStatisticsPlot(_ title: String) -> some View {
+    VStack(spacing: 8) {
+        Image(systemName: "chart.xyaxis.line").font(.system(size: 22)).accessibilityHidden(true)
+        Text(L(title)).font(.system(size: 13, weight: .medium))
+        Text(L("换一个时间范围，或开始打字。")).font(.system(size: 12))
+    }
+    .foregroundStyle(Palette.muted)
+    .frame(maxWidth: .infinity, minHeight: 96)
+    .accessibilityElement(children: .combine)
+}
+
 private struct ActiveMinutesCard: View {
     let days: [StatisticsActiveMinutePoint]
     let hours: [StatisticsActiveMinutePoint]
@@ -795,39 +823,54 @@ private struct ActiveMinutesCard: View {
                 .frame(width: 150)
                 .accessibilityIdentifier("statistics-daily-activity-range")
             }
-            dayDetails
-            ActiveMinutesPlot(points: days, interval: .day, selectedDate: focusedDay,
-                              hoveredDate: $hoveredDay, selectDate: selectDay)
-                .frame(height: 174)
-                .accessibilityIdentifier("statistics-daily-activity-chart")
-            Divider().overlay(Palette.line.opacity(0.45))
-            HStack(spacing: 4) {
-                title("分时活跃分钟")
-                InfoHelpButton(title: "分时活跃分钟", message: "每个点表示这一小时中有敲击记录的分钟数。查看今天时，曲线更新至当前小时。", identifier: "statistics-hourly-activity-help")
-                Spacer()
-                StatisticsDayDisplayPicker(showFullDay: $showFullDay,
-                                           identifier: "statistics-hourly-day-display")
-                Picker(L("查看哪一天"), selection: $selectedDay) {
-                    Text(L("今天")).tag(nil as Date?)
-                    ForEach(days.dropLast().reversed()) { day in
-                        Text(activityDateLabel(day.date)).tag(Optional(day.date))
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .frame(width: 150)
-                .accessibilityIdentifier("statistics-hourly-activity-day")
+            if days.contains(where: { $0.activeMinutes > 0 }) {
+                dayDetails
+                ActiveMinutesPlot(points: days, interval: .day, selectedDate: focusedDay,
+                                  hoveredDate: $hoveredDay, selectDate: selectDay)
+                    .frame(height: 174)
+                    .accessibilityIdentifier("statistics-daily-activity-chart")
+                Divider().overlay(Palette.line.opacity(0.45))
+                hourlyBreakdown
+            } else {
+                emptyStatisticsPlot("这段时间还没有记录")
             }
-            hourDetails
-            ActiveMinutesPlot(points: displayedHours, interval: .hour, hoveredDate: $hoveredHour)
-                .frame(height: 156)
-                .accessibilityIdentifier("statistics-hourly-activity-chart")
         }
         .padding(18)
         .cardStyle()
         .onChange(of: range) { _, _ in hoveredDay = nil }
         .onChange(of: hours.first?.date) { _, _ in hoveredHour = nil }
         .onChange(of: showFullDay) { _, _ in hoveredHour = nil }
+    }
+
+    @ViewBuilder private var hourlyBreakdown: some View {
+        let hasActivity = hours.contains { $0.activeMinutes > 0 }
+        HStack(spacing: 4) {
+            title("分时活跃分钟")
+            InfoHelpButton(title: "分时活跃分钟", message: "每个点表示这一小时中有敲击记录的分钟数。查看今天时，曲线更新至当前小时。", identifier: "statistics-hourly-activity-help")
+            Spacer()
+            if hasActivity {
+                StatisticsDayDisplayPicker(showFullDay: $showFullDay,
+                                           identifier: "statistics-hourly-day-display")
+            }
+            Picker(L("查看哪一天"), selection: $selectedDay) {
+                Text(L("今天")).tag(nil as Date?)
+                ForEach(days.dropLast().reversed()) { day in
+                    Text(activityDateLabel(day.date)).tag(Optional(day.date))
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+            .frame(width: 150)
+            .accessibilityIdentifier("statistics-hourly-activity-day")
+        }
+        if hasActivity {
+            hourDetails
+            ActiveMinutesPlot(points: displayedHours, interval: .hour, hoveredDate: $hoveredHour)
+                .frame(height: 156)
+                .accessibilityIdentifier("statistics-hourly-activity-chart")
+        } else {
+            emptyStatisticsPlot("当天没有敲击记录")
+        }
     }
 
     private func selectDay(_ date: Date) {

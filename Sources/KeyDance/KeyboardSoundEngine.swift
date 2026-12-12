@@ -1190,6 +1190,7 @@ final class KeyboardSoundEngine: ObservableObject {
     let routing: KeyboardAudioRouting
     private let audioDeviceEnabled: Bool
     private var wantsHardwarePlayback = false
+    var canRetryOutput: Bool { wantsHardwarePlayback && !isRunning && !bank.failures.contains(style) }
     private var hardwareBinding: AudioDeviceID?
     private var hardwareGraphRevision: UInt64 = 0
     var hardwareOutputDeviceID: AudioDeviceID? {
@@ -1201,7 +1202,6 @@ final class KeyboardSoundEngine: ObservableObject {
     private let core: KeyboardSoundRenderCore
     private var engine: AVAudioEngine?
     private var observer: NSObjectProtocol?
-    private var meterTimer: Timer?
     private struct Press {
         let style: KeyboardSoundStyle
         let quality: KeyboardSoundQuality
@@ -1275,7 +1275,6 @@ final class KeyboardSoundEngine: ObservableObject {
     }
     deinit {
         previewTask?.cancel()
-        meterTimer?.invalidate()
         if let observer { NotificationCenter.default.removeObserver(observer) }
         engine?.stop()
     }
@@ -1303,11 +1302,6 @@ final class KeyboardSoundEngine: ObservableObject {
                 }
             }
             core.setActive(true); isRunning = true
-            if audioDeviceEnabled && meterTimer == nil {
-                meterTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-                    Task { @MainActor in self?.refreshMeter() }
-                }
-            }
         } catch {
             stopRendering()
             errorMessage = L("键盘音效无法启动，请重新开启音效。")
@@ -1324,7 +1318,6 @@ final class KeyboardSoundEngine: ObservableObject {
         routing.clearActive()
         core.clearWhileQuiescent()
         held.removeAll(keepingCapacity: true)
-        meterTimer?.invalidate(); meterTimer = nil
         isRunning = false; outputLevel = 0
     }
     func noteOn(keyCode: UInt16) {
@@ -1465,7 +1458,7 @@ final class KeyboardSoundEngine: ObservableObject {
         engine = newEngine
         return newEngine
     }
-    private func refreshMeter() {
+    func refreshMeter() {
         let value = min(1, diagnostics.rms * 9)
         let next = value < 0.0001 ? 0 : value
         if abs(next - outputLevel) >= 0.002 || (next == 0 && outputLevel != 0) { outputLevel = next }

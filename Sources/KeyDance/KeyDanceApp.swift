@@ -35,7 +35,9 @@ struct KeyDanceApp: App {
                 Button(L(model.isEnabled ? "暂停" : "继续")) { model.isEnabled.toggle() }
                     .keyboardShortcut("p", modifiers: [.command, .shift])
                 if model.isKeyboardSoundMode {
-                    Toggle(L("键盘音效静音"), isOn: $model.keyboardMuted)
+                    Toggle(L("键盘音效静音"), isOn: Binding(get: { model.keyboardOutputIsSilent }, set: { silent in
+                        if silent != model.keyboardOutputIsSilent { model.toggleKeyboardSound() }
+                    }))
                     Button(L("试听键盘音效")) { model.previewSound() }
                         .disabled(!model.canPreviewKeyboardSound)
                     Picker(L("键盘音效"), selection: $model.keyboardSoundStyle) {
@@ -150,7 +152,7 @@ private struct WorkspaceNavigationCommands: Commands {
         CommandGroup(after: .sidebar) {
             Divider()
             Button(L("打开小面板")) { quickPanel.showPanel() }
-            ForEach(AppPage.allCases, id: \.self) { page in
+            ForEach(AppPage.primaryPages + [.settings], id: \.self) { page in
                 Button(page == .studio ? model.studioTitle : L(page.rawValue)) {
                     showWorkspace(page, model: model, openWindow: openWindow)
                 }

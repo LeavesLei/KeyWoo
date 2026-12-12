@@ -153,7 +153,11 @@ struct QuickPanelView: View {
                 Menu {
                     ForEach(favorites) { style in
                         Button {
-                            if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
+                            guard model.keyboardSoundStyle != style else { return }
+                            model.keyboardSoundStyle = style
+                            if model.canPreviewKeyboardSound {
+                                model.keyboardAudio.preview(keyCode: 0)
+                            }
                         } label: {
                             if style == model.keyboardSoundStyle {
                                 Label(style.title, systemImage: "checkmark")
@@ -186,7 +190,7 @@ struct QuickPanelView: View {
                 .foregroundStyle(Palette.accent)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(L("键盘音效"))
+                Text(L(model.favoriteKeyboardSounds.isEmpty ? "浏览音色" : "当前音色"))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Palette.muted)
                 Text(model.keyboardSoundStyle.title)
@@ -206,9 +210,9 @@ struct QuickPanelView: View {
     }
 
     private var muteButton: some View {
-        let muted = model.keyboardMuted
+        let muted = model.keyboardOutputIsSilent
         return Button {
-            model.keyboardMuted.toggle()
+            model.toggleKeyboardSound()
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: muted ? "speaker.slash" : "speaker.wave.2")
@@ -339,6 +343,8 @@ private final class QuickPanelControls: ObservableObject {
         self.model = model
         updates = Publishers.MergeMany([
             Self.changes(model.$keyboardMuted),
+            model.$keyboardVolume.map { $0 == 0 }.removeDuplicates()
+                .dropFirst().map { _ in () }.eraseToAnyPublisher(),
             Self.changes(model.$keyboardSoundStyle),
             Self.changes(model.$favoriteKeyboardSounds),
             Self.changes(model.$appearance),

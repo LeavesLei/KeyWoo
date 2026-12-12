@@ -15,12 +15,13 @@ struct DesktopEffectsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var presentation: EffectsPresentationState
     @FocusState private var focusedStyle: RhythmVisualStyle?
+    @State private var adjustmentStart: Double?
 
     private var canPreview: Bool { model.isEnabled && !model.monitor.secureInputActive }
     private var status: String {
-        if !model.rhythmEnabled { return L("选择样式即可开启") }
-        if !model.isEnabled { return L("已暂停，继续后显示") }
+        if !model.isEnabled { return L(model.rhythmEnabled ? "已暂停，继续后显示" : "已暂停") }
         if model.monitor.secureInputActive { return L("安全输入中，键盘反馈暂停") }
+        if !model.rhythmEnabled { return L("选择样式即可开启") }
         return L("已开启 · 打字时显示")
     }
 
@@ -124,10 +125,9 @@ struct DesktopEffectsView: View {
                 }
                 .font(.system(size: 13)).padding(.top, 8).padding(.bottom, 6)
             }
-            .disclosureGroupStyle(FullRowDisclosureStyle())
+            .disclosureGroupStyle(FullRowDisclosureStyle(headerIdentifier: "effects-more-options"))
             .font(.system(size: 12)).foregroundStyle(Palette.muted)
             .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("effects-more-options")
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 4)
@@ -193,7 +193,17 @@ struct DesktopEffectsView: View {
                 Text(L(title)).font(.system(size: 13))
                 InfoHelpButton(title: title, message: explanation, identifier: identifier + "-help")
             }.frame(width: 150, alignment: .leading)
-            Slider(value: value, in: range)
+            Slider(value: value, in: range, onEditingChanged: { editing in
+                if editing {
+                    adjustmentStart = value.wrappedValue
+                } else {
+                    if let start = adjustmentStart, start != value.wrappedValue,
+                       model.rhythmEnabled, canPreview {
+                        model.previewRhythm()
+                    }
+                    adjustmentStart = nil
+                }
+            })
                 .accessibilityLabel(L(title))
                 .accessibilityValue(Text(percent.formatted(.percent.precision(.fractionLength(0)).locale(AppLocalization.locale))))
                 .accessibilityIdentifier(identifier)

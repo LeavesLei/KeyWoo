@@ -324,6 +324,50 @@ struct AppExperienceTests {
         #expect(model.sessionTotal == 1 && model.heldKeys.isEmpty)
     }
 
+    @Test @MainActor func zeroVolumeRestoresTheStartOfTheGestureAcrossRelaunch() throws {
+        let defaults = ExperienceDefaults(["keyboardVolume": 2.5, "largeKeyWeight": "light"])
+        let (model, _, root) = try fixture(defaults, musicModeAvailable: false)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        model.keyboardVolumeEditing(true)
+        model.keyboardVolume = 0.02
+        model.keyboardVolume = 0
+        model.keyboardVolumeEditing(false)
+        let (restored, _, otherRoot) = try fixture(defaults, musicModeAvailable: false)
+        defer { restored.shutdown(); try? FileManager.default.removeItem(at: otherRoot) }
+        restored.start()
+        #expect(restored.keyboardOutputIsSilent && !restored.canPreviewKeyboardSound)
+        restored.toggleKeyboardSound()
+        #expect(restored.keyboardVolume == 2.5 && !restored.keyboardMuted && restored.canPreviewKeyboardSound)
+        restored.toggleKeyboardSound()
+        #expect(restored.keyboardMuted && restored.keyboardVolume == 2.5)
+        restored.toggleKeyboardSound()
+        #expect(restored.keyboardAudio.volume == 2.5 && restored.largeKeyWeight == .light)
+        #expect(restored.sessionTotal == 0)
+    }
+
+    @Test @MainActor func pauseSurvivesRelaunchWithoutConsumingAKeyOrStartingAudio() throws {
+        let defaults = ExperienceDefaults()
+        let (model, _, root) = try fixture(defaults, musicModeAvailable: false)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        model.start()
+        model.isEnabled = false
+        let (restored, _, otherRoot) = try fixture(defaults, musicModeAvailable: false)
+        defer { restored.shutdown(); try? FileManager.default.removeItem(at: otherRoot) }
+        restored.start()
+        #expect(!restored.isEnabled && !restored.canPreviewKeyboardSound && !restored.keyboardAudio.isRunning)
+        restored.receiveKey(49)
+        #expect(restored.sessionTotal == 0 && restored.heldKeys.isEmpty)
+        restored.retryKeyboardOutput()
+        #expect(!restored.keyboardAudio.isRunning)
+        restored.isEnabled = true
+        #expect(restored.canPreviewKeyboardSound && !defaults.bool(forKey: "feedbackPaused"))
+        restored.receiveKey(49)
+        restored.releaseKey(49)
+        #expect(restored.sessionTotal == 1)
+        restored.keyboardAudio.stop()
+        #expect(!restored.canPreviewKeyboardSound)
+    }
+
     @Test @MainActor func quickStatisticsFollowTheLocalDay() throws {
         let (model, _, root) = try fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }

@@ -103,6 +103,7 @@ enum AppLocalization {
         .merging(FeatureTranslations.english) { _, newer in newer }
         .merging(StatisticsTranslations.english) { _, newer in newer }
         .merging(QuickPanelTranslations.english) { _, newer in newer }
+        .merging(PanelPolishTranslations.english) { _, newer in newer }
     private static let commonTranslations: [String: String] = [
         "音色": "Sounds",
         "音色库": "Sound library",

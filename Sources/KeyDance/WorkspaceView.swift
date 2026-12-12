@@ -17,7 +17,16 @@ struct WorkspaceView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             if let error = visibleError {
-                                Label(L(error), systemImage: "exclamationmark.circle")
+                                HStack(spacing: 12) {
+                                    Label(L(error), systemImage: "exclamationmark.circle")
+                                        .textSelection(.enabled)
+                                    if model.page == .studio && model.canRetryKeyboardOutput {
+                                        Spacer(minLength: 8)
+                                        Button(L("重试")) { model.retryKeyboardOutput() }
+                                            .controlSize(.small)
+                                            .accessibilityIdentifier("keyboard-audio-retry")
+                                    }
+                                }
                                     .font(.system(size: 13))
                                     .padding(12)
                                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -26,6 +26,7 @@ final class KeyboardSoundPresentationState: ObservableObject {
     @Published var category: KeyboardSoundLibraryTab
     @Published var query = ""
     @Published var soundSettingsExpanded = false
+    @Published var mixExpanded = false
     @Published var keyboardExpanded = false
     @Published var extraKeysExpanded = false
 
@@ -34,16 +35,7 @@ final class KeyboardSoundPresentationState: ObservableObject {
     }
 }
 
-struct KeyboardSoundSpaceView: View {
-    @ObservedObject var model: AppModel
-    @ObservedObject var presentation: KeyboardSoundPresentationState
-    let scroll: ScrollViewProxy
-    @State private var soundToLocate: KeyboardSoundStyle?
-    @State private var showingSource = false
-    @FocusState private var practiceFocused: Bool
-    @FocusState private var searchFocused: Bool
-    @FocusState private var previewFocused: Bool
-
+enum KeyboardSoundCatalog {
     private static let presetOrder = Dictionary(uniqueKeysWithValues: [
         "hhkbHybrid", "keychronK10", "leopoldFC980M", "appleAlpsOrange",
         "uhkSilentPink", "nuphyRaspberry", "hi75Reaper", "gateronRed", "cherryClear", "kailhWhite", "kailhBlue", "modelF",
@@ -67,8 +59,39 @@ struct KeyboardSoundSpaceView: View {
             [AppLocalization.localized(label, language: .simplifiedChinese),
              AppLocalization.localized(label, language: .english)]
         }
-        return (style, (labels + bilingual + [style.rawValue]).joined(separator: " "))
+        let titles = [style.title, AppLocalization.localized(style.title, language: .english),
+                      AppLocalization.localized(style.title, language: .simplifiedChinese)]
+        return (style, (labels + bilingual + titles.map(compactName) + [style.rawValue]).joined(separator: " "))
     })
+
+    private static func compactName(_ value: String) -> String {
+        value.filter { $0.isLetter || $0.isNumber }
+    }
+
+    static var orderedStyles: [KeyboardSoundStyle] {
+        AppLocalization.resolvedLanguage(AppLocalization.language) == .english ? englishOrder : chineseOrder
+    }
+
+    static func matches(_ style: KeyboardSoundStyle, terms: [String]) -> Bool {
+        guard !terms.isEmpty else { return true }
+        let searchable = searchableLabels[style] ?? style.rawValue
+        return terms.allSatisfy { term in
+            if searchable.localizedStandardContains(term) { return true }
+            let compact = compactName(term)
+            return compact.count >= 3 && compact != term && searchable.localizedStandardContains(compact)
+        }
+    }
+}
+
+struct KeyboardSoundSpaceView: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject var presentation: KeyboardSoundPresentationState
+    let scroll: ScrollViewProxy
+    @State private var soundToLocate: KeyboardSoundStyle?
+    @State private var showingSource = false
+    @FocusState private var practiceFocused: Bool
+    @FocusState private var searchFocused: Bool
+    @FocusState private var previewFocused: Bool
 
     init(model: AppModel, presentation: KeyboardSoundPresentationState, scroll: ScrollViewProxy) {
         self.model = model
@@ -90,18 +113,11 @@ struct KeyboardSoundSpaceView: View {
     }
 
     private func styles(in category: KeyboardSoundLibraryTab, matching terms: [String]) -> [KeyboardSoundStyle] {
-        let order = AppLocalization.locale.identifier == AppLanguage.english.rawValue ? Self.englishOrder : Self.chineseOrder
-        return order.filter { style in
+        KeyboardSoundCatalog.orderedStyles.filter { style in
             let inCategory = category == .favorites ? model.favoriteKeyboardSounds.contains(style) :
                 KeyboardSoundLibraryTab(style.category) == category
-            return inCategory && matchesSearch(style, terms: terms)
+            return inCategory && KeyboardSoundCatalog.matches(style, terms: terms)
         }
-    }
-
-    private func matchesSearch(_ style: KeyboardSoundStyle, terms: [String]) -> Bool {
-        guard !terms.isEmpty else { return true }
-        let searchable = Self.searchableLabels[style] ?? style.rawValue
-        return terms.allSatisfy { searchable.localizedStandardContains($0) }
     }
 
     var body: some View {
@@ -201,7 +217,7 @@ struct KeyboardSoundSpaceView: View {
                 Divider().accessibilityHidden(true)
                 KeyboardSoundSettings(
                     model: model, routing: model.keyboardAudio.routing,
-                    isExpanded: $presentation.soundSettingsExpanded
+                    isExpanded: $presentation.soundSettingsExpanded, mixExpanded: $presentation.mixExpanded
                 )
             }
         }
@@ -267,7 +283,7 @@ struct KeyboardSoundSpaceView: View {
                         if presentation.category != .favorites || !model.favoriteKeyboardSounds.contains(selected) {
                             presentation.category = KeyboardSoundLibraryTab(selected.category)
                         }
-                        if !matchesSearch(selected, terms: terms) { presentation.query = "" }
+                        if !KeyboardSoundCatalog.matches(selected, terms: terms) { presentation.query = "" }
                     }
                 } label: {
                     Text(L("定位当前音色"))
@@ -288,7 +304,8 @@ struct KeyboardSoundSpaceView: View {
                 .labelsHidden()
                 .accessibilityIdentifier("sound-category")
                 Spacer(minLength: 0)
-                soundSearch.frame(maxWidth: 260)
+                soundSearch(singleMatch: !terms.isEmpty && visibleStyles.count == 1 ? visibleStyles.first : nil)
+                    .frame(maxWidth: 260)
             }
             if visibleStyles.isEmpty {
                 emptyCatalog(matching: terms)
@@ -297,8 +314,7 @@ struct KeyboardSoundSpaceView: View {
                     ForEach(visibleStyles) { style in
                         KeyboardSoundPresetCard(style: style, selected: model.keyboardSoundStyle == style,
                                                 canPreview: canPreview, isFavorite: model.favoriteKeyboardSounds.contains(style)) {
-                            if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
-                            if canPreview { model.previewSound() }
+                            selectFromLibrary(style)
                         } toggleFavorite: {
                             model.toggleFavoriteKeyboardSound(style)
                         }
@@ -354,7 +370,12 @@ struct KeyboardSoundSpaceView: View {
         searchFocused = true
     }
 
-    private var soundSearch: some View {
+    private func selectFromLibrary(_ style: KeyboardSoundStyle) {
+        if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
+        if canPreview { model.previewSound() }
+    }
+
+    private func soundSearch(singleMatch: KeyboardSoundStyle?) -> some View {
         HStack(spacing: 6) {
             Button {
                 scroll.scrollTo("sound-library", anchor: .top)
@@ -369,9 +390,13 @@ struct KeyboardSoundSpaceView: View {
             .keyboardShortcut("f", modifiers: .command)
             .help(L("搜索音色") + " · ⌘F")
             .accessibilityLabel(L("搜索音色"))
-            TextField(L("搜索音色"), text: $presentation.query)
+            TextField(Lf("在“%@”中搜索", presentation.category.title), text: $presentation.query)
                 .textFieldStyle(.plain)
                 .focused($searchFocused)
+                .onSubmit { if let singleMatch { selectFromLibrary(singleMatch) } }
+                .accessibilityLabel(L("搜索音色"))
+                .accessibilityHint(L("按回车选用唯一匹配的音色。"))
+                .help(L("按回车选用唯一匹配的音色。"))
                 .accessibilityIdentifier("sound-catalog-search")
             if !presentation.query.isEmpty {
                 Button(action: clearSearch) {
@@ -407,22 +432,23 @@ struct KeyboardSoundSpaceView: View {
             .formatted(.percent.precision(.fractionLength(0...2)).locale(AppLocalization.locale))
         return HStack(spacing: 12) {
             HStack(spacing: 2) {
-                Button { model.keyboardMuted.toggle() } label: {
-                    Image(systemName: model.keyboardMuted ? "speaker.slash.fill" : "speaker.wave.2")
+                Button { model.toggleKeyboardSound() } label: {
+                    Image(systemName: model.keyboardOutputIsSilent ? "speaker.slash.fill" : "speaker.wave.2")
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(model.keyboardMuted ? Palette.accent : Palette.ink)
+                        .foregroundStyle(model.keyboardOutputIsSilent ? Palette.accent : Palette.ink)
                         .frame(width: 32, height: 30)
                         .background(Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 6))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L(model.keyboardMuted ? "取消静音" : "键盘音效静音"))
-                .accessibilityValue(L(model.keyboardMuted ? "键盘音效已静音" : "键盘音效未静音"))
+                .accessibilityLabel(L(model.keyboardOutputIsSilent ? "取消静音" : "键盘音效静音"))
+                .accessibilityValue(L(model.keyboardOutputIsSilent ? "键盘音效已静音" : "键盘音效未静音"))
                 .accessibilityIdentifier("keyboard-sound-mute")
-                .help(L(model.keyboardMuted ? "取消静音" : "键盘音效静音"))
+                .help(L(model.keyboardOutputIsSilent ? "取消静音" : "键盘音效静音"))
                 InfoHelpButton(title: "音量", message: "音量从 0% 到 100% 均匀调节，不同音色已做音量平衡。右侧按钮恢复推荐音量（6.25%）。调到 0% 只会静音，按键仍会统计。", identifier: "sound-volume-help")
             }
-            Slider(value: volumePosition, in: ControlScale.keyboardVolume.displayRange)
+            Slider(value: volumePosition, in: ControlScale.keyboardVolume.displayRange, onEditingChanged: model.keyboardVolumeEditing)
+                .onDisappear { model.keyboardVolumeEditing(false) }
                 .accessibilityLabel(L("音效音量"))
                 .accessibilityValue(Text(percent))
                 .accessibilityIdentifier("keyboard-sound-volume")
@@ -697,10 +723,18 @@ private struct KeyboardSoundOutputMeter: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.line)
                 Capsule().fill(Palette.accent)
-                    .frame(width: geometry.size.width * min(1, max(0, audio.outputLevel)))
+                    .frame(width: enabled ? geometry.size.width * min(1, max(0, audio.outputLevel)) : 0)
             }
         }.frame(height: 4)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.10), value: audio.outputLevel)
+            .task(id: enabled) {
+                guard enabled else { return }
+                while !Task.isCancelled {
+                    audio.refreshMeter()
+                    do { try await Task.sleep(for: .milliseconds(100)) }
+                    catch { return }
+                }
+            }
             .accessibilityLabel(L("击键反馈"))
             .accessibilityValue(L(!enabled ? "已暂停" : audio.outputLevel > 0.02 ? "正在发声" : "安静"))
     }

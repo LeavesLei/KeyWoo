@@ -23,6 +23,27 @@ struct StatisticsInsightsTests {
         #expect(counts.count == 24)
     }
 
+    @Test @MainActor func firstCustomWindowFollowsViewedPeriodAndKeepsManualEdits() {
+        let zone = calendar("America/New_York")
+        let now = date("2026-03-10T11:37:42-04:00")
+        let view = StatisticsPresentationState()
+        view.selectRange(.week, now: now, calendar: zone)
+        view.selectRange(.custom, now: now, calendar: zone)
+        #expect(view.from == date("2026-03-04T00:00:00-05:00"))
+        #expect(view.to == date("2026-03-10T11:38:00-04:00"))
+        let chosen = date("2026-03-06T08:00:00-05:00")
+        view.from = chosen
+        view.selectRange(.today, now: now, calendar: zone)
+        view.selectRange(.custom, now: now.addingTimeInterval(86_400), calendar: zone)
+        #expect(view.from == chosen && view.to == date("2026-03-10T11:38:00-04:00"))
+
+        let atBoundary = StatisticsPresentationState()
+        let wholeMinute = date("2026-03-10T11:37:00-04:00")
+        atBoundary.selectRange(.hour, now: wholeMinute, calendar: zone)
+        atBoundary.selectRange(.custom, now: wholeMinute, calendar: zone)
+        #expect(atBoundary.from == wholeMinute.addingTimeInterval(-3600) && atBoundary.to == wholeMinute)
+    }
+
     @Test func focusedDailyWindowHandlesEarlyLateSingleAndEmptyDays() {
         let cases: [([Int], Range<Int>)] = [
             ([], 0..<0), (Array(repeating: 0, count: 24), 0..<24),

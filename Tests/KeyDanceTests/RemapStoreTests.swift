@@ -3,6 +3,19 @@ import Testing
 @testable import KeyDance
 
 struct RemapStoreTests {
+    @Test func mediaTemplatesStageNewAndExistingRulesWithoutMutatingTheProfile() {
+        var profile = RemapProfile(name: "Desk")
+        let fresh = profile.mediaShortcutDraft(modifiers: .fn)
+        #expect(profile.rules.isEmpty)
+        #expect(fresh.trigger == .init(keyCode: 49, modifiers: .fn) && fresh.action == .media(.playPause))
+        var saved = fresh
+        saved.action = .media(.nextTrack)
+        profile.rules = [saved]
+        let draft = profile.mediaShortcutDraft(modifiers: .fn)
+        #expect(draft.id == saved.id && draft.action == .media(.playPause))
+        #expect(profile.rules == [saved])
+    }
+
     @Test func legacyProfileLoadsAndNewRulesDoNotOverwriteIt() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("remap-\(UUID())")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

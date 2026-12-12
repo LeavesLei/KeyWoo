@@ -134,11 +134,34 @@ final class AppModel: ObservableObject {
             let value = Self.validVolume(keyboardVolume, fallback: 0.5, maximum: KeyboardSoundEngine.maximumVolume)
             if keyboardVolume != value { keyboardVolume = value }
             keyboardAudio.volume = effectiveKeyboardVolume
-            if value == 0 && oldValue > 0 { keyboardAudio.releaseAll() }
+            if value == 0 && oldValue > 0 {
+                let previous = volumeBeforeAdjustment.flatMap { $0 > 0 ? $0 : nil } ?? oldValue
+                defaults.set(previous, forKey: "keyboardVolumeBeforeZero")
+                keyboardAudio.releaseAll()
+            }
             defaults.set(value, forKey: "keyboardVolume")
         }
     }
+    private var volumeBeforeAdjustment: Double?
     private var effectiveKeyboardVolume: Double { keyboardMuted ? 0 : keyboardVolume }
+    var keyboardOutputIsSilent: Bool { effectiveKeyboardVolume == 0 }
+
+    func keyboardVolumeEditing(_ editing: Bool) {
+        if editing {
+            if volumeBeforeAdjustment == nil { volumeBeforeAdjustment = keyboardVolume }
+        } else {
+            volumeBeforeAdjustment = nil
+        }
+    }
+
+    func toggleKeyboardSound() {
+        let wasSilent = keyboardOutputIsSilent
+        if wasSilent && keyboardVolume == 0 {
+            let previous = defaults.double(forKey: "keyboardVolumeBeforeZero")
+            keyboardVolume = previous.isFinite && previous > 0 ? min(previous, KeyboardSoundEngine.maximumVolume) : 1
+        }
+        keyboardMuted = !wasSilent
+    }
     @Published var page: AppPage = .studio
     @Published var rhythmEnabled: Bool {
         didSet {
@@ -193,6 +216,7 @@ final class AppModel: ObservableObject {
     @Published var isEnabled = true {
         didSet {
             guard isEnabled != oldValue else { return }
+            defaults.set(!isEnabled, forKey: "feedbackPaused")
             if isEnabled {
                 if started { activateAudioAndMonitoring() }
             } else {
@@ -263,6 +287,7 @@ final class AppModel: ObservableObject {
         self.defaults = defaults
         self.startsKeyboardMonitor = startsKeyboardMonitor
         self.musicModeAvailable = musicModeAvailable
+        isEnabled = !defaults.bool(forKey: "feedbackPaused")
         rhythmEnabled = defaults.bool(forKey: "rhythmEnabled")
         rhythmIntensity = Self.validRhythmIntensity(defaults.object(forKey: "rhythmIntensity") == nil ? 1 : defaults.double(forKey: "rhythmIntensity"))
         rhythmOpacity = Self.validRhythmOpacity((defaults.object(forKey: "rhythmOpacity") as? NSNumber)?.doubleValue ?? 1)
@@ -358,6 +383,7 @@ final class AppModel: ObservableObject {
         audio.$heldKeyCount.dropFirst().sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &subscriptions)
         audio.$musicErrorMessage.dropFirst().sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &subscriptions)
         self.keyboardAudio.$errorMessage.dropFirst().sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &subscriptions)
+        self.keyboardAudio.$isRunning.removeDuplicates().dropFirst().sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &subscriptions)
         Timer.publish(every: 1, on: .main, in: .common).autoconnect().sink { [weak self] date in
             guard let self else { return }
             self.now = date
@@ -384,7 +410,14 @@ final class AppModel: ObservableObject {
     }
     var isKeyboardSoundMode: Bool { experienceMode == .keyboardSounds }
     var canPreviewKeyboardSound: Bool {
-        isEnabled && isKeyboardSoundMode && !monitor.secureInputActive && effectiveKeyboardVolume > 0
+        isEnabled && isKeyboardSoundMode && !monitor.secureInputActive && !keyboardOutputIsSilent && keyboardAudio.isRunning
+    }
+    var canRetryKeyboardOutput: Bool {
+        started && isEnabled && isKeyboardSoundMode && !monitor.secureInputActive && keyboardAudio.canRetryOutput
+    }
+    func retryKeyboardOutput() {
+        guard canRetryKeyboardOutput else { return }
+        keyboardAudio.start()
     }
     var studioTitle: String { L(isKeyboardSoundMode ? "键盘音效" : "音乐空间") }
     var todayQuickStatistics: (presses: Int, activeMinutes: Int) {

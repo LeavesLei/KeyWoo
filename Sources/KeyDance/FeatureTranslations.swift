@@ -2,6 +2,7 @@ import Foundation
 
 enum FeatureTranslations {
     static let english: [String: String] = [
+        "按回车选用唯一匹配的音色。": "Press Return to select the only matching sound.",
         "声音设置": "Sound settings",
         "自适应快打": "Adaptive typing",
         "快打时轻收尾音，让每一下更清楚。": "Shortens overlapping tails during fast typing.",

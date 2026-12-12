@@ -3,7 +3,13 @@ import AppKit
 
 struct PreferencesView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject private var remapping: RemapController
     private var appVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+
+    init(model: AppModel) {
+        self.model = model
+        self.remapping = model.remapping
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -75,27 +81,18 @@ struct PreferencesView: View {
                 InfoHelpButton(title: "跨应用使用", message: "允许“输入监控”后，在其他应用中打字也能播放音效、显示动画并统计次数。改键还需要单独允许“辅助功能”。这些权限都由你在系统设置中开启。", identifier: "preferences-monitoring-help")
             }
             VStack(alignment: .leading, spacing: 0) {
-                Button {
+                permissionRow("跨应用使用", status: monitoringStatus, symbol: "keyboard",
+                              actionTitle: model.monitor.hasGlobalAccess ? "系统设置" : "去开启",
+                              opensSettings: true, identifier: "input-monitoring-settings") {
                     if model.monitor.hasGlobalAccess { model.monitor.openPermissionSettings() }
                     else { model.monitor.requestPermission() }
-                } label: {
-                    HStack(spacing: 12) {
-                        rowLabel("跨应用使用", symbol: "keyboard", detail: monitoringStatus)
-                        Spacer(minLength: 12)
-                        Text(L(model.monitor.hasGlobalAccess ? "系统设置" : "去开启"))
-                            .font(.system(size: 12))
-                            .foregroundStyle(Palette.accent)
-                        Image(systemName: "arrow.up.forward")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Palette.muted)
-                            .accessibilityHidden(true)
-                    }
-                    .frame(minHeight: 32)
-                    .padding(16)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(SettingsActionRowStyle())
-                .accessibilityIdentifier("input-monitoring-settings")
+                Divider().padding(.leading, 48)
+                permissionRow("改键权限", status: L(remapping.hasAccessibilityAccess ? "辅助功能已授权" : "尚未授权辅助功能"),
+                              symbol: "arrow.left.arrow.right", actionTitle: "管理改键",
+                              opensSettings: false, identifier: "preferences-remapping-access") {
+                    model.page = .remapping
+                }
                 Divider().padding(.leading, 48)
                 InfoHelpButton(title: "隐私", message: "统计只保存在这台电脑，按分钟保存每个物理键的累计次数。不保存输入文字、按键顺序、剪贴板或其他应用的内容。改键配置也只保存在本机。", identifier: "preferences-privacy-help", rowSymbol: "lock", rowDetail: "只记次数，不记文字")
                 Divider().padding(.leading, 48)
@@ -103,6 +100,32 @@ struct PreferencesView: View {
             }
             .cardStyle()
         }
+    }
+
+    private func permissionRow(_ title: String, status: String, symbol: String,
+                               actionTitle: String, opensSettings: Bool, identifier: String,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                rowLabel(title, symbol: symbol, detail: status)
+                Spacer(minLength: 12)
+                Text(L(actionTitle))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.accent)
+                Image(systemName: opensSettings ? "arrow.up.forward" : "chevron.right")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 32)
+            .padding(16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SettingsActionRowStyle())
+        .accessibilityLabel(L(title))
+        .accessibilityValue(Text(status))
+        .accessibilityHint(L(actionTitle))
+        .accessibilityIdentifier(identifier)
     }
 
     private var monitoringStatus: String {
