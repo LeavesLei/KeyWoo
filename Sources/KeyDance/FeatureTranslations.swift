@@ -8,7 +8,7 @@ enum FeatureTranslations {
         "大键轻重": "Large-key weight",
         "混搭音色": "Mix key sounds",
         "跟随当前音色": "Follow current sound",
-        "已单独设置 %d 个键位": "Custom assignments: %d",
+        "已单独设置 %d 个键位": "Custom keys (%d)",
         "%@音色": "%@ sound",
         "试听%@": "Preview %@",
         "回弹声": "Release sound",

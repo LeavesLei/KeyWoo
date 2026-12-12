@@ -76,7 +76,7 @@ struct KeyboardSoundSettings: View {
             Spacer(minLength: 6)
             if supported {
                 HStack(spacing: 8) {
-                    Slider(value: $model.releaseGain, in: 0...1, step: 0.01, onEditingChanged: { editing in
+                    Slider(value: $model.releaseGain, in: 0...1, onEditingChanged: { editing in
                         if editing {
                             releaseAtDragStart = model.releaseGain
                         } else {
@@ -118,13 +118,17 @@ struct KeyboardSoundSettings: View {
             }
             .padding(.bottom, 4)
         } label: {
-            Text(L("混搭音色"))
-                .font(.system(size: 13, weight: .medium))
-            Spacer(minLength: 8)
-            Text(model.soundOverrides.isEmpty ? L("跟随当前音色") : Lf("已单独设置 %d 个键位", model.soundOverrides.count))
-                .font(.system(size: 12))
-                .foregroundStyle(Palette.muted)
-                .lineLimit(1)
+            HStack {
+                Text(L("混搭音色"))
+                    .font(.system(size: 13, weight: .medium))
+                Spacer(minLength: 8)
+                Text(model.soundOverrides.isEmpty ? L("跟随当前音色") : Lf("已单独设置 %d 个键位", model.soundOverrides.count))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .layoutPriority(1)
         }
         .disclosureGroupStyle(FullRowDisclosureStyle(headerIdentifier: "keyboard-mix-settings"))
     }
