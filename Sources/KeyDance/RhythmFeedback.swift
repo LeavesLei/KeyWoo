@@ -73,6 +73,86 @@ struct RhythmKeyBurst: Equatable {
     let strike: RhythmPulse
 }
 
+/// Both the strike and its slower afterglow attach to the same point on the
+/// ribbon. This inverse map keeps the ends fixed and never folds the surface.
+enum EdgeLightTransport {
+    static func lane(_ key: RhythmKeyProfile) -> Double { 0.10 + 0.80 * key.lane }
+
+    static func strength(_ pulse: RhythmPulse) -> Double {
+        let scale = pulse.profile.kind == .space ? 0.94 : 0.52
+        return scale * (0.68 + 0.32 * pulse.accentCharge) * min(1.8, pulse.strength / pulse.profile.impact)
+    }
+
+    static func expansion(_ accents: [RhythmPulse], at time: TimeInterval) -> Double {
+        var combined = 0.0
+        for pulse in accents {
+            let age = time - pulse.time
+            let space = pulse.profile.kind == .space
+            guard age > 0, age < (space ? 0.82 : 0.55) else { continue }
+            combined += strength(pulse) * smooth(age / (space ? 0.34 : 0.22))
+                * (1 - smooth((age - (space ? 0.36 : 0.23)) / (space ? 0.46 : 0.32)))
+        }
+        return 1.65 * tanh(combined / 1.65)
+    }
+
+    static func source(_ x: Double, expansion: Double) -> Double {
+        let signed = 2 * x - 1
+        return 0.5 + 0.5 * signed / (1 + expansion * (1 - abs(signed)))
+    }
+
+    static func smooth(_ value: Double) -> Double {
+        let t = min(1, max(0, value))
+        return t * t * (3 - 2 * t)
+    }
+
+    static func footprint(_ offset: Double) -> Double {
+        let level = max(0, 1 - offset * offset)
+        return level * level
+    }
+}
+
+/// A few material-space samples retain where a word was typed, including
+/// after its individual strikes expire. Integrate the same attack/release at
+/// event and display times so a new key cannot step or reset the visible light.
+struct EdgeLightAfterglow {
+    private static let intervals = 32
+    private var targets = Array(repeating: 0.0, count: intervals + 1)
+    private var visible = Array(repeating: 0.0, count: intervals + 1)
+    private var lastTime: TimeInterval?
+
+    private func weights(at time: TimeInterval) -> (attack: Double, release: Double, carry: Double) {
+        let age = max(0, time - (lastTime ?? time))
+        let attack = exp(-age / 0.075), release = exp(-age / 0.82)
+        return (attack, release, (release - attack) * 0.82 / (0.82 - 0.075))
+    }
+
+    mutating func deposit(_ pulse: RhythmPulse, expansion: Double) {
+        let weights = weights(at: pulse.time)
+        let accent = pulse.profile.kind == .space || pulse.profile.kind == .returnKey
+        let center = EdgeLightTransport.source(accent ? 0.5 : EdgeLightTransport.lane(pulse.profile),
+                                               expansion: expansion)
+        let radius = accent ? 0.28 : 0.15
+        for index in visible.indices {
+            let x = Double(index) / Double(Self.intervals)
+            let offset = abs(x - center)
+            // A pair of low shoulders gives even a lone Space some light to
+            // carry away from the centre. Letters leave one local imprint.
+            let distance = accent ? (offset * offset - 0.105 * 0.105) / radius : offset
+            let deposit = pulse.strength * (accent ? 0.73 : 1.45)
+                * EdgeLightTransport.footprint(distance / radius)
+            visible[index] = visible[index] * weights.attack + targets[index] * weights.carry
+            targets[index] = min(2.5, targets[index] * weights.release + deposit)
+        }
+        lastTime = pulse.time
+    }
+
+    func levels(at time: TimeInterval) -> [Double] {
+        guard let lastTime, time - lastTime < RhythmDynamics.settleDelay else { return [] }
+        let weights = weights(at: time)
+        return visible.indices.map { tanh(visible[$0] * weights.attack + targets[$0] * weights.carry) }
+    }
+}
+
 /// Bounded, clock-driven state: rendering and audio never share a timer or queue.
 struct RhythmDynamics {
     static let maximumPulses = 24
@@ -85,6 +165,7 @@ struct RhythmDynamics {
     // The bottom light still needs the accents that moved it when a later
     // key landed, even if the short pulse buffer has filled with letters.
     private(set) var recentAccents: [RhythmPulse] = []
+    private(set) var edgeAfterglow = EdgeLightAfterglow()
     private(set) var queuedKeys: [RhythmPulse] = []
     private(set) var keyBurst: RhythmKeyBurst?
     private(set) var combo = 0
@@ -248,6 +329,7 @@ struct RhythmDynamics {
         pulses.append(pulse)
         if pulses.count > Self.maximumPulses { pulses.removeFirst(pulses.count - Self.maximumPulses) }
         recentAccents.removeAll { time - $0.time >= 1.13 }
+        edgeAfterglow.deposit(pulse, expansion: EdgeLightTransport.expansion(recentAccents, at: time))
         if isAccent {
             recentAccents.append(pulse)
             if recentAccents.count > 64 { recentAccents.removeFirst(recentAccents.count - 64) }
@@ -283,6 +365,7 @@ struct RhythmDynamics {
         clearKeyQueue()
         pulses.removeAll(keepingCapacity: true)
         recentAccents.removeAll(keepingCapacity: true)
+        edgeAfterglow = EdgeLightAfterglow()
         recentHits.removeAll(keepingCapacity: true)
         combo = 0
         lastHit = nil

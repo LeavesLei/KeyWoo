@@ -361,4 +361,344 @@ struct EdgeMusicGeometryTests {
             #expect(typing[side].bodyOpacity <= solo[side].bodyOpacity && typing[side].crestOpacity <= solo[side].crestOpacity)
         }
     }
+
+    private func field(_ spectrum: AudioSpectrum, dynamics: RhythmDynamics = RhythmDynamics(),
+                       time: Double = 1, intensity: Double = 1) -> EdgeLightField {
+        EdgeLightField(spectrum: spectrum, dynamics: dynamics, time: time,
+                       intensity: intensity, reducedMotion: false)
+    }
+
+    @Test func sharedFieldKeepsItsCurrentSurfaceWhenAnotherKeyArrives() {
+        let music = AudioSpectrum(low: 0.78, mid: 0.51, high: 0.28, level: 0.80, beat: 0.35)
+        var dynamics = RhythmDynamics()
+        dynamics.receiveKey(49, at: 1)
+        let laterKeys: [(UInt16, Double)] = [(0, 1.16), (49, 1.29)]
+        for (code, time) in laterKeys {
+            let before = field(music, dynamics: dynamics, time: time)
+            dynamics.receiveKey(code, at: time)
+            let after = field(music, dynamics: dynamics, time: time)
+            for index in 0...40 {
+                let x = Double(index) / 40
+                let old = before.sample(at: x), new = after.sample(at: x)
+                #expect(abs(new.height - old.height) < 1e-8)
+                #expect(abs(new.innerHeight - old.innerHeight) < 1e-8)
+                #expect(abs(new.opacity - old.opacity) < 1e-8)
+                #expect(abs(new.hue - old.hue) < 1e-8)
+                #expect(abs(new.sourceX - old.sourceX) < 1e-8,
+                        "A new key must join the moving field without resetting its transport or current contour.")
+            }
+        }
+    }
+
+    @Test func ordinaryKeysLocallyDeformTheMusicSurfaceAndThenReleaseIt() {
+        let music = AudioSpectrum(low: 0.76, mid: 0.58, high: 0.49, level: 0.78)
+        let keys: [(UInt16, Double, Double)] = [(0, 0.22, 0.80), (37, 0.66, 0.20)]
+        for (code, localX, remoteX) in keys {
+            var dynamics = RhythmDynamics()
+            dynamics.receiveKey(code, at: 1)
+            let baseline = field(music, time: 1.07)
+            let struck = field(music, dynamics: dynamics, time: 1.07)
+            #expect(struck.sample(at: localX).height > baseline.sample(at: localX).height + 3,
+                    "An ordinary key must reshape its part of the existing music field, not merely recolor it.")
+            #expect(struck.sample(at: localX).opacity > baseline.sample(at: localX).opacity)
+            #expect(abs(struck.sample(at: remoteX).height - baseline.sample(at: remoteX).height) < 0.01,
+                    "A left or right key must not create a mirrored disturbance on the opposite side.")
+            let released = field(music, dynamics: dynamics, time: 1.40)
+            for index in 0...40 {
+                let x = Double(index) / 40
+                #expect(abs(struck.sample(at: x).sourceX - x) < 1e-10)
+                #expect(abs(released.sample(at: x).height - baseline.sample(at: x).height) < 0.01,
+                        "The local key shape should disappear while the underlying music continues.")
+            }
+        }
+    }
+
+    @Test func accentsTransportTheExistingMusicContourAndUseTypingCharge() {
+        let music = AudioSpectrum(low: 0.82, mid: 0.44, high: 0.24, level: 0.78)
+        var chargedHistory = RhythmDynamics()
+        for index in 0..<8 { chargedHistory.receiveKey(UInt16(index), at: 0.30 + Double(index) * 0.08) }
+        var chargedSpace = chargedHistory, chargedReturn = chargedHistory, bareSpace = RhythmDynamics()
+        chargedSpace.receiveKey(49, at: 1)
+        chargedReturn.receiveKey(36, at: 1)
+        bareSpace.receiveKey(49, at: 1)
+        let time = 1.29 // The short central strike has released; outward transport remains.
+        let baseline = field(music, time: time)
+        let space = field(music, dynamics: chargedSpace, time: time)
+        let enter = field(music, dynamics: chargedReturn, time: time)
+        let bare = field(music, dynamics: bareSpace, time: time)
+        let spaceShift = space.sample(at: 0.20).sourceX - 0.20
+        #expect(spaceShift > 0.015 && 0.80 - space.sample(at: 0.80).sourceX > 0.015)
+        #expect(spaceShift > (bare.sample(at: 0.20).sourceX - 0.20) * 1.15,
+                "Recent fast typing must strengthen the following Space's transport.")
+        #expect(spaceShift > (enter.sample(at: 0.20).sourceX - 0.20) * 1.15,
+                "Space should carry the shared field farther than Return with identical typing history.")
+        var largestDeformation = 0.0
+        // Screen-edge feathering stays fixed while the interior surface moves.
+        for index in 3...57 {
+            let x = Double(index) / 60
+            let moved = space.sample(at: x)
+            let carried = baseline.sample(at: moved.sourceX)
+            #expect(abs(moved.height - carried.height) < 1e-8,
+                    "After the strike, the visible contour must be the original music surface transported through sourceX.")
+            largestDeformation = max(largestDeformation, abs(moved.height - baseline.sample(at: x).height))
+        }
+        #expect(largestDeformation > 3)
+        for x in [0.0, 0.5, 1.0] { #expect(abs(space.sample(at: x).sourceX - x) < 1e-10) }
+        let returned = field(music, dynamics: chargedSpace, time: 1.86)
+        for index in 0...40 {
+            let x = Double(index) / 40
+            #expect(abs(returned.sample(at: x).sourceX - x) < 1e-10)
+            #expect(abs(returned.sample(at: x).height - baseline.sample(at: x).height) < 0.01)
+        }
+    }
+
+    @Test func sharedFieldRetainsAsymmetricFrequencyShapesAtEqualLoudness() {
+        let bass = field(AudioSpectrum(low: 0.90, mid: 0.15, high: 0.08, level: 0.80))
+        let treble = field(AudioSpectrum(low: 0.08, mid: 0.15, high: 0.90, level: 0.80))
+        func area(_ value: EdgeLightField, left: Bool) -> Double {
+            (0...40).reduce(0) { total, index in
+                let x = (left ? 0.0 : 0.5) + Double(index) / 80
+                return total + value.sample(at: x).height
+            }
+        }
+        #expect(area(bass, left: true) > area(bass, left: false) * 1.25)
+        #expect(area(treble, left: false) > area(treble, left: true) * 1.25,
+                "The shared surface must retain spectral differences instead of becoming a symmetric keyboard ribbon.")
+    }
+
+    @Test func sharedFieldMidrangeBroadensTheNormalizedRightContour() {
+        let treble = field(AudioSpectrum(low: 0.08, mid: 0.15, high: 0.90, level: 0.80))
+        let midrange = field(AudioSpectrum(low: 0.08, mid: 0.90, high: 0.15, level: 0.80))
+        func halfHeightWidth(_ value: EdgeLightField) -> Int {
+            let heights = (0...200).map { value.sample(at: 0.5 + Double($0) / 400).height }
+            let peak = heights.max() ?? 0
+            return heights.filter { $0 > peak * 0.5 }.count
+        }
+        let trebleWidth = halfHeightWidth(treble)
+        #expect(trebleWidth > 0)
+        #expect(Double(halfHeightWidth(midrange)) > Double(trebleWidth) * 1.15,
+                "Changing frequency balance must alter a normalized contour's width, not only its height or brightness.")
+    }
+
+    @Test func aKeyAfterSpaceTravelsWithTheSamePartOfTheLight() throws {
+        let music = AudioSpectrum(low: 0.72, mid: 0.56, high: 0.55, level: 0.78)
+        let code: UInt16 = 37
+        let strikeTime = 1.08
+        let keyX = 0.10 + RhythmKeyProfile(code: code).lane * 0.80
+        var spaceOnly = RhythmDynamics()
+        spaceOnly.receiveKey(49, at: 1)
+        var following = spaceOnly
+        following.receiveKey(code, at: strikeTime)
+        let attachedX = field(music, dynamics: spaceOnly, time: strikeTime).sample(at: keyX).sourceX
+        var lastPeak = keyX
+        for time in [1.12, 1.19, 1.27] {
+            let before = field(music, dynamics: spaceOnly, time: time)
+            let after = field(music, dynamics: following, time: time)
+            let samples = (150...475).map { index -> (x: Double, lift: Double) in
+                let x = Double(index) / 500
+                return (x, after.sample(at: x).height - before.sample(at: x).height)
+            }
+            let peak = try #require(samples.max { $0.lift < $1.lift })
+            #expect(peak.lift > 2)
+            #expect(peak.x > lastPeak,
+                    "A following key must move outward with the earlier Space, rather than staying at its screen position.")
+            #expect(abs(before.sample(at: peak.x).sourceX - attachedX) < 0.02)
+            lastPeak = peak.x
+        }
+        #expect(lastPeak - keyX > 0.025)
+    }
+
+    @Test func spaceExpandsGraduallyAndTheHighlightStaysOnTheMusic() {
+        let music = AudioSpectrum(low: 0.72, mid: 0.55, high: 0.54, level: 0.78)
+        var typing = RhythmDynamics()
+        for index in 0..<5 { typing.receiveKey(UInt16(index), at: 0.45 + Double(index) * 0.1) }
+        typing.receiveKey(49, at: 1)
+        let x = 0.17
+        let onset = field(music, dynamics: typing, time: 1).sample(at: x)
+        let early = field(music, dynamics: typing, time: 1.09).sample(at: x)
+        let expanded = field(music, dynamics: typing, time: 1.34).sample(at: x)
+        let recovered = field(music, dynamics: typing, time: 1.83).sample(at: x)
+        #expect(abs(onset.sourceX - x) < 1e-10 && abs(recovered.sourceX - x) < 1e-10)
+        #expect(expanded.sourceX - x > 0.07 && early.sourceX < expanded.sourceX - 0.05)
+        for time in [1.09, 1.20, 1.32] {
+            let visible = field(music, dynamics: typing, time: time)
+            let silent = field(.silent, dynamics: typing, time: time)
+            #expect(visible.sample(at: 0.5).crestLight <= visible.sample(at: 0.5).opacity)
+            let keyLight = (0...40).map { silent.sample(at: Double($0) / 40).crestLight }.max() ?? 0
+            #expect(keyLight > 0.02, "During silence, the same moving field must still carry the keys' own light.")
+            let empty = field(.silent, time: time)
+            #expect((0...40).allSatisfy {
+                let sample = empty.sample(at: Double($0) / 40)
+                return sample.height == 0 && sample.opacity == 0 && sample.crestLight == 0
+            })
+            let reduced = EdgeLightField(spectrum: music, dynamics: typing, time: time,
+                                         intensity: 1, reducedMotion: true)
+            #expect(abs(reduced.sample(at: x).sourceX - x) < 1e-10)
+        }
+    }
+
+    @Test func denseTypingDoesNotDropAStillVisibleSpacePush() {
+        let music = AudioSpectrum(low: 0.76, mid: 0.57, high: 0.53, level: 0.8)
+        var typing = RhythmDynamics()
+        typing.receiveKey(49, at: 1)
+        for index in 1..<RhythmDynamics.maximumPulses {
+            typing.receiveKey(37, at: 1 + Double(index) / 40)
+        }
+        let time = 1 + Double(RhythmDynamics.maximumPulses) / 40
+        let x = 0.2
+        let before = field(music, dynamics: typing, time: time).sample(at: x)
+        typing.receiveKey(37, at: time)
+        #expect(typing.pulses.allSatisfy { $0.profile.kind != .space })
+        let after = field(music, dynamics: typing, time: time).sample(at: x)
+        #expect(before.sourceX - x > 0.01)
+        #expect(abs(after.sourceX - before.sourceX) < 1e-10)
+        #expect(abs(after.height - before.height) < 1e-8)
+    }
+
+    @Test func denseSharedFieldNeverFoldsAndRecoversToMusicThenSilence() {
+        let music = AudioSpectrum(low: 0.84, mid: 0.69, high: 0.73, level: 0.85)
+        for rate in [12.0, 40.0] {
+            var dynamics = RhythmDynamics()
+            var lastHit = 0.0
+            for index in 0..<120 {
+                lastHit = Double(index) / rate
+                dynamics.receiveKey(index % 4 == 3 ? 49 : UInt16(index % 8), at: lastHit)
+                let active = field(music, dynamics: dynamics, time: lastHit + 1.0 / 60, intensity: 1.5)
+                var previousSource = -1.0
+                for point in 0...32 {
+                    let sample = active.sample(at: Double(point) / 32)
+                    #expect([sample.height, sample.innerHeight, sample.opacity, sample.hue, sample.sourceX].allSatisfy { $0.isFinite })
+                    #expect((0...144).contains(sample.height) && (0...sample.height).contains(sample.innerHeight))
+                    #expect((0...0.85).contains(sample.opacity) && (0...1).contains(sample.sourceX))
+                    #expect(sample.sourceX > previousSource,
+                            "Even overlapping Spaces must leave an ordered field, without folding the music contour.")
+                    previousSource = sample.sourceX
+                }
+            }
+            let settledTime = lastHit + 7
+            let recovered = field(music, dynamics: dynamics, time: settledTime, intensity: 1.5)
+            let musicOnly = field(music, time: settledTime, intensity: 1.5)
+            let silent = field(.silent, dynamics: dynamics, time: settledTime, intensity: 1.5)
+            for point in 0...40 {
+                let x = Double(point) / 40
+                let restored = recovered.sample(at: x), baseline = musicOnly.sample(at: x)
+                #expect(abs(restored.height - baseline.height) < 0.01)
+                #expect(abs(restored.opacity - baseline.opacity) < 0.001,
+                        "Stopping typing should restore the continuing music, not erase it or leave a permanent key overlay.")
+                #expect(abs(restored.sourceX - x) < 1e-10)
+                #expect(silent.sample(at: x).height == 0 && silent.sample(at: x).opacity == 0)
+            }
+        }
+    }
+
+    @Test func silentLettersLeaveLocalAfterglowWithoutLightingTheOtherSide() {
+        let keys: [(UInt16, Double, Double)] = [(0, 0.22, 0.80), (37, 0.66, 0.20)]
+        for (code, localX, remoteX) in keys {
+            var dynamics = RhythmDynamics()
+            dynamics.receiveKey(code, at: 1)
+            let struck = field(.silent, dynamics: dynamics, time: 1.07)
+            let peak = struck.sample(at: localX)
+            #expect(peak.height > 5 && peak.opacity > 0.08 && peak.crestLight > 0.05)
+            #expect(struck.sample(at: remoteX).height < 0.001 && struck.sample(at: remoteX).opacity < 0.001,
+                    "A silent A or L should warm its own location, not turn on a full-width fallback light.")
+
+            let ember = field(.silent, dynamics: dynamics, time: 1.40).sample(at: localX)
+            let later = field(.silent, dynamics: dynamics, time: 2.20).sample(at: localX)
+            #expect(ember.height > 0.5 && ember.opacity > 0.01,
+                    "A local afterglow should remain after the short key strike has finished.")
+            #expect(ember.height < peak.height && ember.opacity < peak.opacity)
+            #expect(later.height > 0 && later.height < ember.height && later.opacity < ember.opacity)
+            let settled = field(.silent, dynamics: dynamics, time: 1 + RhythmDynamics.settleDelay + 0.05)
+            for point in 0...40 {
+                let sample = settled.sample(at: Double(point) / 40)
+                #expect(sample.height == 0 && sample.opacity == 0 && sample.crestLight == 0)
+            }
+        }
+        let emptyReduced = EdgeLightField(spectrum: .silent, dynamics: RhythmDynamics(), time: 2,
+                                          intensity: 1, reducedMotion: true)
+        for point in 0...40 {
+            let sample = emptyReduced.sample(at: Double(point) / 40)
+            #expect(sample.height == 0 && sample.opacity == 0 && sample.crestLight == 0)
+        }
+    }
+
+    @Test func keysJoinRisingAndFallingSilentAfterglowWithoutAnInstantJump() {
+        let quiet = AudioSpectrum(low: 0.004, mid: 0.003, high: 0.002, level: 0.005)
+        let keys: [UInt16] = [37, 49]
+        for spectrum in [AudioSpectrum.silent, quiet] {
+            for delay in [0.12, 0.70] {
+                for code in keys {
+                    var dynamics = RhythmDynamics()
+                    dynamics.receiveKey(0, at: 1)
+                    let time = 1 + delay
+                    let before = field(spectrum, dynamics: dynamics, time: time)
+                    dynamics.receiveKey(code, at: time)
+                    let after = field(spectrum, dynamics: dynamics, time: time)
+                    for point in 0...40 {
+                        let x = Double(point) / 40
+                        let old = before.sample(at: x), new = after.sample(at: x)
+                        #expect(abs(new.height - old.height) < 1e-8)
+                        #expect(abs(new.innerHeight - old.innerHeight) < 1e-8)
+                        #expect(abs(new.opacity - old.opacity) < 1e-8)
+                        #expect(abs(new.crestLight - old.crestLight) < 1e-8)
+                        #expect(abs(new.hue - old.hue) < 1e-8)
+                        #expect(abs(new.sourceX - old.sourceX) < 1e-10,
+                                "Depositing a key while afterglow rises or falls must preserve the currently visible surface.")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func faintMusicJoinsSilentTypingWithoutSwitchingSurfaces() {
+        var dynamics = RhythmDynamics()
+        dynamics.receiveKey(0, at: 1)
+        dynamics.receiveKey(49, at: 1.08)
+        dynamics.receiveKey(37, at: 1.16)
+        let time = 1.22
+        let silent = field(.silent, dynamics: dynamics, time: time)
+        var previous = silent
+        // Cross both the empty-spectrum guard and the music-presence onset.
+        // Keep the keyboard history and transport time identical throughout.
+        for index in 1...60 {
+            let level = Double(index) * 0.0005
+            let spectrum = AudioSpectrum(low: level * 0.8, mid: level * 0.6, high: level * 0.5, level: level)
+            let next = field(spectrum, dynamics: dynamics, time: time)
+            for point in 0...60 {
+                let x = Double(point) / 60
+                let old = previous.sample(at: x), new = next.sample(at: x)
+                #expect(abs(new.height - old.height) < 0.25)
+                #expect(abs(new.opacity - old.opacity) < 0.01)
+                #expect(abs(new.hue - old.hue) < 0.005,
+                        "The first trace of music must not swap the keyboard field's palette or geometry.")
+                #expect(abs(new.sourceX - silent.sample(at: x).sourceX) < 1e-10)
+            }
+            previous = next
+        }
+    }
+
+    @Test func silentSpaceCarriesTheFollowingKeyAlongItsMaterialCoordinate() throws {
+        let code: UInt16 = 37
+        let keyX = 0.10 + RhythmKeyProfile(code: code).lane * 0.80
+        var spaceOnly = RhythmDynamics()
+        spaceOnly.receiveKey(49, at: 1)
+        var following = spaceOnly
+        following.receiveKey(code, at: 1.08)
+        let attachedX = field(.silent, dynamics: spaceOnly, time: 1.08).sample(at: keyX).sourceX
+        var lastPeak = keyX
+        for time in [1.12, 1.19, 1.27] {
+            let before = field(.silent, dynamics: spaceOnly, time: time)
+            let after = field(.silent, dynamics: following, time: time)
+            let samples = (150...475).map { index -> (x: Double, lift: Double) in
+                let x = Double(index) / 500
+                return (x, after.sample(at: x).height - before.sample(at: x).height)
+            }
+            let peak = try #require(samples.max { $0.lift < $1.lift })
+            #expect(peak.lift > 2 && peak.x > lastPeak)
+            #expect(abs(before.sample(at: peak.x).sourceX - attachedX) < 0.02,
+                    "Silent key light must ride the same surface instead of reverting to a stationary keyboard overlay.")
+            lastPeak = peak.x
+        }
+        #expect(lastPeak - keyX > 0.025)
+    }
 }
