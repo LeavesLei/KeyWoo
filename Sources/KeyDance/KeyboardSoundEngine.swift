@@ -244,6 +244,27 @@ enum KeyboardSoundKeyFamily: Int, CaseIterable, Sendable {
     }
 }
 
+enum MixedSoundKey: String, CaseIterable, Identifiable, Sendable {
+    case space, returnKey, backspace
+    var id: Self { self }
+    var keyCode: UInt16 {
+        switch self {
+        case .space: return 49
+        case .returnKey: return 36
+        case .backspace: return 51
+        }
+    }
+
+    init?(keyCode: UInt16) {
+        switch keyCode {
+        case 49: self = .space
+        case 36, 76: self = .returnKey
+        case 51: self = .backspace
+        default: return nil
+        }
+    }
+}
+
 enum LargeKeyWeight: String, CaseIterable, Identifiable, Sendable {
     case light, original, strong
     var id: Self { self }
@@ -305,6 +326,7 @@ private final class KeyboardSoundBank: @unchecked Sendable {
     private var fallbacks: [KeyboardSoundStyle: Pair] = [:]
     private var synthesizedOffsets: [KeyboardSoundStyle: Int] = [:]
     private var hiFiDeltas: [KeyboardSoundStyle: Int] = [:]
+    private(set) var unmodifiedReleaseKeys: [KeyboardSoundStyle: UInt16] = [:]
     private(set) var failures: Set<KeyboardSoundStyle> = []
     private(set) var information: [KeyboardSoundStyle: KeyboardRecordingInfo] = [:]
     private struct Pair: Decodable { let down: [Int]; let up: [Int] }
@@ -410,6 +432,14 @@ private final class KeyboardSoundBank: @unchecked Sendable {
             } catch { failures.insert(style) }
         }
         clips = result
+        // Hi-Fi companions have exactly the same key/clip boundaries. One
+        // representative outside the three assignment groups is sufficient
+        // to report release support without scanning the layout on UI updates.
+        for style in KeyboardSoundStyle.allCases {
+            unmodifiedReleaseKeys[style] = (UInt16(0)..<128).first { key in
+                MixedSoundKey(keyCode: key) == nil && index(style: style, key: key, released: true, variant: 0) >= 0
+            }
+        }
         loudness = prepareLoudness(quality: .original)
         hiFiLoudness = prepareLoudness(quality: .hiFi)
     }
@@ -1141,6 +1171,15 @@ final class KeyboardSoundEngine: ObservableObject {
     }
     var adaptiveTypingEnabled = true
     var largeKeyWeight: LargeKeyWeight = .original
+    var soundOverrides: [MixedSoundKey: KeyboardSoundStyle] = [:] {
+        didSet { if oldValue != soundOverrides { cancelPreview() } }
+    }
+    var releaseGain: Double = 1 {
+        didSet { releaseGain = Self.validReleaseGain(releaseGain) }
+    }
+    static func validReleaseGain(_ value: Double) -> Double {
+        value.isFinite ? min(1, max(0, value)) : 1
+    }
     var quality: KeyboardSoundQuality = .original {
         didSet { if quality != oldValue { cancelPreview() } }
     }
@@ -1163,7 +1202,13 @@ final class KeyboardSoundEngine: ObservableObject {
     private var engine: AVAudioEngine?
     private var observer: NSObjectProtocol?
     private var meterTimer: Timer?
-    private var held: [UInt16: (variant: Int, quality: KeyboardSoundQuality, weight: Float)] = [:]
+    private struct Press {
+        let style: KeyboardSoundStyle
+        let quality: KeyboardSoundQuality
+        let variant: Int
+        let weight: Float
+    }
+    private var held: [UInt16: Press] = [:]
     private var variantCounter = 0
     private var previewTask: Task<Void, Never>?
     var heldKeyCount: Int { held.count }
@@ -1173,7 +1218,42 @@ final class KeyboardSoundEngine: ObservableObject {
     func loudnessProfile(for style: KeyboardSoundStyle, quality: KeyboardSoundQuality = .original) -> KeyboardLoudness.Profile? {
         (quality == .hiFi ? bank.hiFiLoudness[style] : nil) ?? bank.loudness[style]
     }
-    func hasIndependentRelease(keyCode: UInt16) -> Bool { bank.index(style: style, key: keyCode, released: true, variant: 0) >= 0 }
+    private func resolvedStyle(for key: UInt16, overrides: [MixedSoundKey: KeyboardSoundStyle],
+                               base: KeyboardSoundStyle) -> KeyboardSoundStyle {
+        guard let group = MixedSoundKey(keyCode: key), let selected = overrides[group],
+              !bank.failures.contains(selected) else { return base }
+        return selected
+    }
+
+    func effectiveStyle(for keyCode: UInt16) -> KeyboardSoundStyle {
+        resolvedStyle(for: keyCode, overrides: soundOverrides, base: style)
+    }
+
+    func hasIndependentRelease(keyCode: UInt16) -> Bool {
+        bank.index(style: effectiveStyle(for: keyCode), key: keyCode, released: true,
+                   variant: 0, quality: quality) >= 0
+    }
+
+    func releasePreviewKey(overrides: [MixedSoundKey: KeyboardSoundStyle],
+                           base: KeyboardSoundStyle, quality: KeyboardSoundQuality) -> UInt16? {
+        // Keypad Return shares the user's assignment but can have a different recording.
+        for key: UInt16 in [49, 36, 51, 76] {
+            let selected = resolvedStyle(for: key, overrides: overrides, base: base)
+            if bank.index(style: selected, key: key, released: true, variant: 0, quality: quality) >= 0 {
+                return key
+            }
+        }
+        return bank.unmodifiedReleaseKeys[base]
+    }
+
+    var releasePreviewKeyCode: UInt16? {
+        releasePreviewKey(overrides: soundOverrides, base: style, quality: quality)
+    }
+
+    func supportsReleaseControl(overrides: [MixedSoundKey: KeyboardSoundStyle],
+                                base: KeyboardSoundStyle, quality: KeyboardSoundQuality) -> Bool {
+        releasePreviewKey(overrides: overrides, base: base, quality: quality) != nil
+    }
     static let sampleRate = KeyboardSoundBank.rate
     static let maximumVoices = KeyboardSoundRenderCore.maximumVoices
     static let maximumVolume = KeyboardSoundRenderCore.maximumVolume
@@ -1250,15 +1330,15 @@ final class KeyboardSoundEngine: ObservableObject {
     func noteOn(keyCode: UInt16) {
         guard isRunning, held[keyCode] == nil else { return }
         cancelPreview()
-        let variant = variantCounter
-        let weight = largeKeyWeight.gain(for: keyCode)
-        variantCounter &+= 1; held[keyCode] = (variant, quality, weight)
-        enqueue(keyCode: keyCode, released: false, variant: variant, quality: quality, preview: false, weight: weight)
+        let press = makePress(keyCode: keyCode, variant: variantCounter)
+        variantCounter &+= 1
+        held[keyCode] = press
+        enqueue(keyCode: keyCode, press: press, released: false, preview: false)
     }
     func noteOff(keyCode: UInt16) {
         // A held key releases with the same recording as its original attack.
         guard isRunning, let press = held.removeValue(forKey: keyCode) else { return }
-        enqueue(keyCode: keyCode, released: true, variant: press.variant, quality: press.quality, preview: false, weight: press.weight)
+        enqueue(keyCode: keyCode, press: press, released: true, preview: false)
     }
     /// Focus/mode reset is a brief fade, not a synthetic set of key-up sounds.
     func releaseAll() {
@@ -1307,16 +1387,25 @@ final class KeyboardSoundEngine: ObservableObject {
         guard isRunning else { return }
         let selected = variant ?? variantCounter
         if variant == nil { variantCounter &+= 1 }
-        let weight = largeKeyWeight.gain(for: keyCode)
-        enqueue(keyCode: keyCode, released: false, variant: selected, quality: quality, preview: true, weight: weight)
-        enqueue(keyCode: keyCode, released: true, variant: selected, quality: quality, preview: true, weight: weight)
+        let press = makePress(keyCode: keyCode, variant: selected)
+        enqueue(keyCode: keyCode, press: press, released: false, preview: true)
+        enqueue(keyCode: keyCode, press: press, released: true, preview: true)
     }
-    private func enqueue(keyCode: UInt16, released: Bool, variant: Int, quality: KeyboardSoundQuality, preview: Bool, weight: Float) {
+    private func makePress(keyCode: UInt16, variant: Int) -> Press {
+        Press(style: effectiveStyle(for: keyCode), quality: quality, variant: variant,
+              weight: largeKeyWeight.gain(for: keyCode))
+    }
+    private func enqueue(keyCode: UInt16, press: Press, released: Bool, preview: Bool) {
         let family = KeyboardSoundKeyFamily.forKeyCode(keyCode)
-        let clip = bank.index(style: style, key: keyCode, released: released, variant: variant, quality: quality)
+        // A muted release still counts as a physical key-up but never occupies
+        // a voice or steals headroom from the next attack. One-shot recordings
+        // have no release clip and play in full at every setting.
+        let clip = released && releaseGain == 0 ? -1 : bank.index(style: press.style, key: keyCode,
+            released: released, variant: press.variant, quality: press.quality)
+        let weight = released ? press.weight * Float(releaseGain) : press.weight
         // Very narrow mechanical placement; wide stereo would make rapid text
         // entry tiring. Large keys remain centered.
-        let pan: Float = !style.isRecorded && family == .ordinary ? Float(Int(keyCode) % 7 - 3) * 0.025 : 0
+        let pan: Float = !press.style.isRecorded && family == .ordinary ? Float(Int(keyCode) % 7 - 3) * 0.025 : 0
         core.enqueue(clip: clip, key: keyCode, released: released, preview: preview, pan: pan,
                      weight: weight, adaptive: adaptiveTypingEnabled)
     }

@@ -86,6 +86,25 @@ final class AppModel: ObservableObject {
             defaults.set(largeKeyWeight.rawValue, forKey: "largeKeyWeight")
         }
     }
+    @Published private(set) var soundOverrides: [MixedSoundKey: KeyboardSoundStyle] {
+        didSet {
+            keyboardAudio.soundOverrides = soundOverrides
+            var saved: [String: String] = [:]
+            for (key, style) in soundOverrides { saved[key.rawValue] = style.rawValue }
+            defaults.set(saved.isEmpty ? nil : saved, forKey: "keyboardSoundOverrides")
+        }
+    }
+    @Published var releaseGain: Double {
+        didSet {
+            let gain = KeyboardSoundEngine.validReleaseGain(releaseGain)
+            if releaseGain != gain { releaseGain = gain }
+            keyboardAudio.releaseGain = gain
+            defaults.set(gain, forKey: "keyboardReleaseGain")
+        }
+    }
+    var supportsReleaseControl: Bool {
+        keyboardAudio.supportsReleaseControl(overrides: soundOverrides, base: keyboardSoundStyle, quality: keyboardSoundQuality)
+    }
     @Published private(set) var keyboardOutputName: String?
     @Published var keyboardOutputUID: String? {
         didSet {
@@ -99,7 +118,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var favoriteKeyboardSounds: Set<KeyboardSoundStyle> {
         didSet { defaults.set(favoriteKeyboardSounds.map(\.rawValue).sorted(), forKey: "favoriteKeyboardSounds") }
     }
-    var canChooseKeyboardSoundQuality: Bool { keyboardAudio.supportsHiFi(for: keyboardSoundStyle) }
+    var canChooseKeyboardSoundQuality: Bool {
+        keyboardAudio.supportsHiFi(for: keyboardSoundStyle) || soundOverrides.values.contains { keyboardAudio.supportsHiFi(for: $0) }
+    }
     @Published var keyboardMuted: Bool {
         didSet {
             guard keyboardMuted != oldValue else { return }
@@ -256,6 +277,15 @@ final class AppModel: ObservableObject {
         keyboardSoundQuality = KeyboardSoundQuality(rawValue: defaults.string(forKey: "keyboardSoundQuality") ?? "") ?? .original
         adaptiveTypingEnabled = defaults.object(forKey: "adaptiveTypingEnabled") as? Bool ?? true
         largeKeyWeight = defaults.string(forKey: "largeKeyWeight").flatMap(LargeKeyWeight.init(rawValue:)) ?? .original
+        let savedOverrides = defaults.object(forKey: "keyboardSoundOverrides") as? [String: Any] ?? [:]
+        var restoredOverrides: [MixedSoundKey: KeyboardSoundStyle] = [:]
+        for (name, value) in savedOverrides {
+            if let key = MixedSoundKey(rawValue: name), let raw = value as? String, let style = KeyboardSoundStyle(rawValue: raw) {
+                restoredOverrides[key] = style
+            }
+        }
+        soundOverrides = restoredOverrides
+        releaseGain = KeyboardSoundEngine.validReleaseGain((defaults.object(forKey: "keyboardReleaseGain") as? NSNumber)?.doubleValue ?? 1)
         let savedOutput = defaults.string(forKey: "keyboardOutputUID").flatMap { $0.isEmpty ? nil : $0 }
         keyboardOutputUID = savedOutput
         keyboardOutputName = savedOutput == nil ? nil : defaults.string(forKey: "keyboardOutputName")
@@ -297,6 +327,8 @@ final class AppModel: ObservableObject {
         defaults.set(language == .system ? nil : [language.rawValue], forKey: "AppleLanguages")
         self.keyboardAudio.adaptiveTypingEnabled = adaptiveTypingEnabled
         self.keyboardAudio.largeKeyWeight = largeKeyWeight
+        self.keyboardAudio.soundOverrides = soundOverrides
+        self.keyboardAudio.releaseGain = releaseGain
         self.keyboardAudio.selectOutputDevice(uid: keyboardOutputUID)
         self.keyboardAudio.style = keyboardSoundStyle
         self.keyboardAudio.quality = keyboardSoundQuality
@@ -399,7 +431,7 @@ final class AppModel: ObservableObject {
         let response: String
         if isKeyboardSoundMode {
             if effectiveKeyboardVolume > 0 { keyboardAudio.noteOn(keyCode: code) }
-            response = keyboardSoundStyle.title
+            response = keyboardAudio.effectiveStyle(for: code).title
         } else {
             response = audio.noteOn(keyCode: code)
         }
@@ -435,7 +467,7 @@ final class AppModel: ObservableObject {
         if rhythmEnabled { rhythmFeedback.receiveKey(code) }
         if isKeyboardSoundMode {
             if effectiveKeyboardVolume > 0 { keyboardAudio.preview(keyCode: code) }
-            lastNote = keyboardSoundStyle.title
+            lastNote = keyboardAudio.effectiveStyle(for: code).title
         } else {
             guard KeyGestureRole.isPerformanceKey(code) else { return }
             lastNote = audio.trigger(keyCode: code)
@@ -463,6 +495,21 @@ final class AppModel: ObservableObject {
         } else {
             audio.preview()
         }
+    }
+
+    func setSoundOverride(_ style: KeyboardSoundStyle?, for key: MixedSoundKey) {
+        guard soundOverrides[key] != style else { return }
+        soundOverrides[key] = style
+    }
+
+    func previewMixedKey(_ key: MixedSoundKey) {
+        guard canPreviewKeyboardSound else { return }
+        keyboardAudio.preview(keyCode: key.keyCode)
+    }
+
+    func previewReleaseControl() {
+        guard canPreviewKeyboardSound, let code = keyboardAudio.releasePreviewKeyCode else { return }
+        keyboardAudio.preview(keyCode: code)
     }
 
     func toggleFavoriteKeyboardSound(_ style: KeyboardSoundStyle) {

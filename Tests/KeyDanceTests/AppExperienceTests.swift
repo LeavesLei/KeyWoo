@@ -273,6 +273,57 @@ struct AppExperienceTests {
         #expect(restored.keyboardOutputName == nil && restored.largeKeyWeight == .strong)
     }
 
+    @Test @MainActor func mixOverridesRestoreIndependentlyAndCanFollowTheBaseAgain() throws {
+        let saved: [String: Any] = [MixedSoundKey.space.rawValue: "panda",
+                                    MixedSoundKey.returnKey.rawValue: "missing-style",
+                                    MixedSoundKey.backspace.rawValue: 99, "unexpected": "blue"]
+        let defaults = ExperienceDefaults(["keyboardSoundStyle": "rainy75", "keyboardSoundOverrides": saved,
+                                           "keyboardReleaseGain": Double.nan])
+        let (model, _, root) = try fixture(defaults, musicModeAvailable: false)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        #expect(model.soundOverrides == [.space: .panda] && model.releaseGain == 1)
+        #expect(model.keyboardAudio.soundOverrides == model.soundOverrides)
+        model.setSoundOverride(.rainy75, for: .returnKey)
+        model.keyboardSoundStyle = .mahjongTiles
+        #expect(model.keyboardAudio.effectiveStyle(for: 76) == .rainy75)
+        model.releaseGain = 0.35
+
+        let (restored, _, restoredRoot) = try fixture(defaults, musicModeAvailable: false)
+        defer { restored.shutdown(); try? FileManager.default.removeItem(at: restoredRoot) }
+        #expect(restored.soundOverrides == [.space: .panda, .returnKey: .rainy75])
+        #expect(restored.keyboardAudio.releaseGain == 0.35 && restored.releaseGain == 0.35)
+        restored.setSoundOverride(nil, for: .space)
+        #expect(!restored.supportsReleaseControl)
+        restored.setSoundOverride(nil, for: .returnKey)
+        #expect(restored.keyboardAudio.effectiveStyle(for: 76) == .mahjongTiles)
+        #expect(defaults.object(forKey: "keyboardSoundOverrides") == nil)
+        restored.releaseGain = -1
+        #expect(restored.releaseGain == 0 && restored.keyboardAudio.releaseGain == 0)
+        restored.releaseGain = 2
+        #expect(restored.releaseGain == 1 && restored.keyboardAudio.releaseGain == 1)
+    }
+
+    @Test @MainActor func mixAuditionsRespectMuteAndKeepPhysicalStatisticsIndependent() throws {
+        let (model, _, root) = try fixture(ExperienceDefaults(["keyboardSoundStyle": "rainy75"]), musicModeAvailable: false)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        #expect(model.soundOverrides.isEmpty && model.releaseGain == 1 && !model.supportsReleaseControl)
+        model.start()
+        model.setSoundOverride(.panda, for: .returnKey)
+        #expect(model.supportsReleaseControl && model.keyboardAudio.releasePreviewKeyCode == 36)
+        model.previewReleaseControl()
+        #expect(model.keyboardAudio.renderForVerification(frames: 24_000).contains { $0 != 0 })
+        #expect(model.sessionTotal == 0 && model.heldKeys.isEmpty)
+        model.receiveKey(76)
+        #expect(model.sessionTotal == 1 && model.lastNote == KeyboardSoundStyle.panda.title)
+        model.releaseKey(76)
+        model.keyboardMuted = true
+        _ = model.keyboardAudio.renderForVerification(frames: 24_000)
+        model.previewMixedKey(.returnKey)
+        model.previewReleaseControl()
+        #expect(model.keyboardAudio.renderForVerification(frames: 24_000).allSatisfy { $0 == 0 })
+        #expect(model.sessionTotal == 1 && model.heldKeys.isEmpty)
+    }
+
     @Test @MainActor func quickStatisticsFollowTheLocalDay() throws {
         let (model, _, root) = try fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }

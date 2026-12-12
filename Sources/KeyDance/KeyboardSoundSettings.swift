@@ -4,6 +4,8 @@ struct KeyboardSoundSettings: View {
     @ObservedObject var model: AppModel
     @ObservedObject var routing: KeyboardAudioRouting
     @Binding var isExpanded: Bool
+    @State private var mixExpanded = false
+    @State private var releaseAtDragStart: Double?
 
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
@@ -35,6 +37,10 @@ struct KeyboardSoundSettings: View {
                 }
                 .padding(.vertical, 8)
                 Divider()
+                releaseRow
+                Divider()
+                mixSection
+                Divider()
                 outputRow
             }
             .padding(.bottom, 2)
@@ -50,16 +56,149 @@ struct KeyboardSoundSettings: View {
                     .foregroundStyle(Palette.muted)
             }
         }
-        .disclosureGroupStyle(FullRowDisclosureStyle())
-        .accessibilityIdentifier("keyboard-sound-settings")
+        .disclosureGroupStyle(FullRowDisclosureStyle(headerIdentifier: "keyboard-sound-settings"))
     }
 
     private var weightSelection: Binding<LargeKeyWeight> {
         Binding(get: { model.largeKeyWeight }, set: { value in
             guard value != model.largeKeyWeight else { return }
             model.largeKeyWeight = value
-            if model.canPreviewKeyboardSound { model.keyboardAudio.preview(keyCode: 49) }
+            model.previewMixedKey(.space)
         })
+    }
+
+    private var releaseRow: some View {
+        let supported = model.supportsReleaseControl
+        let description = L(supported ? "调整有独立松键声的按键。" : "试试 Holy Panda，或在混搭中把它分给一个大键。")
+        let percent = model.releaseGain.formatted(.percent.precision(.fractionLength(0)))
+        return HStack(spacing: 16) {
+            settingLabel("回弹声", detail: description)
+            Spacer(minLength: 6)
+            if supported {
+                HStack(spacing: 8) {
+                    Slider(value: $model.releaseGain, in: 0...1, step: 0.01, onEditingChanged: { editing in
+                        if editing {
+                            releaseAtDragStart = model.releaseGain
+                        } else {
+                            if let start = releaseAtDragStart, start != model.releaseGain {
+                                model.previewReleaseControl()
+                            }
+                            releaseAtDragStart = nil
+                        }
+                    })
+                        .accessibilityLabel(L("回弹声"))
+                        .accessibilityValue(Text(percent))
+                        .accessibilityHint(description)
+                        .accessibilityIdentifier("keyboard-release-gain")
+                    Text(percent)
+                        .font(.system(size: 12))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.muted)
+                        .frame(width: 40, alignment: .trailing)
+                        .accessibilityHidden(true)
+                    auditionButton(title: L("试听回弹声"), identifier: "keyboard-release-preview") {
+                        model.previewReleaseControl()
+                    }
+                }
+                .frame(width: 208)
+            } else {
+                Text(L("整段音效"))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.muted)
+                    .accessibilityLabel(description)
+            }
+        }
+        .padding(.vertical, 8)
+    }
+
+    private var mixSection: some View {
+        DisclosureGroup(isExpanded: $mixExpanded) {
+            ForEach(MixedSoundKey.allCases) { key in
+                mixedKeyRow(key)
+            }
+            .padding(.bottom, 4)
+        } label: {
+            Text(L("混搭音色"))
+                .font(.system(size: 13, weight: .medium))
+            Spacer(minLength: 8)
+            Text(model.soundOverrides.isEmpty ? L("跟随当前音色") : Lf("已单独设置 %d 个键位", model.soundOverrides.count))
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.muted)
+                .lineLimit(1)
+        }
+        .disclosureGroupStyle(FullRowDisclosureStyle(headerIdentifier: "keyboard-mix-settings"))
+    }
+
+    private func mixedKeyRow(_ key: MixedSoundKey) -> some View {
+        let name: String
+        switch key {
+        case .space: name = L("空格")
+        case .returnKey: name = L("回车")
+        case .backspace: name = L("退格")
+        }
+        let selected = model.soundOverrides[key]
+        let follow = L("跟随当前音色")
+        let value = selected?.title ?? follow
+        return HStack(spacing: 8) {
+            Menu {
+                mixChoice(follow, style: nil, key: key)
+                Divider()
+                ForEach(KeyboardSoundCategory.allCases) { category in
+                    Menu(category.title) {
+                        ForEach(KeyboardSoundStyle.allCases.filter { $0.category == category }) { style in
+                            mixChoice(style.title, style: style, key: key)
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Text(name)
+                        .font(.system(size: 13))
+                    Spacer(minLength: 8)
+                    Text(value)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .foregroundStyle(selected == nil ? Palette.muted : Palette.ink)
+                }
+                .frame(maxWidth: .infinity, minHeight: 32)
+                .contentShape(Rectangle())
+            }
+            .menuStyle(.borderlessButton)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(Lf("%@音色", name))
+            .accessibilityValue(Text(value))
+            .accessibilityIdentifier("keyboard-mix-\(key.rawValue)")
+            auditionButton(title: Lf("试听%@", name), identifier: "keyboard-mix-preview-\(key.rawValue)") {
+                model.previewMixedKey(key)
+            }
+        }
+    }
+
+    private func mixChoice(_ title: String, style: KeyboardSoundStyle?, key: MixedSoundKey) -> some View {
+        Button {
+            model.setSoundOverride(style, for: key)
+            model.previewMixedKey(key)
+        } label: {
+            if model.soundOverrides[key] == style {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
+    }
+
+    private func auditionButton(title: String, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "play.fill")
+                .font(.system(size: 10, weight: .medium))
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .disabled(!model.canPreviewKeyboardSound)
+        .help(title)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(identifier)
     }
 
     private var outputRow: some View {
