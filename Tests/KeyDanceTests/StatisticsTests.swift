@@ -31,6 +31,23 @@ struct StatisticsTests {
         }
     }
 
+    @Test @MainActor func panelSummaryTracksLateKeysAndWindowChanges() {
+        let url = fixtureURL()
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        let store = StatisticsStore(storageURL: url)
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let end = start.addingTimeInterval(120)
+        #expect(store.activitySummary(from: start, to: end) == (0, 0))
+        store.record(keyCode: 49, at: end)
+        store.record(keyCode: 36, at: start.addingTimeInterval(80))
+        store.record(keyCode: 49, at: start.addingTimeInterval(20))
+        store.record(keyCode: 49, at: start.addingTimeInterval(25))
+        #expect(store.activitySummary(from: start, to: end) == (3, 2))
+        #expect(store.activitySummary(from: start, to: end.addingTimeInterval(1)) == (4, 3))
+        #expect(store.activitySummary(from: end, to: end.addingTimeInterval(1)) == (1, 1))
+        store.flush()
+    }
+
     @Test func testRollingRateUsesSecondsNotMinuteBuckets() async {
         await MainActor.run {
             let url = fixtureURL()

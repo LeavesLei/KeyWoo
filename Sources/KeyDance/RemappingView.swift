@@ -70,7 +70,8 @@ struct RemappingView: View {
             }
             rulesSection
             DisclosureGroup {
-                RemapKeyboardGrid(rules: rules, layerKeys: profile.layerKeys, select: editKey)
+                RemapKeyboardGrid(rules: rules, layerKeys: profile.layerKeys, select: editKey,
+                                  edit: { editing = $0 }, add: beginRule)
                     .padding(.top, 12)
             } label: {
                 Label(L("键盘布局"), systemImage: "keyboard")
@@ -406,9 +407,16 @@ struct RemappingView: View {
     }
     private func editKey(_ code: UInt16) {
         if let key = profile.layerKeys.first(where: { $0.keyCode == code }) { layerID = key.layerID; return }
-        editing = rules.first { $0.trigger.keyCode == code && $0.isEnabled }
-            ?? rules.first { $0.trigger.keyCode == code }
-            ?? RemapRule(trigger: .init(keyCode: code, layerID: layerID, allowsExtraModifiers: true), action: .key(code: code, modifiers: []))
+        if let existing = rules.first(where: { $0.trigger.keyCode == code }) {
+            editing = existing
+        } else {
+            beginRule(code)
+        }
+    }
+
+    private func beginRule(_ code: UInt16) {
+        editing = RemapRule(trigger: .init(keyCode: code, layerID: layerID, allowsExtraModifiers: true),
+                            action: .key(code: code, modifiers: []))
     }
     private func createProfile() {
         var config = controller.configuration
@@ -520,6 +528,9 @@ private struct RemapKeyboardGrid: View {
     let rules: [RemapRule]
     let layerKeys: [RemapLayerKey]
     let select: (UInt16) -> Void
+    let edit: (RemapRule) -> Void
+    let add: (UInt16) -> Void
+
     var body: some View {
         VStack(spacing: 5) {
             keyboardRow(Array(KeyLayout.extra.prefix(13)))
@@ -537,27 +548,59 @@ private struct RemapKeyboardGrid: View {
             }
         }.frame(height: 40)
     }
-    private func cap(_ key: KeyDescriptor) -> some View {
-        let rule = rules.first { $0.trigger.keyCode == key.code && $0.isEnabled }
-        let layerKey = layerKeys.first { $0.keyCode == key.code }
-        return Button { select(key.code) } label: {
-            VStack(spacing: 3) {
-                Text(key.label.uppercased()).font(.system(size: 10, weight: .medium, design: .monospaced))
-                if let rule { Text(RemapKeyName.action(rule.action)).font(.system(size: 8)).lineLimit(1) }
-                else if layerKey != nil { Image(systemName: "square.3.layers.3d").font(.system(size: 9)) }
-            }.frame(maxWidth: .infinity, minHeight: 34)
-                .foregroundStyle(rule != nil || layerKey != nil ? Palette.accent : Palette.ink)
-                .background(rule != nil || layerKey != nil ? Palette.accent.opacity(0.10) : Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 6))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 6)
-                        .strokeBorder(Palette.line, lineWidth: 0.7)
-                        .allowsHitTesting(false)
+    @ViewBuilder private func cap(_ key: KeyDescriptor) -> some View {
+        let matches = rules.filter { $0.trigger.keyCode == key.code }
+        let isLayer = layerKeys.contains { $0.keyCode == key.code }
+        let label = capLabel(key, rules: matches, isLayer: isLayer)
+        if matches.count > 1 && !isLayer {
+            Menu {
+                ForEach(matches) { rule in
+                    Button { edit(rule) } label: {
+                        Text(ruleDescription(rule))
+                    }
                 }
-                .contentShape(Rectangle())
-        }.buttonStyle(.plain).frame(maxWidth: .infinity)
-            .help(rule.map { RemapKeyName.action($0.action) } ?? RemapKeyName.name(key.code))
+                Divider()
+                Button(L("添加规则")) { add(key.code) }
+            } label: { label }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden)
+            .fixedSize(horizontal: false, vertical: true)
+            .help(L("选择要编辑的组合键"))
             .accessibilityLabel(Lf("设置 %@", RemapKeyName.name(key.code)))
+            .accessibilityValue(Lf("%ld 条规则", matches.count))
             .accessibilityIdentifier("remap-key-\(key.code)")
+        } else {
+            Button { select(key.code) } label: { label }
+                .buttonStyle(.plain)
+                .help(matches.first.map(ruleDescription) ?? RemapKeyName.name(key.code))
+                .accessibilityLabel(Lf("设置 %@", RemapKeyName.name(key.code)))
+                .accessibilityValue(matches.first.map(ruleDescription) ?? "")
+                .accessibilityIdentifier("remap-key-\(key.code)")
+        }
+    }
+
+    private func ruleDescription(_ rule: RemapRule) -> String {
+        let mapping = "\(RemapKeyName.trigger(rule.trigger)) → \(RemapKeyName.action(rule.action))"
+        return rule.isEnabled ? mapping : "\(mapping) · \(L("已关闭"))"
+    }
+
+    private func capLabel(_ key: KeyDescriptor, rules: [RemapRule], isLayer: Bool) -> some View {
+        let active = rules.contains { $0.isEnabled } || isLayer
+        return VStack(spacing: 3) {
+            Text(key.label.uppercased()).font(.system(size: 10, weight: .medium, design: .monospaced))
+            if isLayer {
+                Image(systemName: "square.3.layers.3d").font(.system(size: 9))
+            } else if rules.count > 1 {
+                Text(Lf("%ld 条规则", rules.count)).font(.system(size: 8)).lineLimit(1)
+            } else if let rule = rules.first {
+                Text(rule.isEnabled ? RemapKeyName.action(rule.action) : L("已关闭"))
+                    .font(.system(size: 8)).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 34)
+        .foregroundStyle(active ? Palette.accent : Palette.ink)
+        .background(active ? Palette.accent.opacity(0.10) : Palette.raisedSurface, in: RoundedRectangle(cornerRadius: 6))
+        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.line, lineWidth: 0.7).allowsHitTesting(false) }
+        .contentShape(Rectangle())
     }
 }
 
@@ -610,17 +653,18 @@ private struct RemapRuleEditor: View {
                         InfoHelpButton(title: "与其他组合键一起生效", message: "例如把 A 改成 B：开启后，Shift + A 也会变成 Shift + B。关闭时，只有完全符合「按下」设置的组合才会替换。", identifier: "remap-extra-modifiers-help")
                         Spacer(minLength: 0)
                     }
-                    if let error {
-                        Label(L(error), systemImage: "exclamationmark.circle")
-                            .font(.system(size: 12)).foregroundStyle(Palette.accent)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }.padding(20)
             }
             .scrollBounceBehavior(.basedOnSize)
             Divider()
-            HStack {
-                Spacer()
+            HStack(spacing: 10) {
+                if let error {
+                    Label(L(error), systemImage: "exclamationmark.circle")
+                        .font(.caption).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("remap-save-error")
+                }
+                Spacer(minLength: 0)
                 Button(L("取消")) { stopCapture(); dismiss() }.keyboardShortcut(.cancelAction)
                 Button(L("保存")) { commit() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
                     .disabled(captureTarget != nil)

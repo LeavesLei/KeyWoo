@@ -99,16 +99,19 @@ struct PreferencesView: View {
                 Divider().padding(.leading, 48)
                 InfoHelpButton(title: "隐私", message: "统计只保存在这台电脑，按分钟保存每个物理键的累计次数。不保存输入文字、按键顺序、剪贴板或其他应用的内容。改键配置也只保存在本机。", identifier: "preferences-privacy-help", rowSymbol: "lock", rowDetail: "只记次数，不记文字")
                 Divider().padding(.leading, 48)
-                InfoHelpButton(title: "后台运行", message: "关闭窗口后，音效、动画与统计会继续工作。点菜单栏中的键舞图标可重新打开。右上角“暂停”可暂停这些功能；按 ⌘ Q 才会完全退出。改键有独立开关。", identifier: "preferences-background-help", rowSymbol: "menubar.rectangle", rowDetail: "关闭窗口后继续工作")
+                InfoHelpButton(title: "菜单栏与后台运行", message: "关闭主窗口后，键舞会继续运行。点菜单栏图标打开小面板；右键点图标，选择“打开键舞”返回主窗口。按 ⌘Q 退出键舞。", identifier: "preferences-background-help", rowSymbol: "menubar.rectangle", rowDetail: "从菜单栏打开小面板或主窗口")
             }
             .cardStyle()
         }
     }
 
     private var monitoringStatus: String {
+        if !model.isEnabled {
+            return L(model.monitor.hasGlobalAccess ? "已授权，当前暂停" : "已暂停 · 尚未开启全局权限")
+        }
+        if model.monitor.secureInputActive { return L("安全输入中，键盘反馈暂停") }
         if model.monitor.isGlobalActive { return L("已开启") }
-        if !model.monitor.hasGlobalAccess { return L("尚未开启，仅应用内可用") }
-        return L(!model.isEnabled ? "已授权，当前暂停" : "已授权，当前仅应用内")
+        return L(model.monitor.hasGlobalAccess ? "已授权，当前仅应用内" : "尚未开启，仅应用内可用")
     }
 
     private func sectionTitle(_ title: String) -> some View {

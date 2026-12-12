@@ -160,6 +160,7 @@ enum AppLocalization {
         "选择一种声音，享受按下与松开的细节。": "Choose a sound and enjoy the details of each press and release.",
         "静音 · 仍会统计": "Muted · Still counting",
         "音效音量": "Sound volume",
+        "音效音量为 0%": "Sound volume is at 0%",
         "全键响应": "Every key responds",
         "只影响本应用，不修改系统设置。": "Applies only to this app. System settings are unchanged.",
         "声音来源": "Sound source",

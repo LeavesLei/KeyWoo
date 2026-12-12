@@ -33,6 +33,7 @@ enum RenderInterfacePreview {
         let language: AppLanguage
         let appearance: AppAppearance
         var page: AppPage = .studio
+        var statisticsSection: StatisticsSection = .trend
         var paused = false
         var effectStyle: RhythmVisualStyle = .edgeGlow
         var effectsEnabled = false
@@ -67,6 +68,10 @@ enum RenderInterfacePreview {
             Scenario(name: "remap-en-light-1100", width: 1100, language: .english, appearance: .light, page: .remapping),
             Scenario(name: "stats-zh-light-1100", width: 1100, language: .simplifiedChinese, appearance: .light, page: .statistics),
             Scenario(name: "stats-en-dark-920", width: 920, language: .english, appearance: .dark, page: .statistics),
+            Scenario(name: "stats-activity-en-dark-920", width: 920, language: .english, appearance: .dark,
+                     page: .statistics, statisticsSection: .activity),
+            Scenario(name: "stats-keys-zh-light-1100", width: 1100, language: .simplifiedChinese, appearance: .light,
+                     page: .statistics, statisticsSection: .keys, pinnedKey: 49),
             Scenario(name: "effects-zh-light-920", width: 920, language: .simplifiedChinese, appearance: .light, page: .effects, effectsEnabled: true),
             Scenario(name: "effects-en-dark-920", width: 920, language: .english, appearance: .dark, page: .effects, effectsEnabled: true),
             Scenario(name: "effects-en-light-1100-off", width: 1100, language: .english, appearance: .light, page: .effects, effectStyle: .energy),
@@ -102,6 +107,7 @@ enum RenderInterfacePreview {
             let workspacePresentation = WorkspacePresentationState(category: model.keyboardSoundStyle.category)
             workspacePresentation.effects.detailsExpanded = scenario.detailsExpanded
             let presentation = workspacePresentation.statistics
+            presentation.section = scenario.statisticsSection
             if scenario.week { presentation.range = .week }
             presentation.selectedKey = scenario.pinnedKey
             presentation.search = scenario.search
@@ -122,6 +128,7 @@ enum RenderInterfacePreview {
             rendered.append(["file": png.lastPathComponent, "width": size.width, "height": size.height,
                              "empty": scenario.empty, "language": scenario.language.rawValue,
                              "appearance": scenario.appearance.rawValue, "page": scenario.page.rawValue, "paused": scenario.paused, "search": scenario.search,
+                             "statisticsSection": scenario.statisticsSection.rawValue,
                              "showAllKeys": scenario.showAllKeys, "invalidRange": scenario.invalidRange,
                              "oneMinute": scenario.oneMinute])
         }

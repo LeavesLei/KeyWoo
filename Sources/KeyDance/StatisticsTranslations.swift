@@ -2,6 +2,10 @@ import Foundation
 
 enum StatisticsTranslations {
     static let english: [String: String] = [
+        "统计视图": "Statistics view",
+        "菜单栏与后台运行": "Menu bar & background",
+        "从菜单栏打开小面板或主窗口": "Open the quick panel or main window from the menu bar",
+        "关闭主窗口后，键舞会继续运行。点菜单栏图标打开小面板；右键点图标，选择“打开键舞”返回主窗口。按 ⌘Q 退出键舞。": "KeyWoo keeps running when you close its main window. Click its menu bar icon for the quick panel, or right-click and choose Open KeyWoo to return to the main window. Press ⌘Q to quit.",
         "近 30 天": "Last 30 days",
         "全天": "Full day",
         "活动时段": "Active hours",

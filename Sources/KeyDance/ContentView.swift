@@ -36,6 +36,7 @@ struct ContentView: View {
             quickPanel?.attach(model: model) { [model, openWindow, statistics] page in
                 showWorkspace(page, model: model, openWindow: openWindow) {
                     if page == .statistics {
+                        statistics.section = .trend
                         statistics.range = .today
                         statistics.activityDay = nil
                     }

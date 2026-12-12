@@ -17,6 +17,10 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
     private var desktopPanel: NSPanel?
     private var subscriptions = Set<AnyCancellable>()
 
+    private var isPinned: Bool {
+        UserDefaults.standard.bool(forKey: Self.pinnedKey)
+    }
+
     func attach(model: AppModel, openPage: @escaping (AppPage) -> Void) {
         self.openPage = openPage
         guard statusItem == nil else { return }
@@ -41,7 +45,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(screenParametersChanged),
                                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
 
-        if UserDefaults.standard.bool(forKey: Self.pinnedKey) {
+        if isPinned {
             showDesktopPanel()
         }
     }
@@ -61,6 +65,10 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         if let desktopPanel {
             constrainToScreen(desktopPanel)
             desktopPanel.orderFrontRegardless()
+            return
+        }
+        if isPinned {
+            showDesktopPanel()
             return
         }
         guard let model, let button = statusItem?.button, button.window != nil,
@@ -96,6 +104,9 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         if event?.type == .rightMouseUp ||
             (event?.type == .leftMouseUp && event?.modifierFlags.contains(.control) == true) {
             showStatusMenu()
+        } else if desktopPanel != nil {
+            // Retain the pin and placement, release observers while hidden.
+            saveAndCloseDesktopPanel()
         } else if popover?.isShown == true {
             closeMenuPanel()
         } else {
@@ -116,8 +127,9 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
     }
 
     private func togglePin(returnToStatusItem: Bool) {
-        if desktopPanel != nil {
-            closeActivePanel()
+        if isPinned {
+            UserDefaults.standard.set(false, forKey: Self.pinnedKey)
+            saveAndCloseDesktopPanel()
             if returnToStatusItem { showPanel() }
         } else {
             closeMenuPanel()
@@ -224,7 +236,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         guard let button = statusItem?.button else { return }
         let title = AppLocalization.resolvedLanguage(language) == .english ? "KeyWoo" : "键舞"
         button.setAccessibilityLabel(title)
-        button.toolTip = AppLocalization.localized("打开小面板", language: language)
+        button.toolTip = AppLocalization.localized("显示或隐藏小面板", language: language)
         desktopPanel?.title = AppLocalization.localized("快捷面板", language: language)
     }
 
@@ -235,7 +247,7 @@ final class QuickPanelController: NSObject, NSPopoverDelegate {
         menu.autoenablesItems = false
         menu.addItem(menuItem(Lf("打开 %@", AppLocalization.appName), action: #selector(openStudio)))
         menu.addItem(menuItem(L(AppPage.statistics.rawValue), action: #selector(openStatistics)))
-        menu.addItem(menuItem(L(desktopPanel == nil ? "固定到桌面" : "取消固定"), action: #selector(togglePinFromMenu)))
+        menu.addItem(menuItem(L(isPinned ? "取消固定" : "固定到桌面"), action: #selector(togglePinFromMenu)))
         menu.addItem(.separator())
         let effects = menuItem(L("桌面特效"), action: #selector(toggleEffects))
         effects.state = model.rhythmEnabled ? .on : .off

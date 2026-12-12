@@ -74,17 +74,33 @@ struct QuickPanelView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            BrandMark().frame(width: 26, height: 26)
-            Text(AppLocalization.appName)
-                .font(.system(size: 15, weight: .semibold))
-                .accessibilityAddTraits(.isHeader)
+            Button(action: onOpenStudio) {
+                HStack(spacing: 7) {
+                    BrandMark().frame(width: 26, height: 26)
+                        .accessibilityHidden(true)
+                    Text(AppLocalization.appName)
+                        .font(.system(size: 15, weight: .semibold))
+                }
+                .padding(.trailing, 4)
+                .frame(minHeight: 30)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(QuickPanelButtonStyle())
+            .accessibilityLabel(Lf("打开 %@", AppLocalization.appName))
+            .accessibilityIdentifier("quick-panel-open-studio")
+            .help(Lf("打开 %@", AppLocalization.appName))
             if !model.isEnabled {
-                Text(L("已暂停"))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundStyle(Palette.muted)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .background(Palette.raisedSurface, in: Capsule())
+                Button { model.isEnabled = true } label: {
+                    Label(L("继续"), systemImage: "play.fill")
+                        .font(.system(size: 10, weight: .medium))
+                        .padding(.horizontal, 8)
+                        .frame(minHeight: 26)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(QuickPanelButtonStyle(fill: Palette.raisedSurface))
+                .accessibilityLabel(L("恢复键舞"))
+                .accessibilityIdentifier("quick-panel-resume")
+                .help(L("恢复键舞"))
             }
             Spacer(minLength: 4)
             headerButton(isPinned ? "取消固定" : "固定到桌面",
@@ -100,7 +116,7 @@ struct QuickPanelView: View {
             Image(systemName: symbol)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(emphasized ? Palette.accent : Palette.muted)
-                .frame(width: 26, height: 25)
+                .frame(width: 30, height: 30)
                 .contentShape(Rectangle())
         }
         .buttonStyle(QuickPanelButtonStyle(fill: emphasized ? Palette.accent.opacity(0.1) : .clear))
@@ -113,6 +129,10 @@ struct QuickPanelView: View {
         HStack(spacing: 2) {
             soundSelector
                 .layoutPriority(1)
+            Rectangle()
+                .fill(Palette.line)
+                .frame(width: 1, height: 22)
+                .accessibilityHidden(true)
             muteButton
         }
         .padding(6)
@@ -121,73 +141,68 @@ struct QuickPanelView: View {
 
     private var soundSelector: some View {
         let favorites = KeyboardSoundStyle.allCases.filter { model.favoriteKeyboardSounds.contains($0) }
-        return HStack(spacing: 8) {
-            Image(systemName: "keyboard")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Palette.accent)
-                .frame(width: 24)
-                .accessibilityHidden(true)
+        return Group {
             if favorites.isEmpty {
-                Button(action: onOpenStudio) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        soundCaption
-                        HStack(spacing: 5) {
-                            Text(model.keyboardSoundStyle.title)
-                                .font(.system(size: 12, weight: .semibold))
-                                .lineLimit(1)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 9, weight: .semibold))
-                                .foregroundStyle(Palette.muted)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(QuickPanelButtonStyle())
-                .accessibilityLabel(L("浏览音色"))
-                .accessibilityValue(model.keyboardSoundStyle.title)
-                .accessibilityIdentifier("quick-panel-sound-library")
-                .help(L("先到音色库收藏喜欢的音色"))
-            } else {
-                VStack(alignment: .leading, spacing: 1) {
-                    soundCaption
-                    Menu {
-                        ForEach(favorites) { style in
-                            Button {
-                                if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
-                            } label: {
-                                if style == model.keyboardSoundStyle {
-                                    Label(style.title, systemImage: "checkmark")
-                                } else {
-                                    Text(style.title)
-                                }
-                            }
-                            .accessibilityIdentifier("quick-panel-sound-\(style.rawValue)")
-                        }
-                        Divider()
-                        Button(L("浏览音色"), action: onOpenStudio)
-                    } label: {
-                        Text(model.keyboardSoundStyle.title)
-                            .lineLimit(1)
-                    }
-                    .font(.system(size: 12, weight: .semibold))
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.visible)
-                    .accessibilityLabel(L("收藏音色"))
+                Button(action: onOpenStudio) { soundLabel(symbol: "chevron.right") }
+                    .buttonStyle(QuickPanelButtonStyle())
+                    .accessibilityLabel(L("浏览音色"))
                     .accessibilityValue(model.keyboardSoundStyle.title)
-                    .accessibilityIdentifier("quick-panel-favorites")
-                    .help(Lf("切换收藏音色 · %@", model.keyboardSoundStyle.title))
+                    .accessibilityIdentifier("quick-panel-sound-library")
+                    .help(L("先到音色库收藏喜欢的音色"))
+            } else {
+                Menu {
+                    ForEach(favorites) { style in
+                        Button {
+                            if model.keyboardSoundStyle != style { model.keyboardSoundStyle = style }
+                        } label: {
+                            if style == model.keyboardSoundStyle {
+                                Label(style.title, systemImage: "checkmark")
+                            } else {
+                                Text(style.title)
+                            }
+                        }
+                        .accessibilityIdentifier("quick-panel-sound-\(style.rawValue)")
+                    }
+                    Divider()
+                    Button(L("浏览音色"), action: onOpenStudio)
+                } label: {
+                    soundLabel(symbol: "chevron.up.chevron.down")
                 }
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
+                .buttonStyle(QuickPanelButtonStyle())
+                .accessibilityLabel(L("收藏音色"))
+                .accessibilityValue(model.keyboardSoundStyle.title)
+                .accessibilityIdentifier("quick-panel-favorites")
+                .help(Lf("切换收藏音色 · %@", model.keyboardSoundStyle.title))
             }
         }
-        .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
     }
 
-    private var soundCaption: some View {
-        Text(L("键盘音效"))
-            .font(.system(size: 10, weight: .medium))
-            .foregroundStyle(Palette.muted)
+    private func soundLabel(symbol: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "keyboard")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L("键盘音效"))
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                Text(model.keyboardSoundStyle.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(Palette.muted)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 7)
+        .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     private var muteButton: some View {
@@ -356,6 +371,8 @@ private struct QuickPanelButtonStyle: ButtonStyle {
 
 enum QuickPanelTranslations {
     static let english: [String: String] = [
+        "恢复键舞": "Resume KeyWoo",
+        "显示或隐藏小面板": "Show or hide quick panel",
         "快捷面板": "Quick panel",
         "打开小面板": "Open quick panel",
         "关闭小面板": "Close quick panel",

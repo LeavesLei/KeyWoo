@@ -253,6 +253,8 @@ enum FeatureTranslations {
         "规则": "Rules",
         "规则操作": "Rule actions",
         "添加规则": "Add rule",
+        "%ld 条规则": "%ld rules",
+        "选择要编辑的组合键": "Choose the shortcut to edit",
         "移除规则": "Remove rule",
         "移除当前配置": "Remove current profile",
         "基础层": "Base layer",

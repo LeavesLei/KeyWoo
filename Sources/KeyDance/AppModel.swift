@@ -89,6 +89,7 @@ final class AppModel: ObservableObject {
             let value = Self.validVolume(keyboardVolume, fallback: 0.5, maximum: KeyboardSoundEngine.maximumVolume)
             if keyboardVolume != value { keyboardVolume = value }
             keyboardAudio.volume = effectiveKeyboardVolume
+            if value == 0 && oldValue > 0 { keyboardAudio.releaseAll() }
             defaults.set(value, forKey: "keyboardVolume")
         }
     }
@@ -194,8 +195,7 @@ final class AppModel: ObservableObject {
     @Published var now = Date()
     @Published var lastNote = "—"
     @Published var lastKey: UInt16?
-    @Published var lastStrike = Date.distantPast
-    @Published var strikeCount = 0
+    private(set) var strikeCount = 0
     @Published var pressedKeys: Set<UInt16> = []
     @Published private(set) var heldKeys: Set<UInt16> = []
     @Published var practiceText = ""
@@ -319,6 +319,9 @@ final class AppModel: ObservableObject {
         return L(monitor.isGlobalActive ? "正在合奏 · 所有应用" : "正在合奏 · 仅应用内")
     }
     var isKeyboardSoundMode: Bool { experienceMode == .keyboardSounds }
+    var canPreviewKeyboardSound: Bool {
+        isEnabled && isKeyboardSoundMode && !monitor.secureInputActive && effectiveKeyboardVolume > 0
+    }
     var studioTitle: String { L(isKeyboardSoundMode ? "键盘音效" : "音乐空间") }
     var todayQuickStatistics: (presses: Int, activeMinutes: Int) {
         statistics.activitySummary(from: Calendar.current.startOfDay(for: now), to: now)
@@ -363,7 +366,7 @@ final class AppModel: ObservableObject {
         guard isEnabled, !monitor.secureInputActive, !heldKeys.contains(code) else { return }
         let response: String
         if isKeyboardSoundMode {
-            if !keyboardMuted { keyboardAudio.noteOn(keyCode: code) }
+            if effectiveKeyboardVolume > 0 { keyboardAudio.noteOn(keyCode: code) }
             response = keyboardSoundStyle.title
         } else {
             response = audio.noteOn(keyCode: code)
@@ -375,10 +378,9 @@ final class AppModel: ObservableObject {
         if !isKeyboardSoundMode && !KeyGestureRole.isPerformanceKey(code) { return }
         pressedKeys.insert(code)
         lastKey = code
-        lastNote = response
-        lastStrike = Date()
+        if lastNote != response { lastNote = response }
         strikeCount += 1
-        appendFeedbackPulse(code: code)
+        if !isKeyboardSoundMode { appendFeedbackPulse(code: code) }
         if code == 57 { retainKeyHighlight(code, duration: 0.15) }
     }
     func releaseKey(_ code: UInt16) {
@@ -400,16 +402,15 @@ final class AppModel: ObservableObject {
         guard isEnabled, !monitor.secureInputActive else { return }
         if rhythmEnabled { rhythmFeedback.receiveKey(code) }
         if isKeyboardSoundMode {
-            if !keyboardMuted { keyboardAudio.preview(keyCode: code) }
+            if effectiveKeyboardVolume > 0 { keyboardAudio.preview(keyCode: code) }
             lastNote = keyboardSoundStyle.title
         } else {
             guard KeyGestureRole.isPerformanceKey(code) else { return }
             lastNote = audio.trigger(keyCode: code)
         }
         lastKey = code
-        lastStrike = Date()
         strikeCount += 1
-        appendFeedbackPulse(code: code)
+        if !isKeyboardSoundMode { appendFeedbackPulse(code: code) }
         pressedKeys.insert(code)
         retainKeyHighlight(code, duration: 0.22)
     }
@@ -425,7 +426,7 @@ final class AppModel: ObservableObject {
     func previewSound() {
         guard isEnabled, !monitor.secureInputActive else { return }
         if isKeyboardSoundMode {
-            guard !keyboardMuted else { return }
+            guard canPreviewKeyboardSound else { return }
             keyboardAudio.previewSequence()
         } else {
             audio.preview()

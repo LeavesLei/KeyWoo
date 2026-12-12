@@ -32,6 +32,7 @@ enum RenderStatisticsPreview {
         let width: CGFloat
         let language: AppLanguage
         let appearance: AppAppearance
+        var section: StatisticsSection = .trend
         var empty = false
         var historyDays = 65
         var skipYesterday = false
@@ -61,33 +62,37 @@ enum RenderStatisticsPreview {
         calendar.timeZone = TimeZone(secondsFromGMT: 8 * 3600)!
         let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 17, minute: 43, second: 32))!
         let scenarios = [
-            Scenario(name: "populated-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, pinnedKey: 49),
+            Scenario(name: "populated-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, section: .keys, pinnedKey: 49),
             Scenario(name: "populated-zh-light-866", width: 866, language: .simplifiedChinese, appearance: .light),
-            Scenario(name: "populated-en-light-866", width: 866, language: .english, appearance: .light, pinnedKey: 56),
+            Scenario(name: "populated-en-light-866", width: 866, language: .english, appearance: .light, section: .keys, pinnedKey: 56),
             Scenario(name: "populated-en-dark-866", width: 866, language: .english, appearance: .dark),
             Scenario(name: "new-history-en-dark-706", width: 706, language: .english, appearance: .dark, historyDays: 1),
             Scenario(name: "zero-baseline-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, skipYesterday: true),
             Scenario(name: "populated-zh-dark-1100", width: 1100, language: .simplifiedChinese, appearance: .dark),
             Scenario(name: "week-zh-light-866", width: 866, language: .simplifiedChinese, appearance: .light, range: .week),
             Scenario(name: "month-en-light-706", width: 706, language: .english, appearance: .light,
-                     range: .month, activityRange: .month, daysAgo: 11),
+                     range: .month),
             Scenario(name: "month-zh-dark-706", width: 706, language: .simplifiedChinese, appearance: .dark,
-                     range: .month, activityRange: .month, daysAgo: 5),
+                     section: .activity, activityRange: .month, daysAgo: 5),
             Scenario(name: "empty-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, empty: true),
             Scenario(name: "empty-en-dark-866", width: 866, language: .english, appearance: .dark, empty: true),
-            Scenario(name: "search-no-results-en-light-706", width: 706, language: .english, appearance: .light, search: "no-matching-key"),
-            Scenario(name: "search-modifiers-en-light-706", width: 706, language: .english, appearance: .light, search: "Shift", showAllKeys: true),
+            Scenario(name: "search-no-results-en-light-706", width: 706, language: .english, appearance: .light, section: .keys, search: "no-matching-key"),
+            Scenario(name: "search-modifiers-en-light-706", width: 706, language: .english, appearance: .light, section: .keys, search: "Shift", showAllKeys: true),
             Scenario(name: "invalid-range-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, invalidRange: true),
             Scenario(name: "one-minute-zh-light-706", width: 706, language: .simplifiedChinese, appearance: .light, pinnedKey: 49, oneMinute: true),
-            Scenario(name: "zero-keys-en-dark-706", width: 706, language: .english, appearance: .dark, empty: true, pinnedKey: 49, showAllKeys: true),
+            Scenario(name: "zero-keys-en-dark-706", width: 706, language: .english, appearance: .dark, section: .keys, empty: true, pinnedKey: 49, showAllKeys: true),
             Scenario(name: "focused-day-zh-light-706", width: 706, language: .simplifiedChinese,
                       appearance: .light, activityHours: [10, 11, 14, 15, 16]),
             Scenario(name: "full-day-en-light-706", width: 706, language: .english,
                       appearance: .light, showFullDay: true, activityHours: [10, 11, 14, 15, 16]),
+            Scenario(name: "activity-full-day-en-light-706", width: 706, language: .english,
+                     appearance: .light, section: .activity, showFullDay: true, activityHours: [10, 11, 14, 15, 16]),
+            Scenario(name: "empty-activity-en-light-706", width: 706, language: .english,
+                     appearance: .light, section: .activity, empty: true),
             Scenario(name: "early-bird-zh-dark-706", width: 706, language: .simplifiedChinese,
-                      appearance: .dark, activityHours: [5, 6]),
+                      appearance: .dark, section: .activity, activityHours: [5, 6]),
             Scenario(name: "late-night-en-dark-706", width: 706, language: .english,
-                      appearance: .dark, daysAgo: 1, activityHours: [23])
+                      appearance: .dark, section: .activity, daysAgo: 1, activityHours: [23])
         ]
         var rendered: [[String: Any]] = []
         for scenario in scenarios {
@@ -109,6 +114,7 @@ enum RenderStatisticsPreview {
             model.now = now
             model.page = .statistics
             let presentation = StatisticsPresentationState()
+            presentation.section = scenario.section
             presentation.range = scenario.range
             presentation.activityRange = scenario.activityRange
             if let daysAgo = scenario.daysAgo,
@@ -144,6 +150,7 @@ enum RenderStatisticsPreview {
                              "empty": scenario.empty, "historyDays": scenario.historyDays,
                              "skipYesterday": scenario.skipYesterday, "language": scenario.language.rawValue,
                              "appearance": scenario.appearance.rawValue, "search": scenario.search,
+                             "section": presentation.section.rawValue,
                              "range": presentation.range.rawValue, "activityDays": presentation.activityRange.rawValue,
                              "daysAgo": scenario.daysAgo ?? 0,
                              "showAllKeys": scenario.showAllKeys, "invalidRange": scenario.invalidRange,

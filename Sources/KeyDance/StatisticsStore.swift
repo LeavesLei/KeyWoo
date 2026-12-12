@@ -20,6 +20,8 @@ final class StatisticsStore: ObservableObject {
     private let storageURL: URL
     private var minutes: [Int: [UInt16: Int]] = [:]
     private var sortedMinutes: [Int] = []
+    // A pinned panel samples this repeatedly. Keep just its last minute window.
+    private var summaryCache: (range: Range<Int>, presses: Int, activeMinutes: Int)?
     private var comparisonCache: (range: Range<Int>, total: Int, activeMinutes: Int)?
     // Short-lived rate meter: only per-second totals, never key IDs or an ordered event log.
     private var recentSeconds: [Int: Int] = [:]
@@ -58,10 +60,15 @@ final class StatisticsStore: ObservableObject {
     func record(keyCode: UInt16, at date: Date = Date()) {
         guard date.timeIntervalSince1970.isFinite else { return }
         let minute = Self.minute(for: date)
-        if minutes[minute] == nil {
+        let newMinute = minutes[minute] == nil
+        if newMinute {
             sortedMinutes.insert(minute, at: lowerBound(of: minute))
         }
         minutes[minute, default: [:]][keyCode, default: 0] += 1
+        if summaryCache?.range.contains(minute) == true {
+            summaryCache?.presses += 1
+            if newMinute { summaryCache?.activeMinutes += 1 }
+        }
         if comparisonCache?.range.contains(minute) == true { comparisonCache = nil }
         sessionCounts[keyCode, default: 0] += 1
         recordRecentSecond(at: date)
@@ -91,10 +98,14 @@ final class StatisticsStore: ObservableObject {
 
     func activitySummary(from: Date, to: Date) -> (presses: Int, activeMinutes: Int) {
         guard let range = Self.minuteRange(from: from, to: to) else { return (0, 0) }
+        if let cached = summaryCache, cached.range == range {
+            return (cached.presses, cached.activeMinutes)
+        }
         let active = indexedMinutes(in: range)
         let presses = active.reduce(0) { total, minute in
             total + (minutes[minute]?.values.reduce(0, +) ?? 0)
         }
+        summaryCache = (range, presses, active.count)
         return (presses, active.count)
     }
 

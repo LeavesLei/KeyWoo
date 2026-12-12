@@ -5,11 +5,11 @@ struct WorkspaceView: View {
     let presentation: WorkspacePresentationState
     @State private var hoveredPage: AppPage?
     private let maximumContentWidth: CGFloat = 1100
-    private let headerHeight: CGFloat = 70
+    private let headerHeight: CGFloat = 64
 
     var body: some View {
         HStack(spacing: 0) {
-            sidebar.frame(width: 188)
+            sidebar.frame(width: 176)
             Divider().overlay(Palette.line.opacity(0.7))
             GeometryReader { viewport in
                 let inset: CGFloat = viewport.size.width < 900 ? 24 : 32
@@ -125,6 +125,12 @@ struct WorkspaceView: View {
                     .font(.system(size: 13, weight: selected ? .semibold : .medium))
                     .lineLimit(1).minimumScaleFactor(0.9)
                 Spacer(minLength: 0)
+                if hoveredPage == page {
+                    Text(page.shortcutLabel)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Palette.muted)
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.horizontal, 11)
             .frame(height: 38)
@@ -143,7 +149,10 @@ struct WorkspaceView: View {
 
     private var listeningStatus: some View {
         Group {
-            if !model.monitor.hasGlobalAccess {
+            if !model.isEnabled {
+                Label(L("已暂停"), systemImage: "pause.circle")
+                    .foregroundStyle(Palette.muted)
+            } else if !model.monitor.hasGlobalAccess {
                 Button { model.monitor.requestPermission() } label: {
                     Label(L("开启全局体验"), systemImage: "keyboard")
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -153,7 +162,7 @@ struct WorkspaceView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(Palette.accent)
             } else {
-                Label(L(model.monitor.isGlobalActive ? "所有应用" : model.isEnabled ? "仅应用内" : "已暂停"),
+                Label(L(model.monitor.isGlobalActive ? "所有应用" : "仅应用内"),
                       systemImage: model.monitor.isGlobalActive ? "checkmark.shield" : "keyboard")
                     .foregroundStyle(Palette.muted)
                     .help(L("音效、动画与统计的输入范围；改键有独立开关。"))

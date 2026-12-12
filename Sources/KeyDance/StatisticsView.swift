@@ -23,7 +23,12 @@ enum TimeRange: String, CaseIterable {
     }
 }
 
+enum StatisticsSection: String, CaseIterable {
+    case trend = "打字趋势", keys = "按键分布", activity = "活跃分钟"
+}
+
 final class StatisticsPresentationState: ObservableObject {
+    @Published var section: StatisticsSection = .trend
     @Published var range: TimeRange = .today
     @Published var activityRange: StatisticsDayRange = .week
     @Published var activityDay: Date?
@@ -75,6 +80,16 @@ struct StatisticsView: View {
     @State private var dailyActivity: [StatisticsActiveMinutePoint] = []
     @State private var hourlyActivity: [StatisticsActiveMinutePoint] = []
 
+    // The store records whole minutes. Sample its revision on the presentation
+    // clock so rapid typing coalesces, and an idle month view does no repeat scans.
+    private struct RefreshStamp: Equatable {
+        let revision: Int
+        let minuteStart: TimeInterval
+        let onMinuteBoundary: Bool
+        let timeZone: TimeZone
+    }
+    @State private var lastRefresh: RefreshStamp?
+
     private var dates: (Date, Date) {
         let calendar = Calendar.current
         switch presentation.range {
@@ -88,30 +103,56 @@ struct StatisticsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            rangeControls
-            if dates.1 <= dates.0 {
-                ContentUnavailableView(L("结束时间需要晚于开始时间。"), systemImage: "calendar.badge.exclamationmark")
-                    .frame(maxWidth: .infinity, minHeight: 260)
-                    .accessibilityIdentifier("statistics-invalid-range")
+            Picker(L("统计视图"), selection: $presentation.section) {
+                ForEach(StatisticsSection.allCases, id: \.self) { Text(L($0.rawValue)).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .accessibilityIdentifier("statistics-section")
+
+            if presentation.section == .activity {
                 activeMinutes
-            } else if let snapshot {
-                StatisticsDashboard(snapshot: snapshot, comparison: comparison, activeMinutes: activeMinutes,
-                                    presentation: presentation)
             } else {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 260)
+                rangeControls
+                if dates.1 <= dates.0 {
+                    ContentUnavailableView(L("结束时间需要晚于开始时间。"), systemImage: "calendar.badge.exclamationmark")
+                        .frame(maxWidth: .infinity, minHeight: 210)
+                        .accessibilityIdentifier("statistics-invalid-range")
+                } else if let snapshot {
+                    StatisticsDashboard(snapshot: snapshot, comparison: comparison, presentation: presentation)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 210)
+                }
             }
         }
-        .onAppear(perform: refreshAll)
-        .onChange(of: model.now) { _, _ in refreshAll() }
-        .onChange(of: presentation.range) { _, _ in refresh() }
-        .onChange(of: presentation.from) { _, _ in refresh() }
-        .onChange(of: presentation.to) { _, _ in refresh() }
+        .onAppear { refreshVisible() }
+        .onChange(of: model.now) { _, _ in refreshVisible(ifChanged: true) }
+        .onChange(of: presentation.section) { _, _ in refreshVisible() }
+        .onChange(of: presentation.range) { _, _ in refreshVisible() }
+        .onChange(of: presentation.from) { _, _ in refreshVisible() }
+        .onChange(of: presentation.to) { _, _ in refreshVisible() }
         .onChange(of: presentation.activityRange) { _, _ in refreshDailyActivity() }
         .onChange(of: presentation.activityDay) { _, _ in refreshHourlyActivity() }
     }
 
-    private func refresh() {
+    private func refreshVisible(ifChanged: Bool = false) {
+        let minute = floor(model.now.timeIntervalSinceReferenceDate / 60) * 60
+        let stamp = RefreshStamp(revision: model.statistics.revision, minuteStart: minute,
+                                 onMinuteBoundary: minute == model.now.timeIntervalSinceReferenceDate, timeZone: .current)
+        if ifChanged, lastRefresh == stamp { return }
+        lastRefresh = stamp
+
+        guard presentation.section != .activity else {
+            refreshDailyActivity()
+            return
+        }
         let (from, to) = dates
+        guard to > from else {
+            snapshot = nil
+            comparison = nil
+            return
+        }
         snapshot = model.statistics.insights(from: from, to: to, trendInterval: presentation.range.trendInterval)
         comparison = model.statistics.comparison(from: from, to: to, lookback: presentation.range.lookback)
     }
@@ -126,11 +167,6 @@ struct StatisticsView: View {
 
     private func refreshHourlyActivity() {
         hourlyActivity = model.statistics.hourlyActivity(on: presentation.activityDay ?? model.now, through: model.now)
-    }
-
-    private func refreshAll() {
-        refresh()
-        refreshDailyActivity()
     }
 
     private var activeMinutes: ActiveMinutesCard {
@@ -193,7 +229,6 @@ struct StatisticsView: View {
 private struct StatisticsDashboard: View {
     let snapshot: StatisticsInsights
     let comparison: StatisticsComparison?
-    let activeMinutes: ActiveMinutesCard
     @ObservedObject var presentation: StatisticsPresentationState
     @State private var hoveredKey: UInt16?
     @State private var hoveredDate: Date?
@@ -213,10 +248,17 @@ private struct StatisticsDashboard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             overview
-            activity
-            activeMinutes
-            heatmap
-            ranking
+            if presentation.section == .keys {
+                heatmap
+                ranking
+            } else {
+                activity
+            }
+        }
+        .onChange(of: presentation.range) { _, _ in hoveredDate = nil }
+        .onChange(of: presentation.section) { _, _ in
+            hoveredKey = nil
+            hoveredDate = nil
         }
         .onChange(of: presentation.search) { _, _ in presentation.expanded = false }
         .onChange(of: presentation.showAllKeys) { _, _ in presentation.expanded = false }
@@ -500,7 +542,25 @@ private struct StatisticsDashboard: View {
                 }
             }
         }
-        .chartXSelection(value: $hoveredDate)
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onContinuousHover { phase in
+                        guard case let .active(point) = phase, let frame = proxy.plotFrame else {
+                            hoveredDate = nil
+                            return
+                        }
+                        let plot = geometry[frame]
+                        let date: Date? = plot.contains(point) ? proxy.value(atX: point.x - plot.minX) : nil
+                        let start = date.flatMap { cursor in
+                            displayedTrend.first { $0.start <= cursor && cursor < $0.end }?.start
+                        }
+                        if hoveredDate != start { hoveredDate = start }
+                    }
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     private var trendAxisDates: [Date] {
@@ -511,6 +571,11 @@ private struct StatisticsDashboard: View {
         guard count > 1 else { return [domain.lowerBound, domain.upperBound] }
         let step = max(1, Int(ceil(Double(count) / 6)))
         return stride(from: 0, to: count, by: step).map { displayedTrend[$0].start }
+    }
+
+    private var trendFitsOneDay: Bool {
+        guard let first = snapshot.trend.first, let last = snapshot.trend.last else { return true }
+        return Calendar.current.isDate(first.start, inSameDayAs: last.end.addingTimeInterval(-1))
     }
 
     private var trendDomain: ClosedRange<Date> {
@@ -536,7 +601,9 @@ private struct StatisticsDashboard: View {
 
     private func axisLabel(_ date: Date) -> String {
         switch snapshot.trendInterval {
-        case .minutes, .hours: return date.formatted(.dateTime.hour().minute().locale(AppLocalization.locale))
+        case .minutes, .hours:
+            let clock = Date.FormatStyle.dateTime.hour().minute().locale(AppLocalization.locale)
+            return date.formatted(trendFitsOneDay ? clock : clock.month(.twoDigits).day(.twoDigits))
         case .day, .week: return date.formatted(.dateTime.month(.twoDigits).day(.twoDigits).locale(AppLocalization.locale))
         case .month: return date.formatted(.dateTime.year(.twoDigits).month(.abbreviated).locale(AppLocalization.locale))
         case .years: return date.formatted(.dateTime.year().locale(AppLocalization.locale))
@@ -576,7 +643,8 @@ private struct StatisticsDashboard: View {
             }
         }
         let sameDay = calendar.isDate(bucket.start, inSameDayAs: bucket.end.addingTimeInterval(-1))
-        let style = Date.FormatStyle(date: shortInterval && sameDay ? .omitted : .abbreviated, time: .shortened).locale(locale)
+        let style = Date.FormatStyle(date: shortInterval && sameDay && trendFitsOneDay ? .omitted : .abbreviated,
+                                     time: .shortened).locale(locale)
         let zone = calendar.timeZone
         let changesOffset = zone.secondsFromGMT(for: bucket.start) != zone.secondsFromGMT(for: bucket.end)
         func label(_ date: Date) -> String {

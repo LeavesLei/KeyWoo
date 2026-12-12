@@ -37,7 +37,7 @@ struct KeyDanceApp: App {
                 if model.isKeyboardSoundMode {
                     Toggle(L("键盘音效静音"), isOn: $model.keyboardMuted)
                     Button(L("试听键盘音效")) { model.previewSound() }
-                        .disabled(!model.isEnabled || model.keyboardMuted || model.monitor.secureInputActive)
+                        .disabled(!model.canPreviewKeyboardSound)
                     Picker(L("键盘音效"), selection: $model.keyboardSoundStyle) {
                         ForEach(KeyboardSoundStyle.allCases) { style in Text(style.title).tag(style) }
                     }

@@ -228,6 +228,25 @@ struct AppExperienceTests {
         #expect(model.sessionTotal == 4)
     }
 
+    @Test @MainActor func silentVolumeCountsKeysWithoutSchedulingAnAudibleRelease() throws {
+        let (model, _, root) = try fixture(ExperienceDefaults(), musicModeAvailable: false)
+        defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
+        model.start()
+        model.receiveKey(0)
+        model.keyboardVolume = 0
+        #expect(!model.canPreviewKeyboardSound && !model.keyboardMuted)
+        model.receiveKey(49)
+        model.previewSound()
+        #expect(model.keyboardAudio.heldKeyCount == 0 && model.sessionTotal == 2)
+        #expect(model.feedbackPulses.isEmpty)
+        _ = model.keyboardAudio.renderForVerification(frames: 48_000)
+        model.keyboardVolume = 1
+        model.releaseKey(0)
+        model.releaseKey(49)
+        #expect(model.canPreviewKeyboardSound)
+        #expect(model.keyboardAudio.renderForVerification(frames: 12_000).allSatisfy { $0 == 0 })
+    }
+
     @Test @MainActor func quickStatisticsFollowTheLocalDay() throws {
         let (model, _, root) = try fixture()
         defer { model.shutdown(); try? FileManager.default.removeItem(at: root) }
