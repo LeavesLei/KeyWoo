@@ -16,7 +16,7 @@ internal static class EdgeGlowVerification {
     internal sealed record Result(bool Passed, bool MusicRenderingPassed, bool TypingRenderingPassed,
         bool SilencePassed, bool OpacityPassed, bool ReducedMotionPassed, bool WindowLifecyclePassed,
         bool CaptureDecoderPassed, bool CaptureOptInPassed, bool GradientContinuityPassed, bool DeviceCaptureTested);
-    private readonly record struct Frame(RenderTargetBitmap Bitmap,byte[] Bytes,int Left,int Middle,int Right,long Light);
+    private readonly record struct Frame(RenderTargetBitmap Bitmap,byte[] Bytes,int Left,int Middle,int Right,int CentralGap,long Light);
 
     internal static Result Run(string report) {
         var options = new KeyBurstVisualOptions(1,1,true,false);
@@ -26,8 +26,12 @@ internal static class EdgeGlowVerification {
         Frame silent = Render(typing,quiet,1,options);
         Require(silent.Light == 0,"Silence must leave the bottom edge fully transparent.");
         Frame musicFrame = Render(typing,music,1,options);
-        Require(musicFrame.Left > 50 && musicFrame.Right > 50 && musicFrame.Middle == 0,
-            "Music must draw two side regions with a transparent center.");
+        Save(musicFrame.Bitmap, Path.ChangeExtension(report, ".edge-glow-music.png"));
+        // The Mac ribbon has inward-facing feet beyond the main lobes. The
+        // central gap stays transparent and both side lobes dominate the feet.
+        Require(musicFrame.Left > 50 && musicFrame.Right > 50 && musicFrame.CentralGap == 0 &&
+                musicFrame.Middle < Math.Min(musicFrame.Left, musicFrame.Right) / 3,
+            $"Unexpected music footprint: left={musicFrame.Left}, shoulders={musicFrame.Middle}, right={musicFrame.Right}, center={musicFrame.CentralGap}.");
         Frame treble = Render(typing,new(.1,.15,.9,.85,.75),1,options);
         Require(!treble.Bytes.AsSpan().SequenceEqual(musicFrame.Bytes),"The spectrum must change the rendered shape.");
         Frame dim = Render(typing,music,1,options with { Brightness = .25 });
@@ -43,7 +47,6 @@ internal static class EdgeGlowVerification {
         VerifyDecoder();
         VerifyOptIn();
         VerifyWindow(music);
-        Save(musicFrame.Bitmap,Path.ChangeExtension(report,".edge-glow-music.png"));
         Save(keyFrame.Bitmap,Path.ChangeExtension(report,".edge-glow-typing.png"));
         return new(true,true,true,true,true,true,true,true,true,true,false);
     }
@@ -55,15 +58,16 @@ internal static class EdgeGlowVerification {
         bitmap.Render(visual);
         byte[] bytes = new byte[Width*Height*4];
         bitmap.CopyPixels(bytes,Width*4,0);
-        int left=0,middle=0,right=0;long light=0;
+        int left=0,middle=0,right=0,centralGap=0;long light=0;
         for(int y=0;y<Height;y++)for(int x=0;x<Width;x++) {
             int index=(y*Width+x)*4;
             if(bytes[index+3]>0) {
+                if(x>=Width*.46 && x<=Width*.54)centralGap++;
                 if(x<Width*.36)left++;else if(x>Width*.64)right++;else middle++;
             }
             light+=bytes[index]+bytes[index+1]+bytes[index+2];
         }
-        return new(bitmap,bytes,left,middle,right,light);
+        return new(bitmap,bytes,left,middle,right,centralGap,light);
     }
 
     private static void VerifyPalette() {
