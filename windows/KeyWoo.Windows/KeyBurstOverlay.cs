@@ -252,6 +252,7 @@ internal sealed class KeyBurstOverlay : IDisposable
                 if (style == "energy") PanelRhythmDrawing.DrawEnergy(drawing, PanelSize, edgeDynamics, now, currentOptions);
                 else PanelRhythmDrawing.DrawPulse(drawing, PanelSize, edgeDynamics, now, currentOptions);
             } else {
+                if (!active) dynamics.Reset();
                 KeyBurstDrawing.Draw(drawing, PanelSize, dynamics, now, currentOptions);
             }
             lastFrame = now;
