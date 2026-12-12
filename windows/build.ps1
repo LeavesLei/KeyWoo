@@ -63,6 +63,7 @@ try {
         (Compare-Object $expectedHiFi $result.hiFiPresets.PSObject.Properties.Name)) { throw 'Packaged asset self-check did not cover the complete sound catalogue.' }
     if (-not $result.keyBurst.Passed) { throw 'Packaged Key Burst drawing and overlay self-check failed.' }
     if (-not $result.edgeGlow.Passed) { throw 'Packaged bottom glow, audio decoding and overlay self-check failed.' }
+    if (-not $result.panelRhythms.EnergyPassed -or -not $result.panelRhythms.PulsePassed) { throw 'Energy and Pulse native rendering, window and settings checks failed.' }
     if (-not $result.statistics.Passed) { throw 'Packaged statistics interaction and rendering self-check failed.' }
     if (-not $result.ui.Passed) { throw 'Packaged workspace interaction and rendering self-check failed.' }
     foreach ($license in @('Licenses/NAudio-LICENSE.txt','Licenses/Microsoft.NETCore.App/THIRD-PARTY-NOTICES.TXT','Assets/KeyboardSounds/THIRD-PARTY-NOTICES.md','Assets/KeyboardSounds/Mechvibes-LICENSE','Assets/KeyboardSounds/kbsim-LICENSE.md','Assets/KeyboardSounds/button-sounds-LICENSE.md')) {
@@ -111,6 +112,7 @@ try {
         archiveContentsVerified=$true; packagedPresetCount=@($result.presets.PSObject.Properties).Count; keyBurstVerified=[bool]$result.keyBurst.Passed;
         packagedHiFiPresetCount=@($result.hiFiPresets.PSObject.Properties).Count;
         edgeGlowVerified=[bool]$result.edgeGlow.Passed;
+        energyVerified=[bool]$result.panelRhythms.EnergyPassed; pulseVerified=[bool]$result.panelRhythms.PulsePassed;
         statisticsVerified=[bool]$result.statistics.Passed;
         interfaceVerified=[bool]$result.ui.Passed;
         devicePlaybackTested=$false; hardwareKeyboardTested=$false; files=$files

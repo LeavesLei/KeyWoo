@@ -135,7 +135,7 @@ internal static class EdgeGlowVerification {
         overlay.SetAudioSource(()=>music,true);
         overlay.Configure(true,true,1,1,"burst");
         Pump();
-        Require(!overlay.IsRendering&&!IsWindowVisible(handle),"Leaving bottom glow must stop its spectrum-driven frames.");
+        Require(!overlay.IsRendering&&IsWindowVisible(handle),"Leaving bottom glow must stop its spectrum-driven frames and restore the resting burst anchor.");
         overlay.Configure(false,true,1,1,"edgeGlow");
         overlay.Preview();
         Require(WaitFor(()=>overlay.IsRendering),"The bottom-glow demo must work while desktop animation is off.");

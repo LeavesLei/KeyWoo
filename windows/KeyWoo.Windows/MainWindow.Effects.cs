@@ -21,15 +21,17 @@ public sealed partial class MainWindow {
         chooser.Children.Add(DesktopEffectsHeader());
 
         var choices = new Grid { Margin = new Thickness(0, 14, 0, 0) };
-        choices.ColumnDefinitions.Add(new ColumnDefinition());
-        choices.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
-        choices.ColumnDefinitions.Add(new ColumnDefinition());
-        foreach (var (style, title, column) in new[] {
-            ("edgeGlow", T("底部泛光", "Bottom Glow"), 0),
-            ("burst", T("键阵爆破", "Key Burst"), 2)
+        foreach (var (style, title, artwork) in new[] {
+            ("edgeGlow", T("底部泛光", "Bottom Glow"), "GlowArtwork"),
+            ("energy", T("能量条", "Energy"), "EnergyArtwork"),
+            ("pulse", T("脉冲", "Pulse"), "PulseArtwork"),
+            ("burst", T("键阵爆破", "Key Burst"), "BurstArtwork")
         }) {
-            var option = DesktopStyleOption(style, title);
-            Grid.SetColumn(option, column);
+            if (choices.ColumnDefinitions.Count > 0)
+                choices.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
+            choices.ColumnDefinitions.Add(new ColumnDefinition());
+            var option = DesktopStyleOption(style, title, artwork);
+            Grid.SetColumn(option, choices.ColumnDefinitions.Count - 1);
             choices.Children.Add(option);
         }
         chooser.Children.Add(choices);
@@ -119,13 +121,13 @@ public sealed partial class MainWindow {
         return toggle;
     }
 
-    private Button DesktopStyleOption(string style, string title) {
+    private Button DesktopStyleOption(string style, string title, string artworkKey) {
         var content = Panel();
-        var artwork = (DrawingImage)FindResource(style == "edgeGlow" ? "GlowArtwork" : "BurstArtwork");
+        var artwork = (DrawingImage)FindResource(artworkKey);
         content.Children.Add(new Border {
-            Height = 76, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 0, 9),
+            Height = 68, CornerRadius = new CornerRadius(6.5), Margin = new Thickness(0, 0, 0, 9),
             Background = (Brush)FindResource("EffectStage"), IsHitTestVisible = false,
-            Child = new Image { Source = artwork, Stretch = Stretch.Uniform, Margin = new Thickness(6, 2, 6, 2) }
+            Child = new Image { Source = artwork, Stretch = Stretch.Uniform }
         });
         var caption = new DockPanel();
         var selection = IconView(Glyph.Check, Brush("AccentBrush"), 16);
@@ -139,6 +141,7 @@ public sealed partial class MainWindow {
 
         var button = MakeButton("", (_, _) => SelectDesktopStyle(style));
         button.Content = content;
+        button.Margin = new Thickness(0);
         button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.Padding = new Thickness(9);
         AutomationProperties.SetAutomationId(button, "desktop-style-" + style);
@@ -216,7 +219,7 @@ public sealed partial class MainWindow {
             button.Background = Brush(selected ? "SelectedBrush" : "CardBrush");
             button.BorderBrush = Brush(selected ? "AccentBrush" : "LineBrush");
             button.Foreground = Brush(selected ? "AccentBrush" : "TextBrush");
-            desktopStyleIndicators[style].Visibility = selected ? Visibility.Visible : Visibility.Hidden;
+            desktopStyleIndicators[style].Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
             button.ToolTip = suspended ? T("选好样式，继续后显示。", "Choose a style. Resume KeyWoo to use it.")
                 : T("选择并演示此特效", "Select and preview this effect");
             AutomationProperties.SetItemStatus(button, selected ? T("已选择", "Selected") : T("未选择", "Not selected"));

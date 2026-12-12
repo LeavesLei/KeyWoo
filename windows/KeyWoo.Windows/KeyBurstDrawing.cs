@@ -11,7 +11,7 @@ internal readonly record struct KeyBurstVisualOptions(double Intensity, double B
 internal static class KeyBurstDrawing {
     public const double Width = 340;
     public const double Height = 224;
-    private const double Left = 29;
+    private const double Inset = 24;
     private const double GlyphEmSize = 64;
     private const int MaximumGlyphs = KeyBurstDynamics.MaximumKeys;
     private const int GlyphCacheLimit = 128;
@@ -22,17 +22,23 @@ internal static class KeyBurstDrawing {
     private const double MinimumOpacity = 0.002;
 
     private static readonly Typeface KeyTypeface = new(new FontFamily("Segoe UI, Segoe UI Symbol"),
-        FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+        FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     // One vector face and one soft alpha mask per label, shared by all sizes and colors.
     private static readonly Dictionary<string, GlyphShape> Glyphs = new(StringComparer.Ordinal);
     private static readonly Pen GlyphInk = Stroke(Color.FromArgb(148, 0, 0, 0), 1.6);
     private static readonly Pen FragmentInk = Stroke(Color.FromArgb(56, 0, 0, 0), 2.4);
-    private static readonly Pen FragmentHighlight = Stroke(Colors.White, 0.7);
+    private static readonly Pen FragmentHighlight = Stroke(Colors.White, 0.6);
     private static readonly KeyPalette[] Palettes = [
-        new(Color.FromRgb(82, 255, 245)), new(Color.FromRgb(82, 130, 255)),
-        new(Color.FromRgb(169, 82, 255)), new(Color.FromRgb(255, 82, 206)),
-        new(Color.FromRgb(82, 255, 151)), new(Color.FromRgb(255, 186, 82))
+        new(Color.FromRgb(71, 255, 244)),
+        new(Color.FromRgb(71, 167, 255)),
+        new(Color.FromRgb(97, 71, 255)),
+        new(Color.FromRgb(196, 71, 255)),
+        new(Color.FromRgb(255, 71, 193)),
+        new(Color.FromRgb(255, 182, 71))
     ];
+
+    private static readonly Brush AnchorCyan = Fill(Color.FromArgb(97, 79, 227, 240));
+    private static readonly Brush AnchorViolet = Fill(Color.FromArgb(97, 163, 150, 247));
 
     public static void Draw(DrawingContext context, Size size, KeyBurstDynamics dynamics, double time,
                             KeyBurstVisualOptions options) {
@@ -41,20 +47,27 @@ internal static class KeyBurstDrawing {
 
         double brightness = double.IsFinite(options.Brightness) ? Math.Clamp(options.Brightness, 0, 1) : 1;
         if (brightness <= MinimumOpacity) return;
-        double baseline = size.Height * 0.57;
+        double baseline = size.Height * 0.55;
         bool flash = options.Flashes && !options.ReduceMotion;
         context.PushOpacity(brightness);
         if (dynamics.Accent is { } accent) DrawAccent(context, size, baseline, accent, time, options, flash);
 
         var keys = dynamics.Keys;
         if (keys.Count > 0) {
-            var row = RowAt(keys.Count, keys[^1].Time, time, baseline, options.ReduceMotion);
+            Span<KeyPlacement> placements = stackalloc KeyPlacement[MaximumGlyphs];
+            Layout(keys, placements, size.Width, baseline, time, options.ReduceMotion);
             for (int index = 0; index < keys.Count; index++) {
                 var key = keys[index];
-                var placement = Place(key, row, index, time, options.ReduceMotion);
-                double fresh = flash ? Math.Clamp(1 - (time - key.Time) / 0.18, 0, 1) * 0.45 : 0;
+                var placement = placements[index];
+                double fresh = flash ? Math.Clamp(1 - (time - key.Time) / 0.18, 0, 1) * 0.30 : 0;
                 DrawGlyph(context, key, placement, KeyBurstDynamics.Opacity(key, time) * placement.Opacity,
                     0.18 + fresh);
+            }
+        }
+        if (!dynamics.IsVisible(time, options.ReduceMotion)) {
+            for (int i = 0; i < 3; i++) {
+                var dot = new Point(size.Width - Inset - 29 + i * 7 + 1.5, baseline - 23 + 1.5);
+                context.DrawEllipse(i == 1 ? AnchorViolet : AnchorCyan, null, dot, 1.5, 1.5);
             }
         }
         context.Pop();
@@ -71,13 +84,12 @@ internal static class KeyBurstDrawing {
 
         int count = Math.Max(1, accent.Keys.Count);
         bool standalone = accent.Keys.Count == 0;
-        var row = RowAt(count, standalone ? strike.Time : accent.Keys[^1].Time,
-            strike.Time, baseline, options.ReduceMotion);
+        IReadOnlyList<KeyBurstGlyph> outgoing = standalone ? [strike] : accent.Keys;
+        double snapshot = standalone ? strike.Time + .11 : strike.Time;
         Span<KeyPlacement> placements = stackalloc KeyPlacement[MaximumGlyphs];
+        Layout(outgoing, placements, size.Width, baseline, snapshot, options.ReduceMotion);
         double centerX = 0;
         for (int index = 0; index < count; index++) {
-            placements[index] = Place(standalone ? strike : accent.Keys[index], row, index,
-                strike.Time, options.ReduceMotion);
             centerX += placements[index].Center.X;
         }
         centerX /= count;
@@ -86,7 +98,7 @@ internal static class KeyBurstDrawing {
         if (age < glyphDuration) {
             double progress = age / glyphDuration;
             double travel = Ease(progress);
-            double flashGlow = flash ? (1 - progress) * (0.25 + charge * 0.4) : 0;
+            double flashGlow = flash ? Math.Min(1, age / .018) * (1 - progress) * (.18 + charge * .28) : 0;
             for (int index = 0; index < count; index++) {
                 var key = standalone ? strike : accent.Keys[index];
                 var placement = placements[index];
@@ -115,7 +127,7 @@ internal static class KeyBurstDrawing {
     private static void DrawFragments(DrawingContext context, Size size, KeyBurstAccent accent,
                                       ReadOnlySpan<KeyPlacement> placements, double age, double charge,
                                       double intensity, bool flash) {
-        int count = Math.Clamp(placements.Length * 2, 6, 20);
+        int count = Math.Clamp(placements.Length * 2, 6, 16);
         double progress = age / FragmentDuration;
         double travel = Ease(progress);
         double fade = Math.Min(1, age / 0.018) * Math.Pow(1 - progress, 1.4);
@@ -137,7 +149,7 @@ internal static class KeyBurstDrawing {
             var point = new Point(start.X + (endX - start.X) * travel,
                 start.Y + (endY - start.Y) * travel + 10 * progress * progress);
             double angle = Math.Atan2(endY - start.Y, endX - start.X);
-            double halfLength = (2.6 + Mod(seed, 3) * 1.25) * (1 - progress * 0.30) / 2;
+            double halfLength = (2.4 + Mod(seed, 3) * 1.05) * (1 - progress * 0.30) / 2;
             var offset = new Vector(Math.Cos(angle) * halfLength, Math.Sin(angle) * halfLength);
             var from = point - offset;
             var to = point + offset;
@@ -157,7 +169,7 @@ internal static class KeyBurstDrawing {
                                   double opacity, double glow) {
         if (opacity <= MinimumOpacity || string.IsNullOrEmpty(key.Label)) return;
         var shape = ShapeFor(key.Label);
-        double fontSize = Math.Min(placement.Edge * 0.64, placement.Edge * 1.55 / key.Label.Length);
+        double fontSize = Math.Min(placement.Edge * 0.68, placement.Edge * 1.55 / key.Label.Length);
         double scale = fontSize * placement.Scale / GlyphEmSize;
         var transform = Matrix.Identity;
         transform.Scale(scale, scale);
@@ -168,7 +180,7 @@ internal static class KeyBurstDrawing {
         context.PushOpacity(opacity);
         context.PushTransform(new MatrixTransform(transform));
         if (shape.Glow is { } mask) {
-            context.PushOpacity(0.42 + glow * 0.24);
+            context.PushOpacity(.26 + glow * .18);
             context.PushOpacityMask(mask);
             context.DrawRectangle(palette.Face, null, shape.GlowBounds);
             context.Pop();
@@ -176,7 +188,7 @@ internal static class KeyBurstDrawing {
         }
         context.DrawGeometry(null, GlyphInk, shape.Face);
         context.DrawGeometry(palette.Face, null, shape.Face);
-        context.PushOpacity(0.12 + glow * 0.10);
+        context.PushOpacity(.06 + glow * .08);
         context.DrawGeometry(Brushes.White, null, shape.Face);
         context.Pop();
         context.Pop();
@@ -254,24 +266,31 @@ internal static class KeyBurstDrawing {
         }
     }
 
-    private static RowMetrics RowAt(int count, double newestTime, double time, double baseline, bool reduceMotion) {
-        double progress = count >= MaximumGlyphs || reduceMotion ? 1 : Ease((time - newestTime) / 0.12);
-        double effectiveCount = Math.Max(1, count - 1 + progress);
-        double compression = Math.Clamp((effectiveCount - 1) / (MaximumGlyphs - 1), 0, 1);
-        return new(44 - compression * 20, 6 - compression * 2.5, baseline);
-    }
-
-    private static KeyPlacement Place(KeyBurstGlyph key, RowMetrics row, int index, double time, bool reduceMotion) {
-        double entered = Ease((time - key.Time) / 0.085);
-        int code = VisualCode(key.Key);
-        double jitter = reduceMotion ? 0 : (Mod(key.Sequence * 7 + code, 5) - 2) * 0.75;
-        double angle = reduceMotion ? 0 : Mod(key.Sequence * 11 + code, 9) - 4;
-        var center = new Point(Left + row.Edge / 2 + index * (row.Edge + row.Gap), row.Baseline - row.Edge / 2 + jitter);
-        if (!reduceMotion) {
-            center.X += (1 - entered) * 5;
-            center.Y += (1 - entered) * 7;
+    private static void Layout(IReadOnlyList<KeyBurstGlyph> keys, Span<KeyPlacement> placements, double width,
+                               double baseline, double time, bool reducedMotion) {
+        Span<double> arrivals = stackalloc double[MaximumGlyphs];
+        Span<double> presence = stackalloc double[MaximumGlyphs];
+        double effective = 0;
+        for (int i = 0; i < keys.Count; ++i) {
+            double progress = Math.Clamp((time - keys[i].Time) / .11, 0, 1);
+            arrivals[i] = reducedMotion ? 1 : progress * progress * (3 - 2 * progress);
+            presence[i] = reducedMotion ? 1 : arrivals[i] * KeyBurstDynamics.Opacity(keys[i], time);
+            effective += presence[i];
         }
-        return new(center, row.Edge, angle, reduceMotion ? 1 : 0.86 + entered * 0.14, 0.52 + entered * 0.48);
+        double compression = Math.Clamp(effective - 1, 0, 7);
+        double edge = 42 - compression * 2, gap = 5 - compression / 7 * 3.8;
+        // New keys share a fixed right edge. Older keys slide only as later keys arrive.
+        double newer = 0;
+        for (int i = keys.Count - 1; i >= 0; --i) {
+            int code = VisualCode(keys[i].Key);
+            double jitter = reducedMotion ? 0 : (code % 5 - 2) * .25;
+            double angle = reducedMotion ? 0 : (code % 7 - 3) * .35;
+            double arrival = arrivals[i];
+            var center = new Point(width - Inset - edge / 2 - newer * (edge + gap) + (1 - arrival) * 4,
+                                   baseline - edge / 2 + jitter + (1 - arrival) * 5);
+            placements[i] = new(center, edge, angle, .92 + arrival * .08, arrival);
+            newer += presence[i];
+        }
     }
 
     private static double Ease(double progress) => 1 - Math.Pow(1 - Math.Clamp(progress, 0, 1), 3);
@@ -282,7 +301,7 @@ internal static class KeyBurstDrawing {
         return code == ushort.MaxValue || KeyboardKeys.IsOneShot(key.VirtualKey) ? key.VirtualKey : code;
     }
     private static KeyPalette PaletteFor(KeyBurstGlyph key) =>
-        Palettes[Mod(VisualCode(key.Key) * 7L + key.Sequence * 3, Palettes.Length)];
+        Palettes[Mod(VisualCode(key.Key) * 7L, Palettes.Length)];
 
     private static SolidColorBrush Fill(Color color) {
         var brush = new SolidColorBrush(color);
@@ -300,7 +319,6 @@ internal static class KeyBurstDrawing {
         return pen;
     }
 
-    private readonly record struct RowMetrics(double Edge, double Gap, double Baseline);
     private readonly record struct KeyPlacement(Point Center, double Edge, double Angle, double Scale, double Opacity);
     private readonly record struct GlyphShape(Geometry Face, ImageBrush? Glow, Rect GlowBounds);
 

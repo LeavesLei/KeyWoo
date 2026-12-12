@@ -30,10 +30,11 @@ public partial class App : System.Windows.Application {
                 var soundMix=Verify("soundMix",()=>VerifyPackagedMix(bank));
                 var keyBurst=Verify("keyBurst",()=>KeyBurstVerification.Run(e.Args[1]));
                 var edgeGlow=Verify("edgeGlow",()=>EdgeGlowVerification.Run(e.Args[1]));
+                var panelRhythms=Verify("panelRhythms",()=>PanelRhythmVerification.Run(e.Args[1]));
                 var statistics=Verify("statistics",()=>StatisticsVerification.Run(e.Args[1]));
                 var ui=Verify("ui",()=>InterfaceVerification.Run(e.Args[1],bank));
                 bool passed=errors.Count==0;
-                File.WriteAllText(e.Args[1],JsonSerializer.Serialize(new{passed,presets=hashes,hiFiPresets=hiFiHashes,soundMix,keyBurst,edgeGlow,statistics,ui,errors,deviceTested=false},new JsonSerializerOptions{WriteIndented=true}));Shutdown(passed?0:1);
+                File.WriteAllText(e.Args[1],JsonSerializer.Serialize(new{passed,presets=hashes,hiFiPresets=hiFiHashes,soundMix,keyBurst,edgeGlow,panelRhythms,statistics,ui,errors,deviceTested=false},new JsonSerializerOptions{WriteIndented=true}));Shutdown(passed?0:1);
             } catch(Exception ex){File.WriteAllText(e.Args[1],JsonSerializer.Serialize(new{passed=false,error=ex.ToString()}));Shutdown(1);}
             return;
         }

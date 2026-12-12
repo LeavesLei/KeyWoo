@@ -68,10 +68,13 @@ try {
     $result.installedSoundMixVerified=$true
     if (-not $assets.keyBurst.Passed) { throw 'Installed Key Burst drawing and overlay self-check failed.' }
     if (-not $assets.edgeGlow.Passed) { throw 'Installed bottom glow and system-audio self-check failed.' }
+    if (-not $assets.panelRhythms.EnergyPassed -or -not $assets.panelRhythms.PulsePassed) { throw 'Energy and Pulse native rendering, window and settings checks failed.' }
     if (-not $assets.statistics.Passed) { throw 'Installed statistics interaction and rendering self-check failed.' }
     if (-not $assets.ui.Passed) { throw 'Installed workspace interaction and rendering self-check failed.' }
     $result.installedKeyBurstVerified=[bool]$assets.keyBurst.Passed
     $result.installedEdgeGlowVerified=[bool]$assets.edgeGlow.Passed
+    $result.installedEnergyVerified=[bool]$assets.panelRhythms.EnergyPassed
+    $result.installedPulseVerified=[bool]$assets.panelRhythms.PulsePassed
     $result.installedStatisticsVerified=[bool]$assets.statistics.Passed
     $result.installedInterfaceVerified=[bool]$assets.ui.Passed
     $result.legacyWaveCleanupPassed=$true

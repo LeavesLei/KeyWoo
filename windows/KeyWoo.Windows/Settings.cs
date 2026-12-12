@@ -36,11 +36,12 @@ internal sealed class Settings {
     public List<InputRule> Rules {get;set;}=[];
     public static string DataDirectory=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"KeyWoo");
     private static string FilePath=>Path.Combine(DataDirectory,"settings.json");
-    public static Settings Load(out string? error) {
+    public static Settings Load(out string? error) => Load(FilePath, out error);
+    internal static Settings Load(string path, out string? error) {
         error=null;
         try {
-            if(!File.Exists(FilePath))return new();
-            var s=JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath))??new();
+            if(!File.Exists(path))return new();
+            var s=JsonSerializer.Deserialize<Settings>(File.ReadAllText(path))??new();
             if(s.Schema!=1||s.Platform!="windows")throw new JsonException("Unsupported settings schema/platform");
             s.Volume=double.IsFinite(s.Volume)?Math.Clamp(s.Volume,0,SampleMixer.MaximumVolume):.5;
             if(!double.IsFinite(s.PreviousVolume)||s.PreviousVolume<=0)s.PreviousVolume=1;
@@ -50,7 +51,7 @@ internal sealed class Settings {
             if(string.IsNullOrWhiteSpace(s.OutputDeviceId)){s.OutputDeviceId=null;s.OutputDeviceName=null;}
             s.KeyBurstIntensity=double.IsFinite(s.KeyBurstIntensity)?Math.Clamp(s.KeyBurstIntensity,.4,1.5):1;
             s.KeyBurstBrightness=double.IsFinite(s.KeyBurstBrightness)?Math.Clamp(s.KeyBurstBrightness,.25,1):1;
-            if(s.DesktopStyle is not ("burst" or "edgeGlow"))s.DesktopStyle="edgeGlow";
+            if(s.DesktopStyle is not ("edgeGlow" or "energy" or "pulse" or "burst"))s.DesktopStyle="edgeGlow";
             if(string.IsNullOrWhiteSpace(s.Preset))s.Preset=SampleBank.DefaultPreset;
             s.FavoriteSoundIds=(s.FavoriteSoundIds??[]).Where(id=>!string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToArray();
             if(s.Language is not ("system" or "zh" or "en"))s.Language="system";
@@ -58,9 +59,10 @@ internal sealed class Settings {
             s.Rules=(s.Rules??[]).Where(r=>r is not null).ToList();return s;
         } catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException) {error=ex.Message;return new();}
     }
-    public async Task SaveAsync() {
+    public Task SaveAsync() => SaveAsync(FilePath);
+    internal async Task SaveAsync(string path) {
         await writer.WaitAsync().ConfigureAwait(false);
-        try{await AtomicJson.WriteTextAsync(FilePath,JsonSerializer.Serialize(this,new JsonSerializerOptions{WriteIndented=true})).ConfigureAwait(false);}
+        try{await AtomicJson.WriteTextAsync(path,JsonSerializer.Serialize(this,new JsonSerializerOptions{WriteIndented=true})).ConfigureAwait(false);}
         finally{writer.Release();}
     }
 }

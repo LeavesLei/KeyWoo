@@ -86,13 +86,17 @@ internal sealed class KeyBurstOverlay : IDisposable
     {
         dispatcher.VerifyAccess();
         options = new(Clamp(intensity, .4, 1.5), Clamp(brightness, .25, 1), flashes, false);
+        style = style is "edgeGlow" or "energy" or "pulse" ? style : "burst";
         bool changed = this.enabled != enabled || this.style != style;
         this.enabled = enabled;
-        this.style = style == "edgeGlow" ? "edgeGlow" : "burst";
-        if (!changed) return;
+        this.style = style;
+        if (!changed) {
+            if (ShowsPanelAnchor && !IsRendering) RenderFrame();
+            return;
+        }
         placementDirty = true;
         Reset();
-        if (CanFollowAudio) RenderFrame();
+        if (CanFollowAudio || ShowsPanelAnchor) RenderFrame();
     }
 
     public void SetSuspended(bool suspended)
@@ -101,8 +105,11 @@ internal sealed class KeyBurstOverlay : IDisposable
         if (this.suspended == suspended) return;
         this.suspended = suspended;
         Reset();
-        if (CanFollowAudio) RenderFrame();
+        if (CanFollowAudio || ShowsPanelAnchor) RenderFrame();
     }
+
+    private bool IsPanelStyle => style is "energy" or "pulse";
+    private bool ShowsPanelAnchor => enabled && !suspended && !disposed && style != "edgeGlow";
 
     private bool CanFollowAudio => enabled && !suspended && !disposed && style == "edgeGlow" && audioActive;
 
@@ -177,11 +184,17 @@ internal sealed class KeyBurstOverlay : IDisposable
                 dynamics.Reset();
                 edgeDynamics.Reset();
             }
-            dynamics.Press(press.Key, press.Time);
-            edgeDynamics.Press(press.Key, press.Time);
+            AcceptPress(press.Key, press.Time);
             received = true;
         }
         return received;
+    }
+
+    private void AcceptPress(PhysicalKey key, double time)
+    {
+        if (IsPanelStyle) edgeDynamics.PressPanel(key, time);
+        else if (style == "edgeGlow") edgeDynamics.Press(key, time);
+        else dynamics.Press(key, time);
     }
 
     private void RenderFrame()
@@ -191,20 +204,24 @@ internal sealed class KeyBurstOverlay : IDisposable
             DrainPresses();
             return;
         }
-        double now = Now();
         DrainPresses();
+        double now = Now();
         if (previewStart is double start)
         {
             while (previewIndex < Demo.Length && now - start >= Demo[previewIndex].Offset)
             {
                 var stroke = Demo[previewIndex++];
-                dynamics.Press(stroke.Key, start + stroke.Offset);
-                edgeDynamics.Press(stroke.Key, start + stroke.Offset);
+                AcceptPress(stroke.Key, start + stroke.Offset);
             }
             if (previewIndex == Demo.Length) previewStart = null;
         }
 
-        if (!previewStart.HasValue && !(style == "edgeGlow" ? edgeDynamics.IsVisible(now) || CanFollowAudio : dynamics.IsVisible(now)))
+        bool active = previewStart.HasValue || (style switch {
+            "edgeGlow" => edgeDynamics.IsVisible(now) || CanFollowAudio,
+            "energy" or "pulse" => edgeDynamics.PanelIsActive(now),
+            _ => dynamics.IsVisible(now, !SystemParameters.ClientAreaAnimation)
+        });
+        if (!active && !ShowsPanelAnchor)
         {
             StopFrames();
             // Close the idle transition race. A press queued before rendering
@@ -230,6 +247,10 @@ internal sealed class KeyBurstOverlay : IDisposable
                 var target = CanFollowAudio ? spectrumSource?.Invoke() ?? AudioSpectrum.Silent : AudioSpectrum.Silent;
                 var spectrum = spectrumMotion.Advance(target, elapsed);
                 EdgeGlowDrawing.Draw(drawing, drawingSize, edgeDynamics, spectrum, now, currentOptions);
+            } else if (IsPanelStyle) {
+                if (!active) edgeDynamics.Reset();
+                if (style == "energy") PanelRhythmDrawing.DrawEnergy(drawing, PanelSize, edgeDynamics, now, currentOptions);
+                else PanelRhythmDrawing.DrawPulse(drawing, PanelSize, edgeDynamics, now, currentOptions);
             } else {
                 KeyBurstDrawing.Draw(drawing, PanelSize, dynamics, now, currentOptions);
             }
@@ -247,7 +268,14 @@ internal sealed class KeyBurstOverlay : IDisposable
             }
             shown = true;
         }
-        if (!IsRendering)
+        if (!active)
+        {
+            // Leave the resting beam/baseline on screen without refreshing it.
+            frames.Stop();
+            Volatile.Write(ref rendering, 0);
+            if (DrainPresses()) RequestWake();
+        }
+        else if (!IsRendering)
         {
             Volatile.Write(ref rendering, 1);
             frames.Start();
@@ -289,7 +317,7 @@ internal sealed class KeyBurstOverlay : IDisposable
             if (Handle == 0)
             {
                 source?.Dispose();
-                var parameters = new HwndSourceParameters("KeyWoo Key Burst", 1, 1)
+                var parameters = new HwndSourceParameters("KeyWoo Desktop Effects", 1, 1)
                 {
                     PositionX = work.Left,
                     PositionY = work.Top,

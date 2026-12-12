@@ -2,7 +2,7 @@
 
 [简体中文](INSTALL.md)
 
-Choose the file for your computer under **Assets**. [KeyWoo v1.0.6 release](https://github.com/LeavesLei/KeyWoo/releases/tag/v1.0.6)
+Choose the file for your computer under **Assets**. [KeyWoo v1.0.7 release](https://github.com/LeavesLei/KeyWoo/releases/tag/v1.0.7)
 
 | Computer | Download |
 | --- | --- |

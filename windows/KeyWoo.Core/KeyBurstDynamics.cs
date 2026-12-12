@@ -78,10 +78,10 @@ public sealed class KeyBurstDynamics {
         storedCharge = 0;
     }
 
-    public bool IsVisible(double time) {
+    public bool IsVisible(double time, bool reducedMotion = false) {
         if (!double.IsFinite(time)) return false;
         return (keys.Count > 0 && Opacity(keys[^1], time) > 0.01)
-            || (Accent is { } outgoing && time - outgoing.Strike.Time < AccentVisualDuration);
+            || (Accent is { } outgoing && time - outgoing.Strike.Time < (reducedMotion ? .22 : AccentVisualDuration));
     }
 
     public static double Opacity(KeyBurstGlyph key, double time) {
@@ -94,7 +94,7 @@ public sealed class KeyBurstDynamics {
         ? storedCharge * Math.Exp(-Math.Max(0, time - updated) / ChargeWindow)
         : 0;
 
-    private static KeyBurstKind KindFor(PhysicalKey key) {
+    internal static KeyBurstKind KindFor(PhysicalKey key) {
         // These Windows actions can share scan values with ordinary positions on some devices.
         if (KeyboardKeys.IsOneShot(key.VirtualKey) || key.VirtualKey is 0x03 or 0x2C) return KeyBurstKind.Navigation;
         return key.MacCode switch {

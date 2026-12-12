@@ -110,6 +110,10 @@ def verify(folder, version, require_macos_notarization=False):
         raise ValueError("Platform version/build mismatch")
     if not mac.get("sourceCommit") or mac["sourceCommit"] != win.get("sourceCommit") or mac.get("sourceDirty") is not False:
         raise ValueError("Both platform packages must come from the same clean committed source")
+    if tuple(map(int, version.split("."))) >= (1, 0, 7):
+        effects = ("edgeGlowVerified", "energyVerified", "pulseVerified", "keyBurstVerified", "interfaceVerified")
+        if any(win.get(check) is not True for check in effects):
+            raise ValueError("Windows release requires native verification of all four desktop effects and their interface")
     mac_sounds, preset_count, hi_fi_count = sound_catalogue(
         folder / (prefix + "-mac-arm64.zip"), mac["appFiles"], "Contents/Resources/KeyboardSounds/", "KeyWoo.app/")
     win_sounds, win_count, win_hi_fi_count = sound_catalogue(

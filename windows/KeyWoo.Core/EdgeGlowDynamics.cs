@@ -1,8 +1,8 @@
 namespace KeyWoo.Core;
 
 /// <summary>A bounded typing envelope shared by both bottom-edge light layers.</summary>
-public sealed class EdgeGlowDynamics {
-    internal readonly record struct Pulse(double Time, double Impact, double Strength, double Charge, double Lane, bool Space, bool Return);
+public sealed partial class EdgeGlowDynamics {
+    internal readonly record struct Pulse(double Time, double Impact, double Strength, double Charge, double Lane, bool Space, bool Return, double Frequency = 4.25);
     private readonly List<Pulse> pulses = new(24);
     private readonly List<Pulse> accents = new(32);
     private readonly double[] targets = new double[33], visible = new double[33];
@@ -15,7 +15,7 @@ public sealed class EdgeGlowDynamics {
     internal IReadOnlyList<Pulse> Pulses => pulses;
 
     public double Energy(double time) {
-        if (lastHit is not double last) return 0;
+        if (!double.IsFinite(time) || lastHit is not double last) return 0;
         double elapsed = Math.Max(0, time - last);
         double held = Math.Min(elapsed, hold);
         double value = meterTarget + (meterCarry - meterTarget) * Math.Exp(-held / .10);
@@ -25,14 +25,20 @@ public sealed class EdgeGlowDynamics {
             (Math.Exp(-tail / .85) - Math.Exp(-tail / .10)), 0, 1);
     }
 
-    public void Press(PhysicalKey key, double time) {
+    public void Press(PhysicalKey key, double time) => Press(key, time, panel: false);
+
+    public void PressPanel(PhysicalKey key, double time) => Press(key, time, panel: true);
+
+    private void Press(PhysicalKey key, double time, bool panel) {
         if (!double.IsFinite(time)) return;
         time = Math.Max(lastHit ?? time, time);
-        bool space = key.VirtualKey == 0x20, enter = key.VirtualKey == 0x0d;
-        bool modifier = KeyboardKeys.IsModifier(key.VirtualKey) || key.VirtualKey == 0x14;
-        bool navigation = KeyboardKeys.IsOneShot(key.VirtualKey) || key.VirtualKey is 0x09 or 0x1b or >= 0x21 and <= 0x28;
-        bool character = !space && !enter && !modifier && !navigation && key.VirtualKey is not (0x08 or 0x2e);
-        double impact = space ? 1 : enter ? .74 : modifier ? .27 : navigation ? .34 : key.VirtualKey is 0x08 or 0x2e ? .42 : .24;
+        var kind = KeyBurstDynamics.KindFor(key);
+        bool space = kind == KeyBurstKind.Space, enter = kind == KeyBurstKind.Return;
+        bool character = kind == KeyBurstKind.Character;
+        double impact = kind switch {
+            KeyBurstKind.Space => 1, KeyBurstKind.Return => .74, KeyBurstKind.Modifier => .27,
+            KeyBurstKind.Navigation => .34, KeyBurstKind.Delete => .42, _ => .24
+        };
         double previousCharge = charge * Math.Exp(-Math.Max(0, time - (lastCharge ?? time)) / .6);
         double spent = space || enter ? previousCharge : 0;
         if (character) {
@@ -46,15 +52,23 @@ public sealed class EdgeGlowDynamics {
         double previousTarget = meterTarget * Math.Exp(-Math.Max(0, time - (lastHit ?? time) - hold) / .85);
         double increment = space || enter ? .10 + .08 * spent : character ? .08 : .05;
         meterTarget = Math.Min(1, previousTarget + increment);
-        hold = meterTarget >= .98 && meterCarry >= .72 ? 1.4 : .28;
-        pulses.RemoveAll(pulse => time - pulse.Time > 1.35);
+        highCarry = HighLevel(time);
+        if (time <= highUntil || (meterTarget >= .98 && meterCarry >= .72)) {
+            highUntil = time + 1.4;
+            hold = 1.4;
+            meterTarget = 1;
+        } else {
+            hold = .28;
+        }
+        pulses.RemoveAll(pulse => time - pulse.Time > (pulse.Space ? 1.35 : 1.05));
         if (pulses.Count == 24) pulses.RemoveAt(0);
-        double lane = KeyLane(key);
-        var pulse = new Pulse(time, impact, impact * (1 + (space || enter ? spent * .85 : Math.Min(1, characters.Count / 11.0) * .24)), spent, lane, space, enter);
+        var location = panel ? PanelLocation(key.MacCode) : (KeyLane(key), .5);
+        var (lane, row) = location;
+        var pulse = new Pulse(time, impact, impact * (1 + (space || enter ? spent * .85 : Math.Min(1, characters.Count / 11.0) * .24)), spent, lane, space, enter, 2.5 + row * 3.5 + key.MacCode % 5 * .29);
         accents.RemoveAll(hit => time - hit.Time >= 1.13);
-        Deposit(pulse, EdgeLightField.Expansion(accents, time));
+        if (!panel) Deposit(pulse, EdgeLightField.Expansion(accents, time));
         lastHit = time;
-        if (space || enter) {
+        if (!panel && (space || enter)) {
             if (accents.Count == 32) accents.RemoveAt(0);
             accents.Add(pulse);
         }
@@ -99,6 +113,6 @@ public sealed class EdgeGlowDynamics {
         return result;
     }
 
-    public void Reset() { Array.Clear(visible); Array.Clear(targets); accents.Clear(); pulses.Clear(); characters.Clear(); lastHit = lastCharge = null; meterTarget = meterCarry = charge = 0; hold = .28; }
+    public void Reset() { Array.Clear(visible); Array.Clear(targets); accents.Clear(); pulses.Clear(); characters.Clear(); lastHit = lastCharge = null; meterTarget = meterCarry = charge = highCarry = 0; highUntil = double.NegativeInfinity; hold = .28; }
     public bool IsVisible(double time) => Energy(time) > .001 || pulses.Any(pulse => time - pulse.Time < .8);
 }

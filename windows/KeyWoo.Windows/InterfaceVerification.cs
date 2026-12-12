@@ -12,6 +12,10 @@ namespace KeyWoo.Windows;
 
 /// <summary>Paint and exercise the actual workspace without input capture, audio devices or real preferences.</summary>
 internal static class InterfaceVerification {
+    private static readonly (string Id, string Artwork, string Chinese, string English)[] EffectCards = [
+        ("edgeGlow", "GlowArtwork", "底部泛光", "Bottom Glow"), ("energy", "EnergyArtwork", "能量条", "Energy"),
+        ("pulse", "PulseArtwork", "脉冲", "Pulse"), ("burst", "BurstArtwork", "键阵爆破", "Key Burst")
+    ];
     internal sealed record Result(bool Passed,bool NavigationPassed,bool RuleEditingPassed,bool DraftPreservationPassed,
         bool ThemeAndLanguagePassed,bool PreviewAvailabilityPassed,bool FullRowDisclosurePassed,
         bool VisibleLabelsPassed,bool DarkTextContrastPassed,bool RuleColumnLayoutPassed,bool NarrowLayoutPassed,
@@ -40,10 +44,7 @@ internal static class InterfaceVerification {
             Click(root,"navigation-4");Layout(root);
             Require(FindAll<CheckBox>(root).Count(control=>AutomationProperties.GetAutomationId(control)=="key-burst-enabled")==1,"Desktop effects must have a single configuration home.");
             var edgeGlow=Find<Button>(root,"desktop-style-edgeGlow");
-            var keyBurst=Find<Button>(root,"desktop-style-burst");
             var followAudio=Find<CheckBox>(root,"rhythm-follow-audio");
-            Require(edgeGlow.ActualWidth>0&&keyBurst.ActualWidth>0&&edgeGlow.TranslatePoint(new Point(),root).X<keyBurst.TranslatePoint(new Point(),root).X,
-                "Bottom Glow must be the first visible effect option.");
             Require(settings.DesktopStyle=="edgeGlow"&&AutomationProperties.GetItemStatus(edgeGlow)=="已选择"&&
                 Find<CheckBox>(root,"key-burst-enabled").IsChecked==false&&followAudio.IsVisible&&followAudio.IsChecked==false,
                 "Fresh settings must select Bottom Glow and leave visual effects and audio capture opt-in.");
@@ -63,6 +64,18 @@ internal static class InterfaceVerification {
             Require(settings.DesktopStyle=="burst"&&!Find<Button>(root,"key-burst-preview").IsEnabled&&!followAudio.IsVisible,
                 "Choosing Key Burst while paused must preserve pause and hide the Bottom Glow audio control.");
             Click(root,"pause-all");Require(Find<Button>(root,"key-burst-preview").IsEnabled,"Resuming must restore effect preview availability.");
+            foreach (var (style, _, _, _) in EffectCards) {
+                Click(root, "desktop-style-" + style);
+                Layout(root);
+                Require(settings.DesktopStyle == style && settings.KeyBurstEnabled && followAudio.IsVisible == (style == "edgeGlow"),
+                    $"Selecting {style} must enable it and show only its own settings.");
+                foreach (var option in EffectCards) {
+                    var name = AutomationProperties.GetItemStatus(Find<Button>(root, "desktop-style-" + option.Id));
+                    Require(name == (style == option.Id ? "已选择" : "未选择"), $"Wrong selection indicator for {option.Id}.");
+                }
+                Click(root, "key-burst-preview");
+                Require(settings.DesktopStyle == style, $"Preview must retain the selected {style}.");
+            }
             Click(root,"navigation-0");Layout(root);
             VerifySoundCatalog(root,settings,bank,Path.ChangeExtension(screenshotBase,".interface-light-sound-search.png"));screenshots++;
             VerifySoundSettings(window,root,settings);
@@ -139,7 +152,7 @@ internal static class InterfaceVerification {
             Click(root,"statistics-section-activity");Pump();root.UpdateLayout();
             RequireReachable(root,Find<ComboBox>(root,"statistics-active-date"));
             Click(root,"navigation-4");Pump();root.UpdateLayout();
-            foreach(string id in new[]{"key-burst-preview","desktop-style-burst","desktop-style-edgeGlow","key-burst-intensity","key-burst-opacity"})RequireReachable(root,Find<FrameworkElement>(root,id));
+            foreach(string id in new[]{"key-burst-preview","desktop-style-edgeGlow","desktop-style-energy","desktop-style-pulse","desktop-style-burst","key-burst-intensity","key-burst-opacity"})RequireReachable(root,Find<FrameworkElement>(root,id));
             Find<Slider>(root,"key-burst-opacity").BringIntoView();Pump();root.UpdateLayout();
             SaveActual(root,Path.ChangeExtension(screenshotBase,".interface-dark-narrow-animation.png"));screenshots++;
             Click(root,"navigation-0");Pump();root.UpdateLayout();
@@ -320,12 +333,17 @@ internal static class InterfaceVerification {
     private static void SaveActual(FrameworkElement root,string file)=>Save(root,file,(int)Math.Ceiling(root.ActualWidth),(int)Math.Ceiling(root.ActualHeight));
     private static void VerifyPageLabels(DependencyObject root,int page) {
         if (page == 4) {
-            foreach (var (style, art) in new[] { ("edgeGlow", "GlowArtwork"), ("burst", "BurstArtwork") }) {
+            double previousRight = -1;
+            bool english = Find<TextBlock>(root, "workspace-page-title").Text == "Desktop effects";
+            foreach (var (style, art, zh, en) in EffectCards) {
                 var button = Find<Button>(root, "desktop-style-" + style);
                 var preview = Visuals<Image>(button).Single();
                 Require(preview.Source == button.FindResource(art) && preview.Source is DrawingImage &&
-                    preview.IsVisible && preview.ActualHeight >= 60 && !string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)),
-                    "Each effect must show its own full-size vector artwork within a named selection button.");
+                    preview.IsVisible && preview.ActualHeight >= 60 && AutomationProperties.GetName(button) == (english ? en : zh),
+                    $"The {style} card must show its full-size artwork and localized accessible name.");
+                double left = button.TranslatePoint(new Point(), (UIElement)root).X;
+                Require(left >= previousRight && button.ActualWidth > 0, $"The {style} card must follow its predecessor without overlap.");
+                previousRight = left + button.ActualWidth;
             }
         }
         string[] ids=page switch{0=>["recording-version","sound-category"],2=>["remapping-source","remapping-target"],3=>["app-language","app-appearance"],_=>[]};
