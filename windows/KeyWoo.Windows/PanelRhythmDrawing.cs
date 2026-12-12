@@ -28,15 +28,16 @@ internal static class PanelRhythmDrawing {
         var start = new Point(left, y); var end = new Point(left + fullWidth, y);
         var beam = Gradient(BeamColors, start, end);
         dc.PushOpacity(Math.Clamp(options.Brightness, 0, 1));
-        // Nested translucent capsules approximate the soft Gaussian falloff without allocating a bitmap each frame.
         double blur = 4.5 + frame.High * 2.5, glow = .14 + frame.Meter * .10 + frame.High * .14;
-        for (int ring = 4; ring > 0; --ring) {
-            double spread = blur * ring / 3;
-            var haze = fill; haze.Inflate(spread, spread);
-            dc.PushOpacity(glow * (5 - ring) / 12);
-            dc.DrawRoundedRectangle(beam, null, haze, haze.Height / 2, haze.Height / 2);
-            dc.Pop();
-        }
+        var haze = fill; haze.Inflate(3 * blur, 3 * blur);
+        dc.PushOpacity(glow);
+        // The rounded ends occupy slightly less area than a rectangle of the same length.
+        dc.PushOpacityMask(BlurredBand(haze.Width, Math.Max(1, width - thickness * .21), blur, horizontal: true));
+        dc.PushOpacityMask(BlurredBand(haze.Height, thickness, blur, horizontal: false));
+        dc.DrawRectangle(beam, null, haze);
+        dc.Pop();
+        dc.Pop();
+        dc.Pop();
         dc.DrawRoundedRectangle(beam, null, fill, thickness / 2, thickness / 2);
         if (frame.High > .001) {
             double phase = moving ? time % 5.2 * Math.Tau / 5.2 : 0;
@@ -59,6 +60,29 @@ internal static class PanelRhythmDrawing {
             Light(dc, new Point(fill.Right - thickness / 2, y), 4 + frame.Accent * 4, frame.Accent * .26);
         dc.Pop();
     }
+
+    // A Gaussian blur of a solid band is the integral between its two edges. Two small
+    // gradient masks give the beam a continuous falloff without a per-frame blur bitmap.
+    private static LinearGradientBrush BlurredBand(double length, double band, double blur, bool horizontal) {
+        var stops = new GradientStopCollection();
+        double edge = (length - band) / 2, middle = length / 2;
+        void Add(double x) {
+            double opacity = NormalCdf((x - edge) / blur) - NormalCdf((x - (length - edge)) / blur);
+            stops.Add(new GradientStop(Alpha(Colors.White, opacity), x / length));
+        }
+        Add(0);
+        for (int i = -6; i <= 6; i++) {
+            double x = edge + i * .5 * blur;
+            if (x > 0 && x < middle) Add(x);
+        }
+        Add(middle);
+        for (int i = stops.Count - 2; i >= 0; --i)
+            stops.Add(new GradientStop(stops[i].Color, 1 - stops[i].Offset));
+        return new LinearGradientBrush(stops, new Point(0, 0), horizontal ? new Point(1, 0) : new Point(0, 1));
+    }
+
+    private static double NormalCdf(double x) =>
+        .5 * (1 + Math.Tanh(.79788456 * x * (1 + .044715 * x * x)));
 
     public static void DrawPulse(DrawingContext dc, Size size, EdgeGlowDynamics state, double time,
                                  KeyBurstVisualOptions options) {
