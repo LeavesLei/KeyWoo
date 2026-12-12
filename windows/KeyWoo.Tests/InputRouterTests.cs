@@ -11,6 +11,19 @@ public sealed class InputRouterTests {
     [Fact] public void MainAndKeypadEnterHaveSeparatePhysicalLifetimes(){var r=new InputRouter();var main=new PhysicalKey(13,28);var num=new PhysicalKey(13,28,true);Assert.True(Down(r,main).Count);Assert.True(Down(r,num).Count);Assert.Equal(2,r.HeldCount);Assert.True(Up(r,main).SoundUp);Assert.True(Up(r,num).SoundUp);}
     [Fact] public void SimpleMappingPairsOutputAndCountsOriginal(){var r=Router(new InputRule(0x14,0,0x1B));var down=Down(r,Caps);Assert.True(down.Count&&down.Suppress);Assert.Equal([new KeyInjection(0x1B,true)],down.Inject);Assert.Equal([new KeyInjection(0x1B,false)],Up(r,Caps).Inject);Assert.Equal(0,r.MappedHeldCount);}
     [Fact] public void PauseReleasesOutputAndSwallowsLateSourceUp(){var r=Router(new InputRule(0x14,0,0x1B));Down(r,Caps);Assert.Equal([new KeyInjection(0x1B,false)],r.Configure(false,true,[]));Assert.True(Up(r,Caps).Suppress);Assert.False(Down(r,A).Count);}
+    [Fact] public void FeedbackPauseKeepsRemappingAndAHeldTargetBalanced() {
+        var rule=new InputRule(0x14,0,0x1B);
+        var router=Router(rule);
+        Assert.True(Down(router,Caps).Count);
+        Assert.Empty(router.Configure(false,true,[rule]));
+        Assert.Equal([new KeyInjection(0x1B,false)],Up(router,Caps).Inject);
+        var next=Down(router,Caps);
+        Assert.False(next.Count||next.SoundDown);
+        Assert.True(next.Suppress);
+        Assert.Equal([new KeyInjection(0x1B,true)],next.Inject);
+        Assert.Single(router.SuspendSession());
+        Assert.False(Down(router,Caps).Suppress);
+    }
     [Fact] public void TwoSourcesShareOneTargetLifetime(){var r=Router(new InputRule(0x14,0,0x1B),new(0x70,0,0x1B));Assert.Single(Down(r,Caps).Inject);Assert.Empty(Down(r,F1).Inject);Assert.Empty(Up(r,Caps).Inject);Assert.Equal([new KeyInjection(0x1B,false)],Up(r,F1).Inject);}
     [Fact] public void PhysicalTargetReleaseDoesNotReleaseMappedHold(){var r=Router(new InputRule(0x14,0,0x1B));Down(r,Caps);Assert.False(Down(r,Esc).Suppress);Assert.True(Up(r,Esc).Suppress);Assert.Single(Up(r,Caps).Inject);}
     [Fact] public void MappingReleaseDoesNotReleaseStillPhysicalTarget(){var r=Router(new InputRule(0x14,0,0x1B));Down(r,Esc);Assert.Empty(Down(r,Caps).Inject);Assert.Empty(Up(r,Caps).Inject);Assert.False(Up(r,Esc).Suppress);}

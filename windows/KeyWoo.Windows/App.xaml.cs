@@ -27,12 +27,13 @@ public partial class App : System.Windows.Application {
                     try {return check();}
                     catch(Exception error) {errors.Add(name,error.ToString());return null;}
                 }
+                var soundMix=Verify("soundMix",()=>VerifyPackagedMix(bank));
                 var keyBurst=Verify("keyBurst",()=>KeyBurstVerification.Run(e.Args[1]));
                 var edgeGlow=Verify("edgeGlow",()=>EdgeGlowVerification.Run(e.Args[1]));
                 var statistics=Verify("statistics",()=>StatisticsVerification.Run(e.Args[1]));
                 var ui=Verify("ui",()=>InterfaceVerification.Run(e.Args[1],bank));
                 bool passed=errors.Count==0;
-                File.WriteAllText(e.Args[1],JsonSerializer.Serialize(new{passed,presets=hashes,hiFiPresets=hiFiHashes,keyBurst,edgeGlow,statistics,ui,errors,deviceTested=false},new JsonSerializerOptions{WriteIndented=true}));Shutdown(passed?0:1);
+                File.WriteAllText(e.Args[1],JsonSerializer.Serialize(new{passed,presets=hashes,hiFiPresets=hiFiHashes,soundMix,keyBurst,edgeGlow,statistics,ui,errors,deviceTested=false},new JsonSerializerOptions{WriteIndented=true}));Shutdown(passed?0:1);
             } catch(Exception ex){File.WriteAllText(e.Args[1],JsonSerializer.Serialize(new{passed=false,error=ex.ToString()}));Shutdown(1);}
             return;
         }
@@ -42,6 +43,34 @@ public partial class App : System.Windows.Application {
             Shutdown();return;
         }
         var window=new MainWindow();MainWindow=window;window.Show();
+    }
+    private static object VerifyPackagedMix(SampleBank bank) {
+        // Compare actual PCM from the installed Hi-Fi companions and physical-key path.
+        var key = new PhysicalKey(0x20, 0x39);
+        (float[] Attack, float[] Release) Render(bool mixed, float gain) {
+            var mixer = new SampleMixer(bank) {
+                Style = mixed ? "rainy75" : "panda", SpacePreset = mixed ? "panda" : null,
+                HiFiEnabled = true, Volume = .03f, ReleaseGain = gain
+            };
+            mixer.Read(new float[9600]);
+            mixer.Physical(key, true);
+            var attack = new float[48000];
+            mixer.Read(attack);
+            mixer.Physical(key, false);
+            var release = new float[48000];
+            mixer.Read(release);
+            return (attack, release);
+        }
+        var original = Render(false, 1);
+        var mixed = Render(true, 1);
+        var muted = Render(true, 0);
+        var half = Render(true, .5f);
+        if (!mixed.Attack.SequenceEqual(original.Attack) || !mixed.Release.SequenceEqual(original.Release)
+            || !mixed.Attack.SequenceEqual(muted.Attack) || !mixed.Attack.SequenceEqual(half.Attack)
+            || !mixed.Release.Any(x=>Math.Abs(x)>.00001f) || muted.Release.Any(x=>x!=0)
+            || !half.Release.SequenceEqual(mixed.Release.Select(x=>x*.5f)))
+            throw new InvalidDataException("Installed key mix or independent release level does not match the recorded PCM.");
+        return new { basePreset="rainy75", spacePreset="panda", hiFi=true, separateReleaseLevels=new[]{0,50,100} };
     }
     private static string RenderPreset(SampleBank bank,string id,bool hiFi) {
         var mixer=new SampleMixer(bank){Style=id,HiFiEnabled=hiFi,Volume=1};

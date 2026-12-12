@@ -25,7 +25,7 @@ internal static class StatisticsVerification {
         for (int index = 0; index < 5; index++) store.Record(a, oldTime.AddMinutes(index % 3));
         var state=new StatisticsPresentation{Period="hour"};
         var panel=new StatisticsPanel(store,false,state,message=>throw new InvalidDataException(message));
-        Layout(panel);
+        SelectSection(panel,"keys");
         var key=Find<Button>(panel,"statistics-key-30");
         Require(key.ToolTip is string tooltip&&tooltip.Contains("120")&&tooltip.Contains("%"),"Every physical key must expose its exact count and share.");
         key.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -34,6 +34,7 @@ internal static class StatisticsVerification {
         var ranking=Find<StackPanel>(panel,"statistics-ranking");
         Require(ranking.Children.Count==1&&Find<Button>(ranking,"statistics-rank-57").ToolTip is string detail&&detail.Contains("900"),"Search must filter the actual ranked key rows.");
         search.Text="";Layout(panel);Save(panel,Path.ChangeExtension(report,".statistics-light.png"));
+        SelectSection(panel,"trend");
         var chart=Find<StatisticsTrendView>(panel,"statistics-activity");
         Require(chart.ActualWidth>300&&chart.ActualHeight>100,"The trend must occupy the available chart width.");
         Require(Find<TextBlock>(panel, "statistics-total-change").Text == "+" + 1.04.ToString("P1", CultureInfo.CurrentCulture) &&
@@ -41,14 +42,25 @@ internal static class StatisticsVerification {
             Find<TextBlock>(panel, "statistics-comparison-period").Text.StartsWith("Compared with ", StringComparison.Ordinal),
             "The overview must compare both the selected press count and active minutes to the previous period.");
         VerifyCurve(report);
+        VerifyCustomDates();
+        SelectSection(panel,"keys");
         Find<Button>(panel, "statistics-period-month").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Require(state.Period == "month" && key.ToolTip is string monthCount && monthCount.Contains("625"),
             "The monthly range must include press counts older than one week.");
         Require(Find<TextBlock>(panel, "statistics-comparison-period").Text == "Not enough recorded history to compare",
             "Missing earlier history must display as unavailable rather than zero.");
+        SelectSection(panel,"activity");
         VerifyActiveMinutes(panel, state, store, oldTime, report);
         var empty=new StatisticsPanel(new StatisticsStore(Path.Combine(directory,"empty.json")),false,new(),message=>throw new InvalidDataException(message));
-        Layout(empty);Require(Find<StackPanel>(empty,"statistics-ranking").Children.Count==1,"An empty range must show a clear empty state.");
+        Layout(empty);
+        var emptyChart = Find<StatisticsTrendView>(empty,"statistics-activity");
+        Require(!emptyChart.HasActivity,"An empty trend should show a message without axes or points.");
+        bool hoveredEmpty=false;
+        emptyChart.Hovered+=value=>hoveredEmpty=value is not null;
+        emptyChart.HoverAt(new Point(120,50));
+        Require(!hoveredEmpty,"Hovering over an empty trend must not produce a bucket.");
+        SelectSection(empty,"keys");
+        Require(Find<StackPanel>(empty,"statistics-ranking").Children.Count==1,"An empty range must show a clear empty state.");
         var resources=System.Windows.Application.Current.Resources;
         string[] names=["PageBrush","CardBrush","TextBrush","MutedBrush","LineBrush","AccentBrush"];
         object[] original=names.Select(name=>resources[name]).ToArray();
@@ -57,12 +69,43 @@ internal static class StatisticsVerification {
             for(int index=0;index<names.Length;index++)resources[names[index]]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(values[index]));
             var dark=new StatisticsPanel(store,true,new(){Period="hour"},message=>throw new InvalidDataException(message));
             Layout(dark);Save(dark,Path.ChangeExtension(report,".statistics-dark.png"));
+            SelectSection(dark,"keys");
             Require(Find<Button>(dark,"statistics-key-30").ToolTip is string darkTooltip&&darkTooltip.Contains("120"),"The Chinese dark interface must retain its count details.");
+            SelectSection(dark,"trend");
             var darkFrame=RenderChart(Find<StatisticsTrendView>(dark,"statistics-activity"));
             Require(darkFrame.StrokeColumns>=12,$"The activity curve must remain visible with the dark theme accent. {darkFrame.Description}");
         } finally {for(int index=0;index<names.Length;index++)resources[names[index]]=original[index];}
         return new(true,true,true,true,true,true,true,true,true,true,true,true);
     }
+    private static void SelectSection(StatisticsPanel panel,string section) {
+        Find<Button>(panel,"statistics-section-"+section).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Layout(panel);
+    }
+
+    private static void VerifyCustomDates() {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+        var repeated = new DateTimeOffset(2026,11,1,1,15,0,TimeSpan.FromHours(-5));
+        var state = new StatisticsPresentation {Period="hour"};
+        state.SelectPeriod("custom",repeated,zone);
+        Require(state.From == repeated.AddHours(-1) && state.To == repeated &&
+                state.From.Offset != state.To.Offset,
+            "The first custom hour must retain both occurrences of a repeated local minute.");
+        state.From = repeated.AddDays(-2);
+        state.SelectPeriod("today",repeated,zone);
+        state.SelectPeriod("custom",repeated.AddHours(3),zone);
+        Require(state.From == repeated.AddDays(-2) && state.To == repeated,
+            "Leaving and revisiting custom must preserve the edited interval.");
+        var exact = new StatisticsPresentation();
+        var midnight = new DateTimeOffset(2026,12,13,0,0,0,TimeSpan.Zero);
+        exact.SelectPeriod("custom",midnight,TimeZoneInfo.Utc);
+        Require(exact.From == midnight && exact.To == midnight.AddMinutes(1),
+            "The first minute of the local day must remain selectable.");
+        var partial = new StatisticsPresentation {Period="hour"};
+        partial.SelectPeriod("custom",midnight.AddSeconds(17),TimeZoneInfo.Utc);
+        Require(partial.From == midnight.AddHours(-1) && partial.To == midnight.AddMinutes(1),
+            "The inherited interval must match the store's inclusive first and exclusive last minute.");
+    }
+
     private static void VerifyActiveMinutes(StatisticsPanel panel, StatisticsPresentation state, StatisticsStore store,
         DateTimeOffset oldTime, string report) {
         var date = Find<ComboBox>(panel, "statistics-active-date");
@@ -113,6 +156,10 @@ internal static class StatisticsVerification {
         SaveChart(hourlyFrame.Bitmap, Path.ChangeExtension(report, ".statistics-active-hourly.png"));
         Require(dailyFrame.StrokeColumns>=12&&hourlyFrame.StrokeColumns>=12,
             $"Both activity curves must draw an accent stroke above the zero baseline. Daily: {dailyFrame.Description}. Hourly: {hourlyFrame.Description}.");
+        date.SelectedIndex=daysAgo-1;
+        Require(!hourly.HasActivity && daily.HasActivity,"Selecting an idle day must preserve the monthly curve and date selector.");
+        date.SelectedIndex=daysAgo;
+        Require(hourly.HasActivity,"Returning to a recorded day must restore its hour chart.");
         Find<Button>(panel, "statistics-active-7-days").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Require(date.Items.Count == 7 && date.SelectedIndex == 0 && state.ActivityDay is null,
             "An older selected date must return to today when it falls outside the 7-day view.");

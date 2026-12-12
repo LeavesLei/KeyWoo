@@ -65,12 +65,31 @@ internal static class InterfaceVerification {
             Click(root,"pause-all");Require(Find<Button>(root,"key-burst-preview").IsEnabled,"Resuming must restore effect preview availability.");
             Click(root,"navigation-0");Layout(root);
             VerifySoundCatalog(root,settings,bank,Path.ChangeExtension(screenshotBase,".interface-light-sound-search.png"));screenshots++;
+            VerifySoundSettings(window,root,settings);
             VerifyPopup(Find<ComboBox>(root,"recording-version"),Path.ChangeExtension(screenshotBase,".interface-light-recording-menu.png"));screenshots++;
             var practice=Find<TextBox>(root,"practice-input");practice.Text="KeyWoo practice stays local.";
             Find<ComboBox>(root,"sound-category").SelectedIndex=1;
             VerifyDisclosure(Find<Expander>(root,"sound-recording-details"));
             Click(root,"navigation-2");Layout(root);
             Require(!Find<Button>(root,"remapping-delete").IsEnabled&&!Find<Button>(root,"remapping-edit").IsEnabled,"Rule actions must be unavailable until a rule is selected.");
+            var templates=Find<Button>(root,"remapping-templates").ContextMenu!;
+            var mediaTemplate=templates.Items.OfType<MenuItem>().Single(item=>AutomationProperties.GetAutomationId(item)=="remapping-template-32");
+            var originalRules=settings.Rules.ToArray();
+            mediaTemplate.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Require(settings.Rules.SequenceEqual(originalRules) && (int?)Find<ComboBox>(root,"remapping-target").SelectedValue==0xB3
+                && Find<Button>(root,"remapping-cancel").Visibility==Visibility.Visible,
+                "Selecting the playback template must open a cancellable draft without committing any mapping.");
+            Click(root,"remapping-cancel");
+            Require(settings.Rules.SequenceEqual(originalRules) && (int?)Find<ComboBox>(root,"remapping-source").SelectedValue==0x14,
+                "Cancelling a new template must restore the previous editor and saved rules.");
+            mediaTemplate.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Click(root,"remapping-save");
+            Require(settings.Rules.Count==originalRules.Length+1 &&
+                settings.Rules.Any(rule=>rule.Source==0x20&&rule.Modifiers==(KeyModifiers.Control|KeyModifiers.Alt)&&rule.Target==0xB3),
+                "Saving a template must add exactly its selected mapping.");
+            mediaTemplate.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Require(!Find<Button>(root,"remapping-save").IsEnabled,"An existing unchanged template must not offer a duplicate save.");
+            Click(root,"remapping-cancel");
             Find<ComboBox>(root,"remapping-source").SelectedValue=0x41;
             Find<ComboBox>(root,"remapping-target").SelectedValue=0x42;
             Find<CheckBox>(root,"source-ctrl").IsChecked=true;
@@ -82,7 +101,11 @@ internal static class InterfaceVerification {
             Require(settings.Rules.Any(rule=>rule.Source==0x41&&rule.Target==0x42),"Cancel must leave the saved mapping unchanged.");
             Find<ComboBox>(root,"remapping-source").SelectedValue=0x44;
             Find<CheckBox>(root,"source-shift").IsChecked=true;
-            Click(root,"navigation-1");Layout(root);Find<TextBox>(root,"statistics-key-search").Text="Space";
+            Click(root,"navigation-1");Layout(root);
+            Click(root,"statistics-section-keys");Layout(root);
+            var keySearch=Find<TextBox>(root,"statistics-key-search");
+            Require(keySearch.IsVisible,"Key distribution must expose its search field.");
+            keySearch.Text="Space";
             Click(root,"navigation-3");Layout(root);
             Find<ComboBox>(root,"app-language").SelectedValue="en";Pump();root=(FrameworkElement)window.Content;Layout(root);
             Find<ComboBox>(root,"app-appearance").SelectedValue="dark";Pump();root=(FrameworkElement)window.Content;Layout(root);
@@ -95,6 +118,10 @@ internal static class InterfaceVerification {
                 Require(Find<TextBlock>(root,"workspace-page-title").Text==(index switch{1=>"Key statistics",2=>"Remapping",3=>"Preferences",4=>"Desktop effects",_=>"Keyboard sounds"}),"English navigation must retain its selected page and translated heading.");
                 VerifyPageLabels(root,index);
                 if(index==2)VerifyDarkMapping(root);
+                if(index==1) {
+                    var savedSearch=Find<TextBox>(root,"statistics-key-search");
+                    Require(savedSearch.IsVisible && savedSearch.Text=="Space","The selected statistics section and its filter must still be visible after rebuilding the workspace.");
+                }
                 Save(root,Path.ChangeExtension(screenshotBase,$".interface-dark-{index}.png"));screenshots++;
             }
             Click(root,"navigation-2");Layout(root);VerifyPopup(Find<ComboBox>(root,"remapping-source"),Path.ChangeExtension(screenshotBase,".interface-dark-key-menu.png"));screenshots++;
@@ -104,6 +131,13 @@ internal static class InterfaceVerification {
             foreach(string id in new[]{"app-language","app-appearance"})RequireReachable(root,Find<FrameworkElement>(root,id));
             var language=Find<ComboBox>(root,"app-language");ScrollAncestor(language)?.ScrollToTop();Pump();root.UpdateLayout();
             SaveActual(root,Path.ChangeExtension(screenshotBase,".interface-dark-narrow.png"));screenshots++;
+            Click(root,"navigation-2");Pump();root.UpdateLayout();
+            foreach(string id in new[]{"remapping-templates","remapping-source","remapping-target","remapping-save"})
+                RequireReachable(root,Find<FrameworkElement>(root,id));
+            Click(root,"navigation-1");Pump();root.UpdateLayout();
+            RequireReachable(root,Find<TextBox>(root,"statistics-key-search"));
+            Click(root,"statistics-section-activity");Pump();root.UpdateLayout();
+            RequireReachable(root,Find<ComboBox>(root,"statistics-active-date"));
             Click(root,"navigation-4");Pump();root.UpdateLayout();
             foreach(string id in new[]{"key-burst-preview","desktop-style-burst","desktop-style-edgeGlow","key-burst-intensity","key-burst-opacity"})RequireReachable(root,Find<FrameworkElement>(root,id));
             Find<Slider>(root,"key-burst-opacity").BringIntoView();Pump();root.UpdateLayout();
@@ -176,6 +210,50 @@ internal static class InterfaceVerification {
         VerifyFavoriteSounds(root,settings,category,search);
         Click(root,"preset-red");
         ScrollAncestor(search)?.ScrollToTop();Pump();Layout(root);
+    }
+
+    private static void VerifySoundSettings(MainWindow window,FrameworkElement root,Settings settings){
+        var search=Find<TextBox>(root,"sound-catalog-search");
+        search.Text="HolyPanda";Layout(root);
+        Require(PresetControls(root).SequenceEqual(new[]{"preset-panda"}),"Compact search should find Holy Panda.");
+        search.Text="Rainy-75";Layout(root);
+        Require(PresetControls(root).SequenceEqual(new[]{"preset-rainy75"}),"Compact search should find Rainy 75.");
+        Click(root,"preset-rainy75");search.Clear();Layout(root);
+        var section=Find<Expander>(root,"keyboard-sound-settings");section.IsExpanded=true;Layout(root);
+        Require(Find<Button>(root,"keyboard-release-open-mix").IsVisible,"A one-shot recording must expose the mix shortcut.");
+        Click(root,"keyboard-release-open-mix");Layout(root);
+        var mix=Find<Expander>(root,"keyboard-mix-settings");
+        var space=Find<ComboBox>(root,"keyboard-mix-49");
+        Require(mix.IsExpanded,"The one-shot shortcut must expand the per-key selectors.");
+        space.SelectedValue="panda";Layout(root);
+        var release=Find<Slider>(root,"keyboard-release-gain");
+        Require(release.IsVisible&&settings.SpacePreset=="panda","Mixing Holy Panda onto Space should enable independent release.");
+        release.Value=.42;Find<ComboBox>(root,"keyboard-large-key-weight").SelectedValue="light";
+        var volume=Find<Slider>(root,"keyboard-volume");
+        double before=settings.Volume;volume.Value=0;Click(root,"keyboard-sound-mute");
+        Require(Math.Abs(settings.Volume-before)<.000001 && !settings.Muted,"One-click unmute must restore the previous nonzero level.");
+        var stored=JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(settings));
+        Require(stored?.SpacePreset=="panda"&&stored.ReleaseGain==.42&&stored.LargeKeyWeight=="light"&&stored.AdaptiveTyping,
+            "The sound mix and balance must survive a settings round trip.");
+        Click(root,"navigation-1");Click(root,"navigation-0");Layout(root);
+        Require(section.IsExpanded&&mix.IsExpanded,"Studio disclosures must survive navigation.");
+        var output=Find<ComboBox>(root,"keyboard-output-device");
+        Require((string?)output.SelectedValue==""&&output.Items.Count==1,"Without a physical endpoint the verification fixture offers system default.");
+        var small=window.ShowVerificationPanel();Pump();var panel=(FrameworkElement)small.Content;panel.UpdateLayout();
+        Require(Find<TextBlock>(panel,"quick-panel-today").Text.Contains("今日"),"Quick panel must expose today's statistics.");
+        foreach(int key in new[]{0xB0,0xB1,0xB3})Require(Find<Button>(panel,"quick-panel-media-"+key).IsEnabled,"Missing media action.");
+        var pin=Find<Button>(panel,"quick-panel-pin");
+        pin.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Require(small.Topmost&&settings.QuickPanelPinned,"Pinning must retain the panel above the desktop.");
+        Click(panel,"quick-panel-mute");Require(settings.Muted,"Quick mute must share the master mute setting.");
+        Click(panel,"quick-panel-mute");Require(!settings.Muted&&settings.Volume==before,"Unmuting must preserve level.");
+        var favorites=Find<ComboBox>(panel,"quick-panel-favorites");
+        favorites.SelectedValue="whiteFox";Require(settings.Preset=="whiteFox","The tray panel must select a saved favorite.");
+        Click(panel,"quick-panel-pin");Click(panel,"quick-panel-hide");
+        Require(!small.IsVisible&&!settings.QuickPanelPinned,"Unpinning and hiding must return to the workspace.");
+        window.Activate();space.SelectedValue="";release.Value=1;
+        Find<ComboBox>(root,"keyboard-large-key-weight").SelectedValue="original";
+        mix.IsExpanded=false;section.IsExpanded=false;Click(root,"preset-red");Layout(root);
     }
 
     private static void VerifyFavoriteSounds(FrameworkElement root, Settings settings, ComboBox category, TextBox search) {
@@ -273,8 +351,19 @@ internal static class InterfaceVerification {
         var cells=Visuals<DataGridCell>(grid).ToArray();
         Require(cells.Length>=2&&cells.All(cell=>Light(cell.Foreground)&&cell.ActualWidth>=140),"Mapping cells must retain text contrast and column width.");
         Require(cells.SelectMany(Visuals<TextBlock>).All(text=>Light(text.Foreground)),"Mapping row labels must inherit the readable foreground.");
-        var media=FindAll<Expander>(root).First(expander=>expander.Header?.ToString()=="Media shortcut template");
-        Require(Visuals<TextBlock>(media).Any(text=>text.Text=="Media shortcut template"&&Light(text.Foreground)),"The media template disclosure must remain readable in dark mode.");
+        var templates=Find<Button>(root,"remapping-templates");
+        templates.BringIntoView();Pump();
+        Require(templates.IsVisible && Light(templates.Foreground) &&
+            Visuals<TextBlock>(templates).Any(text=>text.Text.Contains("Shortcuts") && Light(text.Foreground) && text.ActualWidth>20),
+            "The shortcut menu button must display a readable label in dark mode.");
+        var menu=templates.ContextMenu!;
+        try {
+            templates.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Pump();menu.UpdateLayout();
+            var items=menu.Items.OfType<MenuItem>().ToArray();
+            Require(menu.IsOpen && menu.ActualWidth>80 && !Light(menu.Background) && items.Length==7 &&
+                items.All(item=>item.IsVisible && item.ActualHeight>0 && Light(item.Foreground) && item.Header is string label && label.Contains('→')),
+                "Opening Shortcuts must show all seven target combinations with readable text on the dark menu.");
+        } finally {menu.IsOpen=false;Pump();}
     }
     private static bool Light(Brush foreground)=>foreground is SolidColorBrush brush&&(.2126*brush.Color.R+.7152*brush.Color.G+.0722*brush.Color.B)>140;
     private static IEnumerable<T> Visuals<T>(DependencyObject root) where T:DependencyObject {

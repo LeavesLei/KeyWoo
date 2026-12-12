@@ -16,9 +16,38 @@ public sealed class SampleMixer {
     private long serial,attacks,releases,dropped;
     private float volume=.5f,smoothed=.5f,peak;
     private int currentStyle,hiFiEnabled;
-    private readonly record struct Held(int Variant,int Epoch,SamplePack Pack);
-    private readonly record struct Command(SampleClip? Clip,bool Down,int Key,int Epoch,bool Preview,int PreviewEpoch);
-    private struct Voice { public SampleClip? Clip; public int Cursor,Delay,Fade,Epoch,Key,PreviewEpoch; public bool Down,Preview; public long Serial,Start; public float Gain; }
+    private int spaceStyle = -1, enterStyle = -1, backspaceStyle = -1;
+    private int adaptiveTyping = 1, largeKeyWeight;
+    private float releaseGain = 1;
+    private int renderEpoch = 1, renderPreviewEpoch = 1;
+    private TypingCadence physicalCadence, previewCadence;
+    private static readonly int[] ReleasePriority = [49, 36, 51, 76];
+
+    // Frame counts use the mixer's 48 kHz clock; both physical and preview
+    // playback behave the same whether rendered offline or through WASAPI.
+    private struct TypingCadence {
+        private long? lastAttack;
+        private long? previousGap;
+        private float decay;
+        public float TailDecay(long frame, bool attack) {
+            if (lastAttack is not long last) {
+                if (attack) lastAttack = frame;
+                decay = 1;
+                return 1;
+            }
+            long gap = frame - last;
+            if (!attack) return gap < 6720 ? decay : 1;
+            if (gap < 384) return decay; // Keys in a chord share an onset.
+            long slowerGap = Math.Max(previousGap ?? long.MaxValue, gap);
+            previousGap = gap;
+            lastAttack = frame;
+            float strength = (6720 - Math.Clamp(slowerGap, 2640L, 6720L)) / 4080f;
+            return decay = 1 - strength * .00052f;
+        }
+    }
+    private readonly record struct Held(int Variant,int Epoch,SamplePack Pack,float Weight);
+    private readonly record struct Command(SampleClip? Clip,bool Down,int Key,int Epoch,bool Preview,int PreviewEpoch,float Weight,bool Adaptive);
+    private struct Voice { public SampleClip? Clip; public int Cursor,Delay,Fade,Epoch,Key,PreviewEpoch; public bool Down,Preview; public long Serial,Start; public float Gain,TailGain,TailDecay; }
     private long position;
     public SampleMixer(SampleBank bank,bool normalizationEnabled=true) {
         normalize=normalizationEnabled;
@@ -44,35 +73,86 @@ public sealed class SampleMixer {
     public void Reset(){CancelPreview();Interlocked.Increment(ref epoch);}
     public int CancelPreview()=>Interlocked.Increment(ref previewEpoch);
     public bool IsPreviewCurrent(int generation)=>generation==Volatile.Read(ref previewEpoch);
-    private SamplePack SelectedPack()=> (HiFiEnabled?hiFiStyles:styles)[Volatile.Read(ref currentStyle)];
+    public bool AdaptiveTyping {
+        get => Volatile.Read(ref adaptiveTyping) != 0;
+        set => Volatile.Write(ref adaptiveTyping, value ? 1 : 0);
+    }
+    public float ReleaseGain {
+        get => Volatile.Read(ref releaseGain);
+        set => Volatile.Write(ref releaseGain, float.IsFinite(value) ? Math.Clamp(value, 0, 1) : 1);
+    }
+    public string LargeKeyWeight {
+        get => Volatile.Read(ref largeKeyWeight) switch { -1 => "light", 1 => "strong", _ => "original" };
+        set => Volatile.Write(ref largeKeyWeight, value switch { "light" => -1, "strong" => 1, _ => 0 });
+    }
+    public string? SpacePreset { get => OverrideId(ref spaceStyle); set => SetOverride(ref spaceStyle, value); }
+    public string? EnterPreset { get => OverrideId(ref enterStyle); set => SetOverride(ref enterStyle, value); }
+    public string? BackspacePreset { get => OverrideId(ref backspaceStyle); set => SetOverride(ref backspaceStyle, value); }
+    private string? OverrideId(ref int slot) {
+        int index = Volatile.Read(ref slot);
+        return index < 0 ? null : styles[index].Id;
+    }
+    private void SetOverride(ref int slot, string? id) {
+        int index = id is null ? -1 : Array.FindIndex(styles, pack => pack.Id == id);
+        if (Interlocked.Exchange(ref slot, index) != index) CancelPreview();
+    }
+    private SamplePack SelectedPack(int code) {
+        int index = code switch {
+            49 => Volatile.Read(ref spaceStyle),
+            36 or 76 => Volatile.Read(ref enterStyle),
+            51 => Volatile.Read(ref backspaceStyle),
+            _ => -1
+        };
+        if (index < 0) index = Volatile.Read(ref currentStyle);
+        return (HiFiEnabled ? hiFiStyles : styles)[index];
+    }
+    private float WeightFor(int code) {
+        if (code is not (49 or 36 or 76 or 51)) return 1;
+        return Volatile.Read(ref largeKeyWeight) switch { -1 => .72f, 1 => 1.35f, _ => 1 };
+    }
+    public int? ReleasePreviewKey() {
+        foreach (int code in ReleasePriority)
+            if (SelectedPack(code).Get(code, false, 0) is not null) return code;
+        for (int code = 0; code < 128; code++)
+            if (code is not (49 or 36 or 76 or 51) && SelectedPack(code).Get(code, false, 0) is not null) return code;
+        return null;
+    }
     public void Physical(PhysicalKey key,bool down) {
         if(down) {
             CancelPreview();
-            var state=new Held(Interlocked.Increment(ref variant),Volatile.Read(ref epoch),SelectedPack()); held[key.Id]=state;
-            Submit(state.Pack.Get(key.MacCode,true,state.Variant),true,key.Id,state.Epoch,false);
-        } else if(held.Remove(key.Id,out var state)) Submit(state.Pack.Get(key.MacCode,false,state.Variant),false,key.Id,state.Epoch,false);
+            var state=new Held(Interlocked.Increment(ref variant),Volatile.Read(ref epoch),SelectedPack(key.MacCode),WeightFor(key.MacCode)); held[key.Id]=state;
+            Submit(state.Pack.Get(key.MacCode,true,state.Variant),true,key.Id,state.Epoch,false,state.Weight);
+        } else if(held.Remove(key.Id,out var state)) Submit(state.Pack.Get(key.MacCode,false,state.Variant),false,key.Id,state.Epoch,false,state.Weight);
     }
     public void Preview(int macCode,bool down,int token,int? previewGeneration=null) {
         int revision=previewGeneration??Volatile.Read(ref previewEpoch);
         if(!IsPreviewCurrent(revision))return;
         int generation=Volatile.Read(ref epoch);
-        Submit(SelectedPack().Get(macCode,down,token),down,macCode,generation,true,revision);
+        Submit(SelectedPack(macCode).Get(macCode,down,token),down,macCode,generation,true,WeightFor(macCode),revision);
     }
-    private void Submit(SampleClip? clip,bool down,int key,int generation,bool preview,int previewGeneration=0) {
+    private void Submit(SampleClip? clip,bool down,int key,int generation,bool preview,float weight,int previewGeneration=0) {
         if(!Enabled) return;
-        if(!commands.TryEnqueue(new(clip,down,key,generation,preview,previewGeneration)))Interlocked.Increment(ref dropped);
+        if (!down) {
+            weight *= ReleaseGain;
+            if (weight == 0) clip = null;
+        }
+        if(!commands.TryEnqueue(new(clip,down,key,generation,preview,previewGeneration,weight,AdaptiveTyping)))Interlocked.Increment(ref dropped);
     }
     private void Add(Command command) {
         if(command.Down) Interlocked.Increment(ref attacks);else Interlocked.Increment(ref releases);
         if(command.Clip is null) return;
+        float cadence = command.Preview ? previewCadence.TailDecay(position,command.Down)
+                                        : physicalCadence.TailDecay(position,command.Down);
+        float tailDecay = command.Adaptive ? cadence : 1;
         int slot=-1,active=0,delay=0;long oldest=long.MaxValue;
         for(int i=0;i<voices.Length;i++) {
             ref var v=ref voices[i];if(v.Clip is null){if(slot<0)slot=i;continue;}active++;
+            if(command.Down && v.Preview == command.Preview && tailDecay < v.TailDecay) v.TailDecay = tailDecay;
             if(!command.Down&&v.Down&&v.Key==command.Key&&v.Preview==command.Preview)
                 delay=Math.Max(delay,Math.Max(0,(command.Preview?3360:576)-(int)(position-v.Start)));
         }
         if(slot<0) for(int i=0;i<voices.Length;i++) if(voices[i].Serial<oldest){oldest=voices[i].Serial;slot=i;}
-        voices[slot]=new Voice{Clip=command.Clip,Cursor=0,Delay=delay,Fade=-1,Epoch=command.Epoch,Key=command.Key,Down=command.Down,Preview=command.Preview,PreviewEpoch=command.PreviewEpoch,Serial=++serial,Start=position,Gain=(normalize?command.Clip.NormalizationGain:1)/MathF.Sqrt(1+.08f*Math.Max(0,active-8))};
+        voices[slot]=new Voice{Clip=command.Clip,Cursor=0,Delay=delay,Fade=-1,Epoch=command.Epoch,Key=command.Key,Down=command.Down,Preview=command.Preview,PreviewEpoch=command.PreviewEpoch,Serial=++serial,Start=position,TailGain=1,TailDecay=tailDecay,Gain=command.Weight*(normalize?command.Clip.NormalizationGain:1)/MathF.Sqrt(1+.08f*Math.Max(0,active-8))};
     }
     public void Read(Span<float> output) {
         output.Clear();float top=0;int budget=QueueLimit;
@@ -80,6 +160,12 @@ public sealed class SampleMixer {
             if((frame&63)==0) {
                 int generation=Volatile.Read(ref epoch);
                 int previewGeneration=Volatile.Read(ref previewEpoch);
+                if (renderEpoch != generation || renderPreviewEpoch != previewGeneration) {
+                    if (renderEpoch != generation) physicalCadence = default;
+                    previewCadence = default;
+                    renderEpoch = generation;
+                    renderPreviewEpoch = previewGeneration;
+                }
                 for(int i=0;i<voices.Length;i++) if(voices[i].Clip is not null&&voices[i].Fade<0&&
                     (voices[i].Epoch!=generation||(voices[i].Preview&&voices[i].PreviewEpoch!=previewGeneration))) {
                     if(voices[i].Delay>0)voices[i].Clip=null;else voices[i].Fade=240;
@@ -98,6 +184,10 @@ public sealed class SampleMixer {
                 ref var v=ref voices[i]; if(v.Clip is null)continue;
                 if(v.Delay>0){v.Delay--;continue;}
                 float gain=v.Gain*(v.Fade>=0?v.Fade/240f:1);
+                if (v.TailDecay < 1 && v.Cursor >= 864) {
+                    v.TailGain *= v.TailDecay;
+                    gain *= v.TailGain;
+                }
                 l+=v.Clip.Samples[v.Cursor*2]*gain;r+=v.Clip.Samples[v.Cursor*2+1]*gain;
                 v.Cursor++;if(v.Fade>=0)v.Fade--;
                 if(v.Cursor>=v.Clip.Frames||v.Fade==0)v.Clip=null;

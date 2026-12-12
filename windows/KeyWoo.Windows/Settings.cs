@@ -11,6 +11,20 @@ internal sealed class Settings {
     public string[] FavoriteSoundIds {get;set;}=[];
     public bool HiFiEnabled {get;set;}
     public double Volume {get;set;}=.5;
+    public double PreviousVolume {get;set;}=1;
+    public bool Muted {get;set;}
+    public bool Paused {get;set;}
+    public bool QuickPanelPinned {get;set;}
+    public int? QuickPanelX {get;set;}
+    public int? QuickPanelY {get;set;}
+    public bool AdaptiveTyping {get;set;}=true;
+    public string LargeKeyWeight {get;set;}="original";
+    public double ReleaseGain {get;set;}=1;
+    public string? SpacePreset {get;set;}
+    public string? EnterPreset {get;set;}
+    public string? BackspacePreset {get;set;}
+    public string? OutputDeviceId {get;set;}
+    public string? OutputDeviceName {get;set;}
     public string DesktopStyle {get;set;}="edgeGlow";
     public bool FollowSystemAudio {get;set;}
     public bool KeyBurstEnabled {get;set;}
@@ -29,6 +43,11 @@ internal sealed class Settings {
             var s=JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath))??new();
             if(s.Schema!=1||s.Platform!="windows")throw new JsonException("Unsupported settings schema/platform");
             s.Volume=double.IsFinite(s.Volume)?Math.Clamp(s.Volume,0,SampleMixer.MaximumVolume):.5;
+            if(!double.IsFinite(s.PreviousVolume)||s.PreviousVolume<=0)s.PreviousVolume=1;
+            s.PreviousVolume=Math.Min(s.PreviousVolume,SampleMixer.MaximumVolume);
+            s.ReleaseGain=double.IsFinite(s.ReleaseGain)?Math.Clamp(s.ReleaseGain,0,1):1;
+            if(s.LargeKeyWeight is not ("light" or "original" or "strong"))s.LargeKeyWeight="original";
+            if(string.IsNullOrWhiteSpace(s.OutputDeviceId)){s.OutputDeviceId=null;s.OutputDeviceName=null;}
             s.KeyBurstIntensity=double.IsFinite(s.KeyBurstIntensity)?Math.Clamp(s.KeyBurstIntensity,.4,1.5):1;
             s.KeyBurstBrightness=double.IsFinite(s.KeyBurstBrightness)?Math.Clamp(s.KeyBurstBrightness,.25,1):1;
             if(s.DesktopStyle is not ("burst" or "edgeGlow"))s.DesktopStyle="edgeGlow";

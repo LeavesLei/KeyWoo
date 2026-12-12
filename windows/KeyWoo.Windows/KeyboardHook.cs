@@ -13,6 +13,7 @@ internal sealed class KeyboardHook : IDisposable {
     private IntPtr hook;
     private bool disposed;
     private bool needsSeed;
+    private bool feedbackAtStart=true;
     public event Action<PhysicalKey,DateTimeOffset>? Pressed;
     public event Action<PhysicalKey,bool>? Sound;
     public event Action<string>? Failed;
@@ -21,12 +22,13 @@ internal sealed class KeyboardHook : IDisposable {
         thread=new Thread(Run){IsBackground=true,Name="KeyWoo keyboard input"};
         thread.SetApartmentState(ApartmentState.STA);
     }
-    public Task StartAsync(){thread.Start();return ready.Task;}
+    public Task StartAsync(bool feedbackEnabled=true){feedbackAtStart=feedbackEnabled;thread.Start();return ready.Task;}
     private void Run() {
         try {
             dispatcher=Dispatcher.CurrentDispatcher;
             hook=Native.SetWindowsHookEx(13,callback,Native.GetModuleHandle(null),0);
             if(hook==IntPtr.Zero)throw new Win32Exception(Marshal.GetLastWin32Error());
+            router.Configure(feedbackAtStart,false,[]);
             SeedAlreadyHeldKeys();
             ready.TrySetResult(dispatcher);
             Dispatcher.Run();
@@ -36,7 +38,7 @@ internal sealed class KeyboardHook : IDisposable {
     public async Task ConfigureAsync(bool enabled,bool mappingEnabled,InputRule[] rules) {
         var target=await ready.Task.ConfigureAwait(false);
         await target.InvokeAsync(()=>{
-            if(enabled&&needsSeed)SeedAlreadyHeldKeys();
+            if(needsSeed)SeedAlreadyHeldKeys();
             Send(router.Configure(enabled,mappingEnabled,rules));
         }).Task.ConfigureAwait(false);
     }
@@ -79,6 +81,7 @@ internal sealed class KeyboardHook : IDisposable {
         } catch(Exception ex) {Failed?.Invoke(ex.Message);}
         return Native.CallNextHookEx(hook,code,message,data);
     }
+    internal static bool SendMediaKey(int vk)=>vk is 0xB0 or 0xB1 or 0xB3 && Send([new(vk,true),new(vk,false)]);
     private static bool Send(KeyInjection[] keys) {
         if(keys.Length==0)return true;
         var input=keys.Select(k=>new Native.Input {Type=1,Union=new Native.InputUnion{Keyboard=new Native.KeyboardInput {

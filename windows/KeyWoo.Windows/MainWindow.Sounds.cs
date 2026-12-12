@@ -24,6 +24,7 @@ public sealed partial class MainWindow {
 
     private CatalogCategory? browsedSoundCategory;
     private string soundQuery = "";
+    private TextBox? catalogSearch;
     private bool screenKeyboardExpanded, recordingDetailsExpanded;
     private TextBlock? currentSound, currentSoundDetail, soundAvailability;
     private Border? currentSoundIcon;
@@ -32,7 +33,7 @@ public sealed partial class MainWindow {
     private Button? locateCurrentSound, favoriteCurrentSound;
     private readonly Dictionary<string, TextBlock> soundIndicators = [];
     private readonly Dictionary<string, (Button Button, string Title)> favoriteButtons = [];
-    private bool CanPreviewSound => enabled && !sessionLocked && !powerSuspended && !closing && audio is not null && audioError is null;
+    private bool CanPreviewSound => enabled && !sessionLocked && !powerSuspended && !closing && audio is not null && audioError is null && !SoundMuted;
 
     private UIElement Sounds() {
         var panel = Panel();
@@ -95,6 +96,11 @@ public sealed partial class MainWindow {
         soundAvailability = Text("", 11, muted: true);
         soundAvailability.Margin = new Thickness(0, 8, 0, 0);
         current.Children.Add(soundAvailability);
+        retryAudioButton=MakeButton(T("重新连接声音","Reconnect audio"),(_,_)=>RetryAudio());
+        retryAudioButton.HorizontalAlignment=HorizontalAlignment.Left;
+        retryAudioButton.Margin=new Thickness(0,5,0,0);
+        AutomationProperties.SetAutomationId(retryAudioButton,"keyboard-audio-retry");
+        current.Children.Add(retryAudioButton);
         current.Children.Add(SoundDivider(14, 12));
 
         var controls = new DockPanel();
@@ -105,6 +111,8 @@ public sealed partial class MainWindow {
         current.Children.Add(controls);
         current.Children.Add(PracticeControl());
         current.Children.Add(SoundDivider(12, 0));
+        current.Children.Add(SoundSettingsDisclosure());
+        current.Children.Add(SoundDivider(0,0));
         current.Children.Add(KeyboardDisclosure());
         current.Children.Add(SoundDivider(0, 0));
         current.Children.Add(RecordingDisclosure());
@@ -141,11 +149,12 @@ public sealed partial class MainWindow {
     private DockPanel VolumeControl() {
         string title = T("音量", "Volume");
         var row = new DockPanel();
-        var label = Text(title, 12, muted: true);
-        label.VerticalAlignment = VerticalAlignment.Center;
-        label.Margin = new Thickness(0, 0, 7, 0);
-        label.ToolTip = T("0% 静音，仍记录按键次数。", "At 0%, sound is muted and key presses are still counted.");
-        row.Children.Add(label);
+        muteButton=MakeButton("",(_,_)=>ToggleSoundMute());
+        muteButton.Padding=new Thickness(8,4,8,4);
+        muteButton.Margin=new Thickness(0,0,7,0);
+        muteButton.VerticalAlignment=VerticalAlignment.Center;
+        AutomationProperties.SetAutomationId(muteButton,"keyboard-sound-mute");
+        row.Children.Add(muteButton);
 
         string Percent(double stored) => ControlScale.KeyboardVolume.DisplayValue(stored).ToString("0.##%", CultureInfo.CurrentCulture);
         var restore = MakeButton(T("推荐", "Recommended"), (_, _) => { });
@@ -172,11 +181,20 @@ public sealed partial class MainWindow {
         };
         AutomationProperties.SetAutomationId(slider, "keyboard-volume");
         AutomationProperties.SetName(slider, title);
+        volumeSlider=slider;
+        double? startVolume=null;
+        slider.AddHandler(Thumb.DragStartedEvent,new DragStartedEventHandler((_,_)=>startVolume=settings.Volume));
+        slider.AddHandler(Thumb.DragCompletedEvent,new DragCompletedEventHandler((_,_)=>startVolume=null));
         slider.ValueChanged += (_, _) => {
             if (building) return;
-            settings.Volume = ControlScale.KeyboardVolume.StoredValue(slider.Value);
+            var next=ControlScale.KeyboardVolume.StoredValue(slider.Value);
+            if(next==0 && (startVolume??settings.Volume)>0)settings.PreviousVolume=startVolume??settings.Volume;
+            settings.Volume=next;
+            if(next>0)settings.Muted=false;
             value.Text = Percent(settings.Volume);
-            if (audio is not null) audio.Mixer.Volume = (float)settings.Volume;
+            ApplyPlaybackState();
+            UpdateSoundSummary();
+            RefreshQuickPanel();
             SaveSoon();
         };
         restore.Click += (_, _) => slider.Value = ControlScale.KeyboardVolume.DisplayValue(1);
@@ -328,6 +346,7 @@ public sealed partial class MainWindow {
         AutomationProperties.SetAutomationId(category, "sound-category");
         AutomationProperties.SetName(category, T("音色分类", "Sound category"));
         var search = new TextBox { MinHeight = 34, VerticalContentAlignment = VerticalAlignment.Center, Text = soundQuery };
+        catalogSearch=search;
         var searchClear = ClearSoundTextButton(search, T("清除搜索", "Clear search"));
         AutomationProperties.SetAutomationId(searchClear, "sound-search-clear");
         var filters = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
@@ -397,7 +416,13 @@ public sealed partial class MainWindow {
         }
 
         search.TextChanged += (_, _) => { soundQuery = search.Text; FillPresets(); };
-        search.PreviewKeyDown += (_, e) => {
+        search.PreviewKeyDown += async (_, e) => {
+            if (e.Key == Key.Return && soundQuery.Trim().Length > 0 && presetButtons.Count == 1) {
+                e.Handled=true;
+                SelectKeyboardSound(presetButtons.Keys.Single());
+                await PreviewSequence();
+                return;
+            }
             if (e.Key != Key.Escape || search.Text.Length == 0) return;
             search.Clear();
             e.Handled = true;
@@ -491,6 +516,8 @@ public sealed partial class MainWindow {
         settings.FavoriteSoundIds = IsSoundFavorite(id)
             ? settings.FavoriteSoundIds.Where(favorite => favorite != id).ToArray()
             : [..settings.FavoriteSoundIds, id];
+        RefreshMixChoices();
+        RefreshQuickPanel();
         if (browsedSoundCategory == CatalogCategory.Favorites) refreshSoundCatalog?.Invoke();
         else UpdateSoundSummary();
         SaveSoon();
@@ -514,6 +541,7 @@ public sealed partial class MainWindow {
         settings.Preset = id;
         if (audio is not null) audio.Mixer.Style = id;
         UpdatePresets();
+        RefreshQuickPanel();
         SaveSoon();
     }
 
@@ -527,10 +555,11 @@ public sealed partial class MainWindow {
             var entries = soundBank?.Presets.Where(preset => IsSoundFavorite(preset.Id)).OrderBy(PresetName, StringComparer.CurrentCultureIgnoreCase);
             foreach (var preset in entries ?? Enumerable.Empty<SoundPreset>()) {
                 var item = new Forms.ToolStripMenuItem(PresetName(preset)) { Checked = preset.Id == settings.Preset };
-                item.Click += (_, _) => Dispatcher.InvokeAsync(() => SelectKeyboardSound(preset.Id));
+                item.Click += (_, _) => Dispatcher.InvokeAsync(async () => {SelectKeyboardSound(preset.Id);await PreviewKey(0);});
                 favorites.DropDownItems.Add(item);
             }
-            favorites.Available = favorites.DropDownItems.Count > 0;
+            if(favorites.DropDownItems.Count==0)favorites.DropDownItems.Add(T("打开音色库","Open sound library"),null,(_,_)=>OpenSoundLibrary());
+            favorites.Available=true;
         };
     }
 
@@ -539,8 +568,13 @@ public sealed partial class MainWindow {
         var profile = ProfileOf(preset);
         var fields = string.Join(" ", PresetName(preset), preset.Id, preset.Title, preset.TitleZh,
             profile.Chinese, profile.English, profile.ChineseDetail, profile.EnglishDetail);
-        return words.All(word => CultureInfo.CurrentCulture.CompareInfo.IndexOf(fields, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+        string compact=CompactSoundName(fields);
+        return words.All(word=>CultureInfo.CurrentCulture.CompareInfo.IndexOf(fields,word,CompareOptions.IgnoreCase|CompareOptions.IgnoreNonSpace)>=0
+            || CompactSoundName(word) is {Length:>0} token && compact.Contains(token,StringComparison.Ordinal));
     }
+
+    private static string CompactSoundName(string value) =>
+        string.Concat(value.Where(char.IsLetterOrDigit)).ToUpperInvariant();
 
     private void UpdatePresets() => UpdateSoundSummary();
 
@@ -566,11 +600,17 @@ public sealed partial class MainWindow {
             if (selected is not null) UpdateFavoriteButton(favoriteCurrentSound, selected.Id, PresetName(selected), showsText: true);
         }
 
+        RefreshSoundSettings();
+        if(muteButton is not null) {
+            muteButton.Content=SoundMuted?T("取消静音","Unmute"):T("静音","Mute");
+            AutomationProperties.SetName(muteButton,SoundMuted?T("恢复键盘声音","Unmute keyboard sounds"):T("静音键盘声音","Mute keyboard sounds"));
+        }
+        if(retryAudioButton is not null)retryAudioButton.Visibility=audioError is not null&&soundBank is not null?Visibility.Visible:Visibility.Collapsed;
         string? unavailable = sessionLocked || powerSuspended ? T("系统休眠期间暂停试听。", "Preview is paused while the system is locked or asleep.")
             : !enabled ? T("继续运行后即可试听。", "Resume KeyWoo to preview sounds.")
             : audio is null || audioError is not null
                 ? audioError is null ? T("正在连接音频…", "Connecting audio…") : T("音频暂不可用。", "Audio is unavailable.")
-                : null;
+                : SoundMuted ? T("已静音，恢复声音后即可试听。","Unmute keyboard sounds to preview.") : null;
         foreach (var button in soundPreviewButtons) {
             button.IsEnabled = CanPreviewSound;
             button.ToolTip = unavailable ?? T("点击试听，不计入统计。", "Preview without counting toward statistics.");

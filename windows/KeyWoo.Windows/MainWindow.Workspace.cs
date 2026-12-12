@@ -58,6 +58,7 @@ public sealed partial class MainWindow {
         UpdatePause();
         UpdateNavigation();
         UpdatePresets();
+        RebuildQuickPanel();
         statisticsPanel?.RefreshIfNeeded(true);
         Dispatcher.InvokeAsync(() => {
             foreach (var (index, offset) in scrollOffsets)
@@ -110,7 +111,7 @@ public sealed partial class MainWindow {
         pause.Margin = new Thickness(16, 0, 0, 0);
         pause.VerticalAlignment = VerticalAlignment.Center;
         AutomationProperties.SetAutomationId(pause, "pause-all");
-        pause.ToolTip = T("暂停音效、统计、桌面律动与改键。", "Pauses sounds, statistics, desktop animation and remapping.");
+        pause.ToolTip = T("暂停音效、统计与桌面特效。改键有独立开关。", "Pauses sounds, statistics and desktop effects. Remapping has its own switch.");
         DockPanel.SetDock(pause, Dock.Right);
         heading.Children.Add(pause);
         pageTitle = Text("", 23);

@@ -208,8 +208,8 @@ public sealed partial class MainWindow {
         if (desktopStatusDot is not null)
             desktopStatusDot.Fill = Brush(settings.KeyBurstEnabled && !suspended ? "AccentBrush" : "MutedBrush");
         if (desktopStatus is not null)
-            desktopStatus.Text = !settings.KeyBurstEnabled ? T("选择样式即可开启", "Choose a style to enable")
-                : suspended ? T("已暂停，继续后显示", "Paused · Appears after resuming")
+            desktopStatus.Text = suspended ? T("已暂停，继续后显示", "Paused · Appears after resuming")
+                : !settings.KeyBurstEnabled ? T("选择样式即可开启", "Choose a style to enable")
                 : T("已开启 · 打字时显示", "Enabled · Appears as you type");
         foreach (var (style, button) in desktopStyleButtons) {
             bool selected = style == settings.DesktopStyle;
@@ -245,7 +245,19 @@ public sealed partial class MainWindow {
         };
         AutomationProperties.SetAutomationId(slider, id);
         AutomationProperties.SetName(slider, title);
+        bool edited = false;
+        void FinishEdit() {
+            if (!edited) return;
+            edited = false;
+            if (settings.KeyBurstEnabled && enabled && !closing && !sessionLocked && !powerSuspended)
+                keyBurst.Preview();
+        }
+        slider.AddHandler(System.Windows.Input.Mouse.MouseUpEvent,
+            new System.Windows.Input.MouseButtonEventHandler((_, _) => FinishEdit()), true);
+        slider.LostMouseCapture += (_, _) => FinishEdit();
+        slider.KeyUp += (_, _) => FinishEdit();
         slider.ValueChanged += (_, _) => {
+            edited = true;
             save(slider.Value);
             percent.Text = slider.Value.ToString("P0", CultureInfo.CurrentCulture);
             UpdateKeyBurst();

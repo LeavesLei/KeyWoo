@@ -12,14 +12,38 @@ namespace KeyWoo.Windows;
 
 internal sealed class StatisticsPresentation {
     internal string Period = "today";
+    internal string Section = "trend";
+    private bool openedCustomRange;
     internal int ActivityDays = 7;
     internal DateOnly? ActivityDay;
-    internal DateTime From = DateTime.Today;
-    internal DateTime To = DateTime.Today.AddDays(1);
+    internal DateTimeOffset From = DateTime.Today;
+    internal DateTimeOffset To = DateTimeOffset.Now;
     internal string Search = "";
     internal bool ShowUnused;
     internal int? SelectedKey;
     internal bool ShowFullDayTrend, ShowFullDayActivity;
+    internal bool SelectPeriod(string selection, DateTimeOffset now, TimeZoneInfo zone) {
+        bool initialize = selection == "custom" && Period != selection && !openedCustomRange;
+        if (initialize) {
+            var (start, end, _) = Range(now,zone);
+            long minute = TimeSpan.TicksPerMinute;
+            long first = start.UtcTicks - start.UtcTicks % minute;
+            long last = end.UtcTicks - end.UtcTicks % minute;
+            if (last == first || last < end.UtcTicks) last += minute;
+            From = TimeZoneInfo.ConvertTime(new DateTimeOffset(first, TimeSpan.Zero), zone);
+            To = TimeZoneInfo.ConvertTime(new DateTimeOffset(last, TimeSpan.Zero), zone);
+            openedCustomRange = true;
+        }
+        Period = selection;
+        return initialize;
+    }
+    internal (DateTimeOffset From,DateTimeOffset To,StatisticsInterval Interval) Range(DateTimeOffset now,TimeZoneInfo zone) => Period switch {
+        "hour" => (now.AddHours(-1),now,StatisticsInterval.FiveMinutes),
+        "week" => (StatisticsStore.StartOfRecentDays(now,7,zone),now,StatisticsInterval.Day),
+        "month" => (StatisticsStore.StartOfRecentDays(now,30,zone),now,StatisticsInterval.Day),
+        "custom" => (From,To,StatisticsInterval.Auto),
+        _ => (StatisticsStore.StartOfRecentDays(now,1,zone),now,StatisticsInterval.Hour)
+    };
 }
 
 /// <summary>The statistics screen reads minute aggregates only and refreshes at most once per second.</summary>
@@ -30,6 +54,9 @@ internal sealed class StatisticsPanel : StackPanel {
     private readonly Action<string> showError;
     private readonly StackPanel content = new();
     private readonly StackPanel keyDetails = new();
+    private readonly StackPanel series = new(), activityView = new();
+    private readonly DockPanel periodHeader = new();
+    private readonly Dictionary<string,Button> sectionButtons = [];
     private readonly WrapPanel ranges = new();
     private readonly WrapPanel custom = new();
     private readonly TextBlock rangeCaption = new(), comparisonCaption = new(), inspector = new(), trendInspector = new();
@@ -74,19 +101,28 @@ internal sealed class StatisticsPanel : StackPanel {
         Margin = new(0,0,8,0);
         Background=Brush("PageBrush");
         AutomationProperties.SetAutomationId(this,"statistics-panel");
-        var top = new DockPanel { Margin = new(0,0,0,10) };
+        var sections = new WrapPanel { Margin = new(0,0,0,14) };
+        foreach (var (section, zh, en) in new[] {("trend","打字趋势","Typing trend"), ("keys","按键分布","Key distribution"), ("activity","活跃分钟","Active minutes")}) {
+            var button = Button(T(zh,en), () => { state.Section = section; RefreshIfNeeded(true); });
+            AutomationProperties.SetAutomationId(button,"statistics-section-"+section);
+            sectionButtons.Add(section,button);
+            sections.Children.Add(button);
+        }
+        Children.Add(sections);
+        var top = periodHeader;
+        top.Margin = new(0,0,0,10);
         var export = Button(T("导出 CSV","Export CSV"), Export);
         DockPanel.SetDock(export,Dock.Right); top.Children.Add(export);
         foreach (var (id,zh,en) in new[] {("today","今天","Today"),("hour","近一小时","Past hour"),("week","近七天","Past week"),("month","近 30 天","Past 30 days"),("custom","自定义","Custom")}) {
             string selection = id;
-            var button = Button(T(zh,en),()=>{state.Period=selection;RefreshIfNeeded(true);});
+            var button = Button(T(zh,en),()=>SelectPeriod(selection));
             AutomationProperties.SetAutomationId(button,"statistics-period-"+id);
             periodButtons[id] = button; ranges.Children.Add(button);
         }
         top.Children.Add(ranges); Children.Add(top);
-        fromDate = new() { SelectedDate = state.From.Date, Width = 138 };
-        toDate = new() { SelectedDate = state.To.Date, Width = 138 };
-        fromTime = TimeBox(state.From); toTime = TimeBox(state.To);
+        fromDate = new() { SelectedDate = state.From.LocalDateTime.Date, Width = 138 };
+        toDate = new() { SelectedDate = state.To.LocalDateTime.Date, Width = 138 };
+        fromTime = TimeBox(state.From.LocalDateTime); toTime = TimeBox(state.To.LocalDateTime);
         foreach (UIElement control in new UIElement[] { Text(T("从","From"),12,true),fromDate,fromTime,Text(T("至","To"),12,true),toDate,toTime,Button(T("更新","Apply"),ApplyCustom) }) {
             if (control is FrameworkElement element) element.Margin = new(0,0,8,0);
             custom.Children.Add(control);
@@ -157,7 +193,8 @@ internal sealed class StatisticsPanel : StackPanel {
         trendInspector.Foreground=Brush("MutedBrush"); trendInspector.FontSize=12; trendInspector.TextWrapping=TextWrapping.Wrap;
         trendDisplayedInterval = DisplayedIntervalLabel("statistics-trend-displayed-interval");
         activity.Children.Add(ChartFooter(trendInspector, trendDisplayedInterval));
-        content.Children.Add(Card(activity));
+        series.Children.Add(Card(activity));
+        content.Children.Add(series);
 
         var daily = new StackPanel();
         activityDay = new() { DisplayMemberPath = nameof(DayOption.Label), MinWidth = 136 };
@@ -212,7 +249,8 @@ internal sealed class StatisticsPanel : StackPanel {
         };
         daily.Children.Add(new Border { Height = 1, Background = Brush("LineBrush"), Margin = new(0,16,0,16) });
         daily.Children.Add(hourly);
-        Children.Add(Card(daily));
+        activityView.Children.Add(Card(daily));
+        Children.Add(activityView);
         keyDetails.Children.Add(Card(heat));
 
         var details = new StackPanel();
@@ -230,7 +268,7 @@ internal sealed class StatisticsPanel : StackPanel {
         search.TextChanged+=(_,_)=>searchHint.Visibility=string.IsNullOrEmpty(search.Text)?Visibility.Visible:Visibility.Collapsed;
         filters.Children.Add(searchField); details.Children.Add(filters); details.Children.Add(ranking);
         keyDetails.Children.Add(Card(details));
-        Children.Add(keyDetails);
+        content.Children.Add(keyDetails);
         AutomationProperties.SetAutomationId(ranking,"statistics-ranking");
         search.TextChanged += (_,_)=>{state.Search=search.Text;RefreshRanking();};
         unused.Checked += (_,_)=>{state.ShowUnused=true;RefreshRanking();};
@@ -238,13 +276,34 @@ internal sealed class StatisticsPanel : StackPanel {
         building = false; RefreshIfNeeded(true);
     }
 
+    private void SelectPeriod(string period) {
+        if (state.SelectPeriod(period,DateTimeOffset.Now,TimeZoneInfo.Local)) {
+            fromDate.SelectedDate = state.From.LocalDateTime.Date;
+            toDate.SelectedDate = state.To.LocalDateTime.Date;
+            fromTime.Text = state.From.LocalDateTime.ToString("HH:mm",CultureInfo.InvariantCulture);
+            toTime.Text = state.To.LocalDateTime.ToString("HH:mm",CultureInfo.InvariantCulture);
+        }
+        RefreshIfNeeded(true);
+    }
+
     internal void RefreshIfNeeded(bool force = false) {
         if (building) return;
         var now = DateTimeOffset.Now;
         if (!force && (now-refreshed).TotalSeconds < 1) return;
         refreshed = now;
-        RefreshActiveMinutes(now);
-        var (from,to,interval) = Range(now);
+        bool minutes = state.Section == "activity";
+        if (force) {
+            foreach (var (id,button) in sectionButtons) SetRangeSelection(button, id == state.Section);
+            periodHeader.Visibility = rangeCaption.Visibility = minutes ? Visibility.Collapsed : Visibility.Visible;
+            custom.Visibility = !minutes && state.Period == "custom" ? Visibility.Visible : Visibility.Collapsed;
+            activityView.Visibility = minutes ? Visibility.Visible : Visibility.Collapsed;
+            if (minutes) content.Visibility = Visibility.Collapsed;
+        }
+        if (minutes) {
+            RefreshActiveMinutes(now);
+            return;
+        }
+        var (from,to,interval) = state.Range(now,TimeZoneInfo.Local);
         if (!force && snapshot is not null && snapshot.Revision==store.Revision &&
             snapshot.From.ToUnixTimeSeconds()==(long)Math.Floor(from.ToUnixTimeMilliseconds()/60000d)*60 &&
             snapshot.To.ToUnixTimeSeconds()==(long)Math.Ceiling(to.ToUnixTimeMilliseconds()/60000d)*60) return;
@@ -255,13 +314,14 @@ internal sealed class StatisticsPanel : StackPanel {
             content.Visibility=Visibility.Collapsed; keyDetails.Visibility=Visibility.Collapsed; snapshot=null; return;
         }
         content.Visibility=Visibility.Visible;
-        keyDetails.Visibility=Visibility.Visible;
+        keyDetails.Visibility=state.Section=="keys"?Visibility.Visible:Visibility.Collapsed;
+        series.Visibility=state.Section=="trend"?Visibility.Visible:Visibility.Collapsed;
         snapshot=store.Snapshot(from,to,TimeZoneInfo.Local,interval);
         rangeCaption.Text=$"{IntervalLabel(snapshot.From,snapshot.To)}   ·   {T("本机时间","Local time")}";
         int? daysBack = state.Period switch { "today" => 1, "week" => 7, "month" => 30, _ => null };
         RefreshMetrics(snapshot, store.ComparePrevious(from, to, daysBack));
-        RefreshHeatmap(); RefreshRanking();
-        RefreshTrend();
+        if (state.Section == "keys") { RefreshHeatmap(); RefreshRanking(); }
+        else RefreshTrend();
     }
 
     private ComboBox DayDisplayPicker(bool showFullDay, string identifier, Action<bool> select) {
@@ -316,17 +376,10 @@ internal sealed class StatisticsPanel : StackPanel {
         if (isToday && !state.ShowFullDayTrend)
             values = values[StatisticsChartFocus.Range(values.Select(value => value.Count).ToArray())];
         trend.SetData(values);
-        trendDisplayedInterval.Text = isToday ? DisplayedInterval(values) : "";
-        trendInspector.Text = TrendDescription();
+        trendDisplayedInterval.Text = isToday && trend.HasActivity ? DisplayedInterval(values) : "";
+        trendInspector.Text = trend.HasActivity ? TrendDescription() : "";
     }
 
-    private (DateTimeOffset From,DateTimeOffset To,StatisticsInterval Interval) Range(DateTimeOffset now) => state.Period switch {
-        "hour" => (now.AddHours(-1),now,StatisticsInterval.FiveMinutes),
-        "week" => (StatisticsStore.StartOfRecentDays(now,7,TimeZoneInfo.Local),now,StatisticsInterval.Day),
-        "month" => (StatisticsStore.StartOfRecentDays(now,30,TimeZoneInfo.Local),now,StatisticsInterval.Day),
-        "custom" => (new DateTimeOffset(state.From),new DateTimeOffset(state.To),StatisticsInterval.Auto),
-        _ => (StatisticsStore.StartOfRecentDays(now,1,TimeZoneInfo.Local),now,StatisticsInterval.Hour)
-    };
     private void RefreshActiveMinutes(DateTimeOffset now) {
         var today = DateOnly.FromDateTime(now.LocalDateTime);
         long endMinute = (now.UtcTicks + TimeSpan.TicksPerMinute - 1) / TimeSpan.TicksPerMinute;
@@ -338,7 +391,7 @@ internal sealed class StatisticsPanel : StackPanel {
             bool datesChanged = dailyValues.Count != values.Count || dailyValues[^1].Day != values[^1].Day;
             dailyValues = values;
             dailyActivity.SetDailyData(values);
-            dailyInspector.Text = DailyDescription();
+            dailyInspector.Text = dailyActivity.HasActivity ? DailyDescription() : "";
             if (datesChanged) UpdateActivityDays(today);
         }
         foreach (var (days, button) in activityButtons) SetRangeSelection(button, days == state.ActivityDays);
@@ -371,23 +424,27 @@ internal sealed class StatisticsPanel : StackPanel {
         if (!state.ShowFullDayActivity)
             values = values[StatisticsChartFocus.Range(values.Select(value => value.Count).ToArray())];
         hourlyActivity.SetData(values, labelIntervalStart: true);
-        hourlyDisplayedInterval.Text = DisplayedInterval(values);
-        hourlyInspector.Text = HourlyDescription();
+        hourlyDisplayedInterval.Text = hourlyActivity.HasActivity ? DisplayedInterval(values) : "";
+        hourlyInspector.Text = hourlyActivity.HasActivity ? HourlyDescription() : "";
     }
     private string ActivityDate(DateOnly day) => day.ToString(T("yyyy/M/d", "MMM d, yyyy"), CultureInfo.GetCultureInfo(T("zh-CN", "en-US")));
     private string DailyDescription() => T("有按键记录的分钟计为活跃。点击日期查看每小时明细。",
         "A minute with a recorded press counts as active. Click a day to see its hourly detail.");
     private string HourlyDescription() => T("悬停查看该小时的活跃分钟。", "Hover to see the active minutes in an hour.");
     private void ApplyCustom() {
-        if (!TimeSpan.TryParse(fromTime.Text,CultureInfo.InvariantCulture,out var a) ||
-            !TimeSpan.TryParse(toTime.Text,CultureInfo.InvariantCulture,out var b) || a<TimeSpan.Zero || b<TimeSpan.Zero || a>=TimeSpan.FromDays(1) || b>=TimeSpan.FromDays(1)) {
+        if (fromDate.SelectedDate is not DateTime first || toDate.SelectedDate is not DateTime last ||
+            !TimeOnly.TryParseExact(fromTime.Text.Trim(),["H:mm","HH:mm"],CultureInfo.InvariantCulture,DateTimeStyles.None,out var fromClock) ||
+            !TimeOnly.TryParseExact(toTime.Text.Trim(),["H:mm","HH:mm"],CultureInfo.InvariantCulture,DateTimeStyles.None,out var toClock)) {
             showError(T("请输入有效时间，例如 09:30。","Enter a valid time, such as 09:30.")); return;
         }
-        DateTime from=(fromDate.SelectedDate??DateTime.Today).Date+a, to=(toDate.SelectedDate??DateTime.Today).Date+b;
+        DateTime from=first.Date+fromClock.ToTimeSpan(), to=last.Date+toClock.ToTimeSpan();
         if (TimeZoneInfo.Local.IsInvalidTime(from)||TimeZoneInfo.Local.IsInvalidTime(to)) {
             showError(T("所选时间处于夏令时跳转，请选择其他时间。","This local time was skipped by daylight saving. Choose another time.")); return;
         }
-        state.From=from;state.To=to;RefreshIfNeeded(true);
+        // Retain which occurrence of a repeated local minute was originally selected.
+        if (from != state.From.LocalDateTime) state.From = new DateTimeOffset(DateTime.SpecifyKind(from, DateTimeKind.Local));
+        if (to != state.To.LocalDateTime) state.To = new DateTimeOffset(DateTime.SpecifyKind(to, DateTimeKind.Local));
+        RefreshIfNeeded(true);
     }
     private void RefreshMetrics(StatisticsSnapshot current, StatisticsComparison? previous) {
         metrics.Children.Clear();
@@ -504,7 +561,7 @@ internal sealed class StatisticsPanel : StackPanel {
         return interval+T("  ·  悬停查看该时段次数，首尾可能不足一个完整时段。","  ·  Hover for interval totals. Edge intervals may be partial.");
     }
     private void Export() {
-        var(from,to,_)=Range(DateTimeOffset.Now);if(to<=from){showError(T("请输入有效时间段。","Enter a valid time range."));return;}
+        var(from,to,_)=state.Range(DateTimeOffset.Now,TimeZoneInfo.Local);if(to<=from){showError(T("请输入有效时间段。","Enter a valid time range."));return;}
         var dialog=new SaveFileDialog{FileName="KeyWoo-counts.csv",Filter="CSV|*.csv"};
         if(dialog.ShowDialog(Window.GetWindow(this))==true)try{File.WriteAllText(dialog.FileName,store.Csv(from,to),new System.Text.UTF8Encoding(true));}catch(Exception error){showError(error.Message);}
     }
@@ -549,7 +606,7 @@ internal sealed class StatisticsTrendView(bool chinese) : FrameworkElement {
     internal event Action<StatisticsDailyActivity?>? DailyHovered;
     internal event Action<StatisticsDailyActivity>? DailySelected;
     internal void SetData(IReadOnlyList<StatisticsTrendBucket> values, bool labelIntervalStart = false) {
-        if (values.Count == 0) {
+        if (!values.Any(value => value.Count > 0)) {
             SetSamples([], null);
             return;
         }
@@ -565,11 +622,16 @@ internal sealed class StatisticsTrendView(bool chinese) : FrameworkElement {
         SetSamples(points, index => Hovered?.Invoke(index is int at ? values[at] : null));
     }
     internal void SetDailyData(IReadOnlyList<StatisticsDailyActivity> values) {
+        if (!values.Any(value => value.ActiveMinutes > 0)) {
+            SetSamples([], null);
+            return;
+        }
         var points = values.Select((value, index) => new PlotSample(value.Day.ToString("M/d"), value.ActiveMinutes,
             (index + .5) / values.Count, (index + 1d) / values.Count)).ToArray();
         SetSamples(points, index => DailyHovered?.Invoke(index is int at ? values[at] : null),
             index => DailySelected?.Invoke(values[index]));
     }
+    internal bool HasActivity => samples.Length > 0;
     private void SetSamples(PlotSample[] points, Action<int?>? onHover, Action<int>? onSelect = null) {
         samples = points;
         reportHover = onHover;
@@ -589,32 +651,36 @@ internal sealed class StatisticsTrendView(bool chinese) : FrameworkElement {
         var line = (Brush)resources["LineBrush"];
         double left = 52, right = ActualWidth - 10, top = 12, bottom = ActualHeight - 30;
         double width = right - left, height = bottom - top;
-        long maximum = samples.Length == 0 ? 0 : samples.Max(sample => sample.Count);
+        if (!HasActivity) {
+            var message = new FormattedText(chinese ? "这段时间还没有记录" : "No activity in this period",
+                CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 13,
+                muted, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            context.DrawText(message,new Point((ActualWidth - message.Width) / 2,(ActualHeight - message.Height) / 2));
+            return;
+        }
+        long maximum = samples.Max(sample => sample.Count);
         var scale = AxisScale(maximum);
         for (double tick = 0; tick <= scale.Maximum; tick += scale.Step) {
             double y = bottom - height * tick / scale.Maximum;
             context.DrawLine(new Pen(line, .6), new(left, y), new(right, y));
             Label(context, tick.ToString("N0", CultureInfo.CurrentCulture), new(0, y - 7), muted);
         }
-        if (samples.Length == 0) return;
         var points = samples.Select(sample => new Point(left + width * sample.Center, bottom - height * sample.Count / scale.Maximum)).ToArray();
-        if (maximum > 0) {
-            if (points.Length > 1) {
-                var outline = Curve(points, bottom, false);
-                var fill = Curve(points, bottom, true);
-                Color color = accent.Color;
-                var tint = new LinearGradientBrush {
-                    StartPoint = new(0, 0), EndPoint = new(0, 1),
-                    GradientStops = [
-                        new(Color.FromArgb(38, color.R, color.G, color.B), 0),
-                        new(Color.FromArgb(3, color.R, color.G, color.B), 1)
-                    ]
-                };
-                context.DrawGeometry(tint, null, fill);
-                context.DrawGeometry(null, new Pen(accent, 2.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, outline);
-            } else {
-                context.DrawEllipse(accent, null, points[0], 3.5, 3.5);
-            }
+        if (points.Length > 1) {
+            var outline = Curve(points, bottom, false);
+            var fill = Curve(points, bottom, true);
+            Color color = accent.Color;
+            var tint = new LinearGradientBrush {
+                StartPoint = new(0, 0), EndPoint = new(0, 1),
+                GradientStops = [
+                    new(Color.FromArgb(38, color.R, color.G, color.B), 0),
+                    new(Color.FromArgb(3, color.R, color.G, color.B), 1)
+                ]
+            };
+            context.DrawGeometry(tint, null, fill);
+            context.DrawGeometry(null, new Pen(accent, 2.2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, outline);
+        } else {
+            context.DrawEllipse(accent, null, points[0], 3.5, 3.5);
         }
         foreach (int index in new[] {0, samples.Length / 2, samples.Length - 1}.Distinct()) {
             double x = Math.Clamp(points[index].X - 18, left, right - 36);
@@ -627,8 +693,6 @@ internal sealed class StatisticsTrendView(bool chinese) : FrameworkElement {
             context.DrawLine(guide, new(left, point.Y), new(right, point.Y));
             context.DrawEllipse(accent, new Pen((Brush)resources["CardBrush"], 2), point, 4.5, 4.5);
         }
-        if (maximum == 0)
-            Label(context, chinese ? "暂无按键记录" : "No activity yet", new(left + width / 2 - 50, top + height / 2 - 10), muted);
     }
 
     // A monotone cubic never introduces a negative count or rises above either

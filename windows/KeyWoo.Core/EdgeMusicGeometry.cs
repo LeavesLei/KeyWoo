@@ -4,7 +4,7 @@ public enum EdgeMusicProfile { Bass, Detail }
 
 public readonly record struct EdgeMusicRegion(double CenterX, double RadiusX, double BodyHeight,
     double BodyOpacity, double CrestX, double CrestRadiusX, double CrestHeight, double CrestOpacity,
-    double Hue, EdgeMusicProfile Profile, double Shoulder);
+    double Hue, double InnerHue, double InnerHeightRatio, double InnerLight, EdgeMusicProfile Profile, double Shoulder);
 
 /// <summary>Music shapes remain anchored at the sides and yield visual room to keyboard feedback.</summary>
 public static class EdgeMusicGeometry {
@@ -21,6 +21,11 @@ public static class EdgeMusicGeometry {
         double room = 1 - engagement * 0.65;
         double typingComfort = 1 - engagement * 0.28;
         double transient = Math.Pow(beat, 0.70) * Math.Sqrt(level);
+        double total = .22 + shape.Low + shape.Mid + shape.High;
+        double bass = shape.Low / total, mids = shape.Mid / total, highShare = shape.High / total;
+        double presence = shapeLevel / (shapeLevel + .12);
+        double bodyFold = Math.Tanh((shape.Mid - shape.Low) * 2.6) * presence;
+        double detailFold = Math.Tanh((shape.Mid - shape.High) * 2.8) * presence;
         var regions = new EdgeMusicRegion[2];
         for (int side = 0; side < 2; side++) {
             bool left = side == 0;
@@ -29,8 +34,9 @@ public static class EdgeMusicGeometry {
             double rawBody = Math.Pow(Math.Max(0, (rawBand - 0.025) / 0.975), 1.22);
             double body = Math.Pow(Math.Max(0, (shapeBand - 0.025) / 0.975), 1.22);
             double center = left ? 0.16 : 0.84;
+            double bend = reducedMotion ? 0 : left ? -.014 * bodyFold : .012 * detailFold;
             double radius = reducedMotion ? (left ? 0.12 : 0.10)
-                : (left ? 0.105 + body * 0.048 : 0.090 + body * 0.037);
+                : (left ? 0.105 + body * 0.048 : 0.090 + body * 0.037) + bend * .70;
             double steadyLight = 0.26 * Math.Pow(rawBody, 0.72);
             double localBeat = transient * (0.22 + 0.78 * Math.Sqrt(rawBand));
             double shapeBeat = shape.Beat * Math.Sqrt(shapeLevel) * (0.22 + 0.78 * Math.Sqrt(shapeBand));
@@ -39,14 +45,17 @@ public static class EdgeMusicGeometry {
             double softLift = rawLift <= 16 ? rawLift : 16 + excess - excess * excess / 24;
             double beatLift = reducedMotion ? 0 : softLift * typingComfort;
             double shoulder = reducedMotion ? (left ? 0.48 : 0.46)
-                : (left ? 0.44 + shape.Mid * 0.12 : 0.28 + 0.38 * shape.Mid / (shape.Mid + shape.High + 0.10));
+                : (left ? 0.44 + shape.Mid * 0.14 + bodyFold * .13 : 0.31 + 0.31 * shape.Mid / (shape.Mid + shape.High + 0.10) + detailFold * .10);
             regions[side] = new EdgeMusicRegion(center, radius,
                 reducedMotion ? 24 : (left ? 14 + body * 42 : 12 + body * 36) + beatLift * 0.42,
                 Math.Min(0.23, 0.22 * Math.Pow(rawBody, 0.80) * gain * room), center,
-                reducedMotion ? (left ? 0.11 : 0.095) : (left ? 0.106 + body * 0.038 : 0.080 + body * 0.037),
+                reducedMotion ? (left ? 0.11 : 0.095) : (left ? 0.106 + body * 0.038 : 0.080 + body * 0.037) + bend,
                 reducedMotion ? 19 : (left ? 10 + body * 48 : 12 + body * 43) * Math.Sqrt(gain) + beatLift,
                 Math.Min(0.54, (steadyLight + localBeat * 0.26) * gain * room),
-                left ? 0.51 + mid * 0.035 : 0.72 + high * 0.045,
+                left ? .51 - .09 * bass + .10 * mids : .70 + .22 * highShare - .06 * mids,
+                left ? .59 + .12 * mids - .12 * bass : .74 + .14 * mids + .13 * highShare,
+                reducedMotion ? .57 : left ? .48 + .22 * mids + bodyFold * .055 : .46 + .23 * mids - .07 * highShare,
+                .20 + .60 * mids + .28 * highShare,
                 left ? EdgeMusicProfile.Bass : EdgeMusicProfile.Detail, shoulder);
         }
         return regions;

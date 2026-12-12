@@ -29,10 +29,12 @@ public sealed class InputRouter {
         foreach(int key in keys) if(key>0&&key<=255&&!KeyboardKeys.IsDownOnly(key)&&!physical.ContainsValue(key))seededVisible.Add(key);
     }
     public KeyInjection[] Configure(bool enabled, bool mappingEnabled, IEnumerable<InputRule> next) {
-        var releases = ReleaseMappings();
-        Enabled=enabled; MappingEnabled=mappingEnabled;
-        rules=next.Where(r=>r.Source>0&&r.Source<=255&&r.Target>0&&r.Target<=255)
+        var updated=next.Where(r=>r.Source>0&&r.Source<=255&&r.Target>0&&r.Target<=255)
             .DistinctBy(r=>(r.Source,r.Modifiers)).ToArray();
+        var releases=MappingEnabled==mappingEnabled && rules.SequenceEqual(updated) ? [] : ReleaseMappings();
+        Enabled=enabled;
+        MappingEnabled=mappingEnabled;
+        rules=updated;
         return releases;
     }
     public KeyInjection[] ReleaseMappings() {
@@ -49,7 +51,7 @@ public sealed class InputRouter {
         return releases;
     }
     public KeyInjection[] SuspendSession() {
-        var releases=ReleaseMappings(); physical.Clear(); counted.Clear(); quarantined.Clear(); seededVisible.Clear(); Enabled=false;
+        var releases=ReleaseMappings(); physical.Clear(); counted.Clear(); quarantined.Clear(); seededVisible.Clear(); Enabled=false; MappingEnabled=false;
         return releases;
     }
     public RoutingDecision Process(KeyPacket packet) {
@@ -84,7 +86,7 @@ public sealed class InputRouter {
         }
         // Preserve a synthetic hold when the same real target key is released.
         if(!packet.Down && targetOwners.ContainsKey(key)) return new(false,false,soundUp,true,[]);
-        if(!Enabled || !MappingEnabled || !packet.Down) return new(count,count,soundUp,false,[]);
+        if(!MappingEnabled || !packet.Down) return new(count,count,soundUp,false,[]);
         if(active.TryGetValue(id,out var heldRule)) {
             return new(false,false,false,true,IsHold(heldRule)&&!KeyboardKeys.IsModifier(heldRule.Target)?[new(heldRule.Target,true)]:[]);
         }

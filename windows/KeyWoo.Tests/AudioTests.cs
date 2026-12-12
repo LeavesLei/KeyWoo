@@ -85,6 +85,90 @@ public sealed class AudioTests {
         }
         Assert.Equal(Render(false),Render(true));
     }
+    [Theory]
+    [InlineData(0x20, 0x39, false)]
+    [InlineData(0x0D, 0x1C, false)]
+    [InlineData(0x0D, 0x1C, true)]
+    [InlineData(0x08, 0x0E, false)]
+    public void MixedKeysUseTheAssignedHiFiPackAndRetainItsRelease(int vk, int scan, bool extended) {
+        var key = new PhysicalKey(vk, scan, extended);
+        (float[] Down, float[] Up) Render(bool mixed) {
+            var mixer = new SampleMixer(Bank.Value) { Style = mixed ? "rainy75" : "panda", HiFiEnabled = true };
+            switch(key.MacCode) {
+                case 49: mixer.SpacePreset = mixed ? "panda" : null; break;
+                case 36 or 76: mixer.EnterPreset = mixed ? "panda" : null; break;
+                case 51: mixer.BackspacePreset = mixed ? "panda" : null; break;
+                default: throw new InvalidDataException("Unknown physical key in fixture");
+            }
+            mixer.Physical(key, true);
+            var down = new float[48000];
+            mixer.Read(down);
+            if (mixed) {
+                mixer.SpacePreset = mixer.EnterPreset = mixer.BackspacePreset = null;
+                mixer.HiFiEnabled = false;
+                mixer.LargeKeyWeight = "strong";
+            }
+            mixer.Physical(key, false);
+            var up = new float[48000];
+            mixer.Read(up);
+            return (down, up);
+        }
+        var reference = Render(false);
+        var mixed = Render(true);
+        Assert.Contains(reference.Up, v => Math.Abs(v) > .00001f);
+        Assert.Equal(reference.Down, mixed.Down);
+        Assert.Equal(reference.Up, mixed.Up);
+    }
+    [Fact]
+    public void ReleaseGainChangesOnlyTheSeparateReleaseAndIgnoresOneShotRecordings() {
+        var space = new PhysicalKey(0x20,0x39);
+        (float[] Down,float[] Up) Render(float release, bool overrideSpace) {
+            var mixer = new SampleMixer(Bank.Value) {Style="rainy75", ReleaseGain=release, Volume=.03f};
+            if (overrideSpace) mixer.SpacePreset = "panda";
+            Assert.Equal(overrideSpace ? (int?)49 : null, mixer.ReleasePreviewKey());
+            mixer.Read(new float[9600]);
+            mixer.Physical(space,true);
+            var down = new float[48000];
+            mixer.Read(down);
+            mixer.Physical(space,false);
+            var up = new float[48000];
+            mixer.Read(up);
+            Assert.Equal(1,mixer.Snapshot.Releases);
+            return (down,up);
+        }
+        var full = Render(1,true);
+        var half = Render(.5f,true);
+        var zero = Render(0,true);
+        Assert.Equal(full.Down,half.Down);
+        Assert.Equal(full.Down,zero.Down);
+        Assert.Contains(full.Up,v => Math.Abs(v) > .00001f);
+        Assert.Equal(full.Up.Select(x=>x*.5f),half.Up);
+        Assert.All(zero.Up,v=>Assert.Equal(0,v));
+        Assert.Equal(Render(1,false).Down,Render(0,false).Down);
+    }
+    [Fact]
+    public void FastTypingShapesOnlyDenseTailsWhileLargeKeyWeightLeavesLettersAlone() {
+        float[] Render(bool adaptive, string weight, int code, int strikes) {
+            var mixer = new SampleMixer(Bank.Value) {
+                Style="panda", AdaptiveTyping=adaptive, LargeKeyWeight=weight, Volume=.05f
+            };
+            mixer.Read(new float[9600]);
+            var pcm = new float[5280];
+            for (int i=0;i<strikes;i++) {
+                mixer.Preview(code,true,i);
+                mixer.Read(pcm);
+            }
+            return pcm;
+        }
+        var normal = Render(true,"original",49,1);
+        Assert.Equal(normal, Render(false,"original",49,1));
+        Assert.True(Render(true,"strong",49,1).Sum(x=>x*x) > normal.Sum(x=>x*x));
+        Assert.Equal(Render(true,"original",0,1),Render(true,"light",0,1));
+        Assert.Equal(Render(true,"original",0,2),Render(false,"original",0,2));
+        var dense = Render(true,"original",0,4);
+        var unaffected = Render(false,"original",0,4);
+        Assert.True(dense.Sum(x=>x*x) < unaffected.Sum(x=>x*x));
+    }
     [Fact] public void PauseIsExactlySilentAndResumeDoesNotReplayQueuedKeys(){var m=new SampleMixer(Bank.Value);m.Physical(A,true);m.Enabled=false;var pcm=new float[96000];m.Read(pcm);Assert.All(pcm,v=>Assert.Equal(0,v));m.Enabled=true;m.Read(pcm);Assert.All(pcm,v=>Assert.Equal(0,v));}
     [Theory]
     [InlineData(4f)]

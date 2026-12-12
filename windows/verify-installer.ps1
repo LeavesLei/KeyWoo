@@ -61,6 +61,11 @@ try {
     $expectedHiFi = (Get-Content -Raw (Join-Path $soundSource 'hifi-manifest.json') | ConvertFrom-Json).packs.PSObject.Properties.Name
     if (-not $assets.passed -or (Compare-Object $expectedPresets $assets.presets.PSObject.Properties.Name) -or
         (Compare-Object $expectedHiFi $assets.hiFiPresets.PSObject.Properties.Name)) { throw 'Installed app asset self-check failed.' }
+    if ($assets.soundMix.spacePreset -ne 'panda' -or $assets.soundMix.basePreset -ne 'rainy75' -or
+        -not $assets.soundMix.hiFi -or (($assets.soundMix.separateReleaseLevels -join ',') -ne '0,50,100')) {
+        throw 'Installed Hi-Fi mix and independent release playback self-check failed.'
+    }
+    $result.installedSoundMixVerified=$true
     if (-not $assets.keyBurst.Passed) { throw 'Installed Key Burst drawing and overlay self-check failed.' }
     if (-not $assets.edgeGlow.Passed) { throw 'Installed bottom glow and system-audio self-check failed.' }
     if (-not $assets.statistics.Passed) { throw 'Installed statistics interaction and rendering self-check failed.' }
